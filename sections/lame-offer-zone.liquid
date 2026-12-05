@@ -161,7 +161,55 @@
     </section>
   {%- endif -%}
 
-  {%- comment -%} 2. CLEAN PRICE-WISE PRODUCT ROWS — ONE TITLE EACH {%- endcomment -%}
+  {%- comment -%} 2. TOP BRANDS LOVED ACROSS INDIA {%- endcomment -%}
+  {%- assign brand_blocks = section.blocks | where: 'type', 'brand' -%}
+  {%- if brand_blocks.size > 0 -%}
+    <section class="lame-oz__block" id="oz-top-brands">
+      <div class="lame-oz__container">
+        <div class="lame-oz__head">
+          <h2 class="lame-oz__head-title">{{ section.settings.brands_title | default: 'Top Brands Loved Across India' }}</h2>
+          <a class="lame-oz__view-all" href="{{ base_url }}">
+            View all &rarr;
+          </a>
+        </div>
+        <ul class="lame-oz__brands-grid" role="list">
+          {%- for block in brand_blocks -%}
+            {%- liquid
+              assign b_name = block.settings.name | default: block.settings.vendor
+              assign b_url = block.settings.link
+              if b_url == blank and block.settings.vendor != blank
+                assign enc_v = block.settings.vendor | url_encode
+                assign b_url = base_url | append: '?brand=' | append: enc_v
+              endif
+            -%}
+            <li class="lame-oz__brand-item" {{ block.shopify_attributes }}>
+              <a class="lame-oz__brand-card" href="{{ b_url | default: base_url }}" aria-label="Shop {{ b_name | escape }}">
+                <div class="lame-oz__brand-media">
+                  {%- if block.settings.logo != blank -%}
+                    {{
+                      block.settings.logo
+                      | image_url: width: 320
+                      | image_tag:
+                        class: 'lame-oz__brand-logo',
+                        loading: 'lazy',
+                        widths: '160,240,320',
+                        sizes: '(min-width: 990px) 15vw, 30vw',
+                        alt: b_name | escape
+                    }}
+                  {%- else -%}
+                    <span class="lame-oz__brand-wordmark">{{ b_name }}</span>
+                  {%- endif -%}
+                </div>
+                <span class="lame-oz__brand-name">{{ b_name }}</span>
+              </a>
+            </li>
+          {%- endfor -%}
+        </ul>
+      </div>
+    </section>
+  {%- endif -%}
+
+  {%- comment -%} 3. CLEAN PRICE-WISE PRODUCT ROWS — ONE TITLE EACH {%- endcomment -%}
   {%- if c1 > 0 -%}
     <section class="lame-oz__block" id="oz-under-{{ p1 }}">
       <div class="lame-oz__container">
@@ -249,6 +297,8 @@
     },
     { "type": "text", "id": "elite_cta", "label": "Button label", "default": "Join Elite Pro" },
     { "type": "url", "id": "elite_link", "label": "Button link" },
+    { "type": "header", "content": "Top Brands" },
+    { "type": "text", "id": "brands_title", "label": "Brands section title", "default": "Top Brands Loved Across India" },
     { "type": "header", "content": "Price-Wise Product Rows" },
     {
       "type": "collection",
@@ -269,6 +319,18 @@
     { "type": "number", "id": "price_2", "label": "Tier 2 — Under", "default": 499 },
     { "type": "number", "id": "price_3", "label": "Tier 3 — Under", "default": 699 },
     { "type": "number", "id": "price_4", "label": "Tier 4 — Under (Premium above this)", "default": 899 }
+  ],
+  "blocks": [
+    {
+      "type": "brand",
+      "name": "Brand",
+      "settings": [
+        { "type": "text", "id": "name", "label": "Brand name", "default": "Plum" },
+        { "type": "text", "id": "vendor", "label": "Vendor filter value", "default": "Plum" },
+        { "type": "image_picker", "id": "logo", "label": "Brand logo" },
+        { "type": "url", "id": "link", "label": "Custom link (optional)" }
+      ]
+    }
   ],
   "presets": [
     {
