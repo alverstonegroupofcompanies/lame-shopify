@@ -2,649 +2,277 @@
 {{ 'lame-offer-zone.css' | asset_url | stylesheet_tag }}
 
 {%- liquid
-  assign source_collection = section.settings.source_collection
-  if source_collection == blank
-    assign source_collection = collections['our-products'] | default: collections.all
+  assign p1 = section.settings.price_1 | default: 299
+  assign p2 = section.settings.price_2 | default: 499
+  assign p3 = section.settings.price_3 | default: 699
+  assign p4 = section.settings.price_4 | default: 899
+  assign per_row = section.settings.products_per_tier | default: 4
+
+  assign landing = section.settings.source_collection
+  if landing == blank and collections['our-products'] != blank
+    assign landing = collections['our-products']
+  endif
+  if landing != blank
+    assign base_url = landing.url
+  else
+    assign base_url = routes.all_products_collection_url
   endif
 
-  assign pool_limit = section.settings.pool_limit | default: 80
-  assign initial_show = section.settings.initial_show | default: 16
+  assign p1_cents = p1 | times: 100
+  assign p2_cents = p2 | times: 100
+  assign p3_cents = p3 | times: 100
+  assign p4_cents = p4 | times: 100
 
-  assign total_discounted = 0
-  assign max_discount_found = 0
-  assign bogo_count = 0
+  assign min2 = p1 | plus: 0.01
+  assign min3 = p2 | plus: 0.01
+  assign min4 = p3 | plus: 0.01
+  assign min5 = p4 | plus: 0.01
+  assign sort_q = '&sort_by=price-descending'
 
-  for product in source_collection.products limit: pool_limit
-    assign v = product.selected_or_first_available_variant | default: product.variants.first
-    assign p_price = v.price | default: product.price
-    assign p_compare = v.compare_at_price | default: 0
-    capture sale_raw
-      render 'lame-product-sale-data', product: product
-    endcapture
-    assign sale_parts = sale_raw | split: '|'
-    assign eff_compare = sale_parts[1] | strip | plus: 0
-    assign on_sale_flag = sale_parts[2] | strip | plus: 0
-    assign sale_price = sale_parts[4] | strip | plus: 0
-    if p_compare == 0 and on_sale_flag == 1 and eff_compare > 0
-      assign p_compare = eff_compare
-    endif
-    if on_sale_flag == 1 and sale_price > 0 and sale_price < p_compare
-      assign p_price = sale_price
-    endif
-    assign disc_pct = 0
-    if p_compare > p_price and p_compare > 0
-      assign disc_pct = p_compare | minus: p_price | times: 100.0 | divided_by: p_compare | round
-    endif
-    if disc_pct > 0
-      assign total_discounted = total_discounted | plus: 1
-      if disc_pct > max_discount_found
-        assign max_discount_found = disc_pct
-      endif
-    endif
-    for tag in product.tags
-      assign td = tag | downcase
-      if td == 'bogo' or td contains 'buy 1 get 1' or td == 'buy1get1free'
-        assign bogo_count = bogo_count | plus: 1
-        break
-      endif
-    endfor
-  endfor
+  assign scan_handles = 'our-products,skin-care,hair-care,make-up,bath-body,fragrance,baby-mom,wellness,all' | split: ','
 
-  assign promo_blocks = section.blocks | where: 'type', 'promo_card'
-  assign brand_blocks = section.blocks | where: 'type', 'brand_deal'
-  assign cat_handles = 'skin-care,hair-care,make-up,bath-body,fragrance,baby-mom,wellness' | split: ','
+  assign c1 = 0
+  assign c2 = 0
+  assign c3 = 0
+  assign c4 = 0
+  assign c5 = 0
+  assign seen_ids = '|'
 -%}
 
-<div class="lame-oz" data-offer-zone data-initial-show="{{ initial_show }}">
-  {%- comment -%} 1. HERO BANNER {%- endcomment -%}
-  <section class="lame-oz__hero">
-    <div class="lame-oz__container lame-oz__hero-inner">
-      <div>
-        {% if section.settings.eyebrow != blank %}
-          <span class="lame-oz__hero-eyebrow">&#10022; {{ section.settings.eyebrow }}</span>
-        {% endif %}
-        <h1 class="lame-oz__hero-title">
-          {{ section.settings.heading | default: 'The Beauty <em>Offer Zone</em>' }}
-        </h1>
-        {% if section.settings.subheading != blank %}
-          <p class="lame-oz__hero-desc">{{ section.settings.subheading }}</p>
-        {% endif %}
+{%- capture tier1_html -%}
+  {%- for h in scan_handles -%}
+    {%- if c1 >= per_row -%}{%- break -%}{%- endif -%}
+    {%- assign col = collections[h] -%}
+    {%- if col == blank -%}{%- continue -%}{%- endif -%}
+    {%- for product in col.products limit: 50 -%}
+      {%- if c1 >= per_row -%}{%- break -%}{%- endif -%}
+      {%- assign pid_tok = '|' | append: product.id | append: '|' -%}
+      {%- if seen_ids contains pid_tok -%}{%- continue -%}{%- endif -%}
+      {%- if product.price <= p1_cents -%}
+        {%- assign seen_ids = seen_ids | append: product.id | append: '|' -%}
+        {%- assign c1 = c1 | plus: 1 -%}
+        <li class="lame-oz__item">
+          {% render 'lame-category-product-card', product: product, section: section, collection_handle: 'offer-zone', show_wishlist: true %}
+        </li>
+      {%- endif -%}
+    {%- endfor -%}
+  {%- endfor -%}
+{%- endcapture -%}
 
-        <nav class="lame-oz__hero-pills" aria-label="Jump to offer sections">
-          <a class="lame-oz__jump-pill" href="#oz-flash">Flash Steals</a>
-          <a class="lame-oz__jump-pill" href="#oz-all-deals">All Deals</a>
-          <a class="lame-oz__jump-pill" href="#oz-categories">Category Offers</a>
-          <a class="lame-oz__jump-pill" href="#oz-brands">Brand Spotlights</a>
-          <a class="lame-oz__jump-pill" href="#oz-price-picks">Shop by Price</a>
-        </nav>
-      </div>
+{%- capture tier2_html -%}
+  {%- for h in scan_handles -%}
+    {%- if c2 >= per_row -%}{%- break -%}{%- endif -%}
+    {%- assign col = collections[h] -%}
+    {%- if col == blank -%}{%- continue -%}{%- endif -%}
+    {%- for product in col.products limit: 50 -%}
+      {%- if c2 >= per_row -%}{%- break -%}{%- endif -%}
+      {%- assign pid_tok = '|' | append: product.id | append: '|' -%}
+      {%- if seen_ids contains pid_tok -%}{%- continue -%}{%- endif -%}
+      {%- if product.price > p1_cents and product.price <= p2_cents -%}
+        {%- assign seen_ids = seen_ids | append: product.id | append: '|' -%}
+        {%- assign c2 = c2 | plus: 1 -%}
+        <li class="lame-oz__item">
+          {% render 'lame-category-product-card', product: product, section: section, collection_handle: 'offer-zone', show_wishlist: true %}
+        </li>
+      {%- endif -%}
+    {%- endfor -%}
+  {%- endfor -%}
+{%- endcapture -%}
 
-      <div class="lame-oz__hero-card">
-        <div class="lame-oz__timer-label">
-          <span class="lame-oz__timer-dot" aria-hidden="true"></span>
-          <span>{{ section.settings.timer_label | default: 'Today’s Beauty Drops Refresh In' }}</span>
-        </div>
-        <div class="lame-oz__timer" data-oz-timer aria-live="off">
-          <div class="lame-oz__timer-box">
-            <span class="lame-oz__timer-num" data-oz-hrs>08</span>
-            <span class="lame-oz__timer-unit">Hours</span>
-          </div>
-          <div class="lame-oz__timer-box">
-            <span class="lame-oz__timer-num" data-oz-mins>42</span>
-            <span class="lame-oz__timer-unit">Mins</span>
-          </div>
-          <div class="lame-oz__timer-box">
-            <span class="lame-oz__timer-num" data-oz-secs>19</span>
-            <span class="lame-oz__timer-unit">Secs</span>
-          </div>
-        </div>
-        <div class="lame-oz__hero-stats">
-          <div>
-            <span class="lame-oz__stat-val">{% if max_discount_found > 0 %}Up to {{ max_discount_found }}%{% else %}Up to 50%{% endif %}</span>
-            <span class="lame-oz__stat-lbl">Max Savings</span>
-          </div>
-          <div>
-            <span class="lame-oz__stat-val">{% if total_discounted > 0 %}{{ total_discounted }}+{% else %}50+{% endif %}</span>
-            <span class="lame-oz__stat-lbl">Active Deals</span>
-          </div>
-          <div>
-            <span class="lame-oz__stat-val">100%</span>
-            <span class="lame-oz__stat-lbl">Authentic</span>
-          </div>
-        </div>
-      </div>
-    </div>
-  </section>
+{%- capture tier3_html -%}
+  {%- for h in scan_handles -%}
+    {%- if c3 >= per_row -%}{%- break -%}{%- endif -%}
+    {%- assign col = collections[h] -%}
+    {%- if col == blank -%}{%- continue -%}{%- endif -%}
+    {%- for product in col.products limit: 50 -%}
+      {%- if c3 >= per_row -%}{%- break -%}{%- endif -%}
+      {%- assign pid_tok = '|' | append: product.id | append: '|' -%}
+      {%- if seen_ids contains pid_tok -%}{%- continue -%}{%- endif -%}
+      {%- if product.price > p2_cents and product.price <= p3_cents -%}
+        {%- assign seen_ids = seen_ids | append: product.id | append: '|' -%}
+        {%- assign c3 = c3 | plus: 1 -%}
+        <li class="lame-oz__item">
+          {% render 'lame-category-product-card', product: product, section: section, collection_handle: 'offer-zone', show_wishlist: true %}
+        </li>
+      {%- endif -%}
+    {%- endfor -%}
+  {%- endfor -%}
+{%- endcapture -%}
 
-  {%- comment -%} 2. PROMO / PERK CARDS {%- endcomment -%}
-  {% if promo_blocks.size > 0 %}
-    <div class="lame-oz__container">
-      <div class="lame-oz__coupons">
-        {% for block in promo_blocks %}
-          <div class="lame-oz__coupon" {{ block.shopify_attributes }}>
-            <div>
-              {% if block.settings.badge != blank %}
-                <span class="lame-oz__coupon-tag">{{ block.settings.badge }}</span>
-              {% endif %}
-              <h2 class="lame-oz__coupon-title">{{ block.settings.title }}</h2>
-              {% if block.settings.description != blank %}
-                <p class="lame-oz__coupon-desc">{{ block.settings.description }}</p>
-              {% endif %}
-            </div>
-            {% if block.settings.code != blank %}
-              <div class="lame-oz__coupon-foot">
-                <span class="lame-oz__coupon-code">{{ block.settings.code }}</span>
-                <button type="button" class="lame-oz__copy-btn" data-oz-copy="{{ block.settings.code | escape }}">Copy</button>
-              </div>
-            {% elsif block.settings.link != blank %}
-              <div class="lame-oz__coupon-foot">
-                <span class="lame-oz__coupon-code">{{ block.settings.cta_label | default: 'Explore Offer' }}</span>
-                <a class="lame-oz__copy-btn" href="{{ block.settings.link }}" style="text-decoration:none;">Shop</a>
-              </div>
-            {% endif %}
-          </div>
-        {% endfor %}
-      </div>
-    </div>
-  {% endif %}
+{%- capture tier4_html -%}
+  {%- for h in scan_handles -%}
+    {%- if c4 >= per_row -%}{%- break -%}{%- endif -%}
+    {%- assign col = collections[h] -%}
+    {%- if col == blank -%}{%- continue -%}{%- endif -%}
+    {%- for product in col.products limit: 50 -%}
+      {%- if c4 >= per_row -%}{%- break -%}{%- endif -%}
+      {%- assign pid_tok = '|' | append: product.id | append: '|' -%}
+      {%- if seen_ids contains pid_tok -%}{%- continue -%}{%- endif -%}
+      {%- if product.price > p3_cents and product.price <= p4_cents -%}
+        {%- assign seen_ids = seen_ids | append: product.id | append: '|' -%}
+        {%- assign c4 = c4 | plus: 1 -%}
+        <li class="lame-oz__item">
+          {% render 'lame-category-product-card', product: product, section: section, collection_handle: 'offer-zone', show_wishlist: true %}
+        </li>
+      {%- endif -%}
+    {%- endfor -%}
+  {%- endfor -%}
+{%- endcapture -%}
 
-  {%- comment -%} 3. FLASH STEALS — HIGHEST DISCOUNT SPOTLIGHT {%- endcomment -%}
-  <section class="lame-oz__block" id="oz-flash">
-    <div class="lame-oz__container">
-      <header class="lame-oz__head">
-        <div>
-          <span class="lame-oz__head-eyebrow">Limited-Time Beauty Steals</span>
-          <h2 class="lame-oz__head-title">Top Discounted Picks</h2>
-          <p class="lame-oz__head-sub">Our biggest markdowns across skincare, haircare, makeup &amp; fragrances.</p>
-        </div>
-        <a class="lame-oz__view-all" href="{{ source_collection.url }}">View All Products &rarr;</a>
-      </header>
+{%- capture tier5_html -%}
+  {%- for h in scan_handles -%}
+    {%- if c5 >= per_row -%}{%- break -%}{%- endif -%}
+    {%- assign col = collections[h] -%}
+    {%- if col == blank -%}{%- continue -%}{%- endif -%}
+    {%- for product in col.products limit: 50 -%}
+      {%- if c5 >= per_row -%}{%- break -%}{%- endif -%}
+      {%- assign pid_tok = '|' | append: product.id | append: '|' -%}
+      {%- if seen_ids contains pid_tok -%}{%- continue -%}{%- endif -%}
+      {%- if product.price > p4_cents -%}
+        {%- assign seen_ids = seen_ids | append: product.id | append: '|' -%}
+        {%- assign c5 = c5 | plus: 1 -%}
+        <li class="lame-oz__item">
+          {% render 'lame-category-product-card', product: product, section: section, collection_handle: 'offer-zone', show_wishlist: true %}
+        </li>
+      {%- endif -%}
+    {%- endfor -%}
+  {%- endfor -%}
+{%- endcapture -%}
 
-      <ul class="lame-oz__grid" role="list">
-        {%- assign flash_shown = 0 -%}
-        {%- for product in source_collection.products limit: pool_limit -%}
-          {%- liquid
-            assign v = product.selected_or_first_available_variant | default: product.variants.first
-            assign p_price = v.price | default: product.price
-            assign p_compare = v.compare_at_price | default: 0
-            capture sale_raw
-              render 'lame-product-sale-data', product: product
-            endcapture
-            assign sale_parts = sale_raw | split: '|'
-            assign eff_compare = sale_parts[1] | strip | plus: 0
-            assign on_sale_flag = sale_parts[2] | strip | plus: 0
-            assign sale_price = sale_parts[4] | strip | plus: 0
-            if p_compare == 0 and on_sale_flag == 1 and eff_compare > 0
-              assign p_compare = eff_compare
-            endif
-            if on_sale_flag == 1 and sale_price > 0 and sale_price < p_compare
-              assign p_price = sale_price
-            endif
-            assign disc_pct = 0
-            if p_compare > p_price and p_compare > 0
-              assign disc_pct = p_compare | minus: p_price | times: 100.0 | divided_by: p_compare | round
-            endif
-          -%}
-          {%- if disc_pct >= 15 and flash_shown < 8 -%}
-            {%- assign flash_shown = flash_shown | plus: 1 -%}
-            <li class="lame-oz__item">
-              {% render 'lame-category-product-card',
-                product: product,
-                section: section,
-                collection_handle: 'offer-zone',
-                show_wishlist: true
-              %}
-            </li>
-          {%- endif -%}
-        {%- endfor -%}
-
-        {%- if flash_shown == 0 -%}
-          {%- for product in source_collection.products limit: 8 -%}
-            <li class="lame-oz__item">
-              {% render 'lame-category-product-card',
-                product: product,
-                section: section,
-                collection_handle: 'offer-zone',
-                show_wishlist: true
-              %}
-            </li>
-          {%- endfor -%}
-        {%- endif -%}
-      </ul>
-    </div>
-  </section>
-
-  {%- comment -%} 4. INTERACTIVE ALL OFFERS FILTERABLE GRID {%- endcomment -%}
-  <section class="lame-oz__block lame-oz__block--tinted" id="oz-all-deals">
-    <div class="lame-oz__container">
-      <header class="lame-oz__head">
-        <div>
-          <span class="lame-oz__head-eyebrow">Filter by Savings &amp; Value</span>
-          <h2 class="lame-oz__head-title">Explore All Cosmetic Deals</h2>
-          <p class="lame-oz__head-sub">Instantly filter live store deals by discount %, BOGO, or price tier.</p>
-        </div>
-      </header>
-
-      <div class="lame-oz__toolbar">
-        <div class="lame-oz__filters" role="tablist" aria-label="Filter deals">
-          <button type="button" class="lame-oz__filter-btn is-active" data-oz-filter="all">All Deals</button>
-          <button type="button" class="lame-oz__filter-btn" data-oz-filter="disc-10">10%+ OFF</button>
-          <button type="button" class="lame-oz__filter-btn" data-oz-filter="disc-20">20%+ OFF</button>
-          <button type="button" class="lame-oz__filter-btn" data-oz-filter="disc-30">30%+ OFF</button>
-          <button type="button" class="lame-oz__filter-btn" data-oz-filter="disc-50">50%+ OFF</button>
-          {% if bogo_count > 0 %}
-            <button type="button" class="lame-oz__filter-btn" data-oz-filter="bogo">Buy 1 Get 1</button>
-          {% endif %}
-          <button type="button" class="lame-oz__filter-btn" data-oz-filter="under-299">Under ₹299</button>
-          <button type="button" class="lame-oz__filter-btn" data-oz-filter="under-499">Under ₹499</button>
-          <button type="button" class="lame-oz__filter-btn" data-oz-filter="under-699">Under ₹699</button>
-          <button type="button" class="lame-oz__filter-btn" data-oz-filter="under-899">Under ₹899</button>
-        </div>
-
-        <div class="lame-oz__toolbar-right">
-          <span class="lame-oz__count" data-oz-count></span>
-          <select class="lame-oz__sort" data-oz-sort aria-label="Sort deals">
-            <option value="discount-desc">Biggest Discount</option>
-            <option value="price-asc">Price: Low to High</option>
-            <option value="price-desc">Price: High to Low</option>
-          </select>
-        </div>
-      </div>
-
-      <ul class="lame-oz__grid" data-oz-grid role="list">
-        {%- for product in source_collection.products limit: pool_limit -%}
-          {%- liquid
-            assign v = product.selected_or_first_available_variant | default: product.variants.first
-            assign p_price = v.price | default: product.price
-            assign p_compare = v.compare_at_price | default: 0
-            capture sale_raw
-              render 'lame-product-sale-data', product: product
-            endcapture
-            assign sale_parts = sale_raw | split: '|'
-            assign eff_compare = sale_parts[1] | strip | plus: 0
-            assign on_sale_flag = sale_parts[2] | strip | plus: 0
-            assign sale_price = sale_parts[4] | strip | plus: 0
-            if p_compare == 0 and on_sale_flag == 1 and eff_compare > 0
-              assign p_compare = eff_compare
-            endif
-            if on_sale_flag == 1 and sale_price > 0 and sale_price < p_compare
-              assign p_price = sale_price
-            endif
-            assign disc_pct = 0
-            if p_compare > p_price and p_compare > 0
-              assign disc_pct = p_compare | minus: p_price | times: 100.0 | divided_by: p_compare | round
-            endif
-            assign is_bogo_item = false
-            for tag in product.tags
-              assign td = tag | downcase
-              if td == 'bogo' or td contains 'buy 1 get 1' or td == 'buy1get1free'
-                assign is_bogo_item = true
-                break
-              endif
-            endfor
-            assign price_rupees = p_price | divided_by: 100.0
-          -%}
-          <li
-            class="lame-oz__item"
-            data-oz-item
-            data-discount="{{ disc_pct }}"
-            data-price="{{ price_rupees }}"
-            data-bogo="{{ is_bogo_item }}"
-          >
-            {% render 'lame-category-product-card',
-              product: product,
-              section: section,
-              collection_handle: 'offer-zone',
-              show_wishlist: true
-            %}
-          </li>
-        {%- endfor -%}
-      </ul>
-
-      <div class="lame-oz__empty" data-oz-empty hidden>
-        <p>No products match this filter right now. Try selecting <strong>All Deals</strong> or another savings tier.</p>
-      </div>
-
-      <div class="lame-oz__load-wrap">
-        <button type="button" class="lame-oz__load-btn" data-oz-load-more hidden>Load More Deals</button>
-      </div>
-    </div>
-  </section>
-
-  {%- comment -%} 5. CATEGORY OFFER TABS (REAL COLLECTIONS) {%- endcomment -%}
-  <section class="lame-oz__block" id="oz-categories">
-    <div class="lame-oz__container">
-      <header class="lame-oz__head">
-        <div>
-          <span class="lame-oz__head-eyebrow">Shop Offers by Ritual</span>
-          <h2 class="lame-oz__head-title">Category-Wise Beauty Deals</h2>
-          <p class="lame-oz__head-sub">Switch between skincare, haircare, makeup, bath &amp; body, fragrance, and wellness.</p>
-        </div>
-      </header>
-
-      <div class="lame-oz__cat-tabs" role="tablist" aria-label="Cosmetic categories">
-        {%- assign first_cat_set = false -%}
-        {%- for handle in cat_handles -%}
-          {%- assign c_obj = collections[handle] -%}
-          {%- if c_obj != blank and c_obj.products_count > 0 -%}
-            <button
-              type="button"
-              class="lame-oz__cat-tab{% unless first_cat_set %} is-active{% endunless %}"
-              data-oz-cat-tab="{{ handle }}"
-              role="tab"
-              aria-selected="{% unless first_cat_set %}true{% else %}false{% endunless %}"
-            >
-              {{ c_obj.title }}
-            </button>
-            {%- assign first_cat_set = true -%}
-          {%- endif -%}
-        {%- endfor -%}
-      </div>
-
-      {%- assign first_panel_set = false -%}
-      {%- for handle in cat_handles -%}
-        {%- assign c_obj = collections[handle] -%}
-        {%- if c_obj != blank and c_obj.products_count > 0 -%}
-          <div
-            class="lame-oz__cat-panel"
-            data-oz-cat-panel="{{ handle }}"
-            {% if first_panel_set %}hidden{% endif %}
-          >
-            <ul class="lame-oz__grid" role="list">
-              {%- for product in c_obj.products limit: 8 -%}
-                <li class="lame-oz__item">
-                  {% render 'lame-category-product-card',
-                    product: product,
-                    section: section,
-                    collection_handle: handle,
-                    show_wishlist: true
-                  %}
-                </li>
-              {%- endfor -%}
-            </ul>
-            <div class="lame-oz__cat-panel-foot">
-              <a class="lame-oz__view-all" href="{{ c_obj.url }}">Explore All {{ c_obj.title }} &rarr;</a>
-            </div>
-          </div>
-          {%- assign first_panel_set = true -%}
-        {%- endif -%}
-      {%- endfor -%}
-    </div>
-  </section>
-
-  {%- comment -%} 6. BRAND DEAL SPOTLIGHTS {%- endcomment -%}
-  {% if brand_blocks.size > 0 %}
-    <section class="lame-oz__block lame-oz__block--warm" id="oz-brands">
+<div class="lame-oz">
+  {%- comment -%} 1. SINGLE COMPACT ELITE PRO SECTION {%- endcomment -%}
+  {%- if section.settings.show_elite_pro -%}
+    <section class="lame-oz__elite-wrap">
       <div class="lame-oz__container">
-        <header class="lame-oz__head">
-          <div>
-            <span class="lame-oz__head-eyebrow">Top Cosmetic Houses</span>
-            <h2 class="lame-oz__head-title">Brand Deal Spotlights</h2>
-            <p class="lame-oz__head-sub">Tap any favourite brand to shop its curated catalog directly.</p>
+        <div class="lame-oz__elite">
+          <div class="lame-oz__elite-copy">
+            <h1 class="lame-oz__elite-title">{{ section.settings.elite_title | default: 'MyLamstone Elite Pro' }}</h1>
+            <p class="lame-oz__elite-text">
+              {{ section.settings.elite_text | default: 'Free welcome gift, member-only savings, early sale access & reward points — ₹199 for 6 months.' }}
+            </p>
           </div>
-        </header>
-
-        <div class="lame-oz__brands">
-          {% for block in brand_blocks %}
-            {%- liquid
-              assign b_url = block.settings.link
-              if b_url == blank and block.settings.vendor != blank
-                assign encoded_vendor = block.settings.vendor | url_encode
-                assign b_url = '/collections/our-products?brand=' | append: encoded_vendor
-              endif
-            -%}
-            <a class="lame-oz__brand-card" href="{{ b_url | default: '/collections/our-products' }}" {{ block.shopify_attributes }}>
-              <span class="lame-oz__brand-name">{{ block.settings.name }}</span>
-              {% if block.settings.offer_text != blank %}
-                <span class="lame-oz__brand-offer">{{ block.settings.offer_text }}</span>
-              {% endif %}
-              {% if block.settings.subtitle != blank %}
-                <span class="lame-oz__brand-sub">{{ block.settings.subtitle }}</span>
-              {% endif %}
+          <div class="lame-oz__elite-actions">
+            <a class="lame-oz__elite-btn" href="{{ section.settings.elite_link | default: '/pages/elite-pro' }}">
+              {{ section.settings.elite_cta | default: 'Join Elite Pro' }}
             </a>
-          {% endfor %}
+          </div>
         </div>
       </div>
     </section>
-  {% endif %}
+  {%- endif -%}
 
-  <div id="oz-price-picks"></div>
+  {%- comment -%} 2. CLEAN PRICE-WISE PRODUCT ROWS — ONE TITLE EACH {%- endcomment -%}
+  {%- if c1 > 0 -%}
+    <section class="lame-oz__block" id="oz-under-{{ p1 }}">
+      <div class="lame-oz__container">
+        <div class="lame-oz__head">
+          <h2 class="lame-oz__head-title">Under {{ p1_cents | money_without_trailing_zeros }}</h2>
+          <a class="lame-oz__view-all" href="{{ base_url }}?filter.v.price.gte=0&filter.v.price.lte={{ p1 }}{{ sort_q }}">
+            View all &rarr;
+          </a>
+        </div>
+        <ul class="lame-oz__grid" role="list">{{ tier1_html }}</ul>
+      </div>
+    </section>
+  {%- endif -%}
+
+  {%- if c2 > 0 -%}
+    <section class="lame-oz__block" id="oz-under-{{ p2 }}">
+      <div class="lame-oz__container">
+        <div class="lame-oz__head">
+          <h2 class="lame-oz__head-title">Under {{ p2_cents | money_without_trailing_zeros }}</h2>
+          <a class="lame-oz__view-all" href="{{ base_url }}?filter.v.price.gte={{ min2 }}&filter.v.price.lte={{ p2 }}{{ sort_q }}">
+            View all &rarr;
+          </a>
+        </div>
+        <ul class="lame-oz__grid" role="list">{{ tier2_html }}</ul>
+      </div>
+    </section>
+  {%- endif -%}
+
+  {%- if c3 > 0 -%}
+    <section class="lame-oz__block" id="oz-under-{{ p3 }}">
+      <div class="lame-oz__container">
+        <div class="lame-oz__head">
+          <h2 class="lame-oz__head-title">Under {{ p3_cents | money_without_trailing_zeros }}</h2>
+          <a class="lame-oz__view-all" href="{{ base_url }}?filter.v.price.gte={{ min3 }}&filter.v.price.lte={{ p3 }}{{ sort_q }}">
+            View all &rarr;
+          </a>
+        </div>
+        <ul class="lame-oz__grid" role="list">{{ tier3_html }}</ul>
+      </div>
+    </section>
+  {%- endif -%}
+
+  {%- if c4 > 0 -%}
+    <section class="lame-oz__block" id="oz-under-{{ p4 }}">
+      <div class="lame-oz__container">
+        <div class="lame-oz__head">
+          <h2 class="lame-oz__head-title">Under {{ p4_cents | money_without_trailing_zeros }}</h2>
+          <a class="lame-oz__view-all" href="{{ base_url }}?filter.v.price.gte={{ min4 }}&filter.v.price.lte={{ p4 }}{{ sort_q }}">
+            View all &rarr;
+          </a>
+        </div>
+        <ul class="lame-oz__grid" role="list">{{ tier4_html }}</ul>
+      </div>
+    </section>
+  {%- endif -%}
+
+  {%- if c5 > 0 -%}
+    <section class="lame-oz__block" id="oz-premium">
+      <div class="lame-oz__container">
+        <div class="lame-oz__head">
+          <h2 class="lame-oz__head-title">Premium Collection</h2>
+          <a class="lame-oz__view-all" href="{{ base_url }}?filter.v.price.gte={{ min5 }}{{ sort_q }}">
+            View all &rarr;
+          </a>
+        </div>
+        <ul class="lame-oz__grid" role="list">{{ tier5_html }}</ul>
+      </div>
+    </section>
+  {%- endif -%}
 </div>
-
-<script>
-  (() => {
-    const root = document.querySelector('[data-offer-zone]');
-    if (!root) return;
-
-    /* 1. Daily Countdown Timer (counts down to midnight local time) */
-    const hrsEl = root.querySelector('[data-oz-hrs]');
-    const minsEl = root.querySelector('[data-oz-mins]');
-    const secsEl = root.querySelector('[data-oz-secs]');
-    if (hrsEl && minsEl && secsEl) {
-      const pad = (n) => String(n).padStart(2, '0');
-      const tick = () => {
-        const now = new Date();
-        const end = new Date(now);
-        end.setHours(23, 59, 59, 999);
-        const diff = Math.max(0, Math.floor((end - now) / 1000));
-        hrsEl.textContent = pad(Math.floor(diff / 3600));
-        minsEl.textContent = pad(Math.floor((diff % 3600) / 60));
-        secsEl.textContent = pad(diff % 60);
-      };
-      tick();
-      setInterval(tick, 1000);
-    }
-
-    /* 2. Copy Coupon Code */
-    root.querySelectorAll('[data-oz-copy]').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        const code = btn.dataset.ozCopy;
-        if (navigator.clipboard && code) {
-          navigator.clipboard.writeText(code).catch(() => {});
-        }
-        const orig = btn.textContent;
-        btn.textContent = 'Copied';
-        btn.classList.add('is-copied');
-        setTimeout(() => {
-          btn.textContent = orig;
-          btn.classList.remove('is-copied');
-        }, 1800);
-      });
-    });
-
-    /* 3. Interactive Filter, Sort & Load More */
-    const grid = root.querySelector('[data-oz-grid]');
-    const items = grid ? Array.from(grid.querySelectorAll('[data-oz-item]')) : [];
-    const filterBtns = Array.from(root.querySelectorAll('[data-oz-filter]'));
-    const sortSelect = root.querySelector('[data-oz-sort]');
-    const countEl = root.querySelector('[data-oz-count]');
-    const emptyEl = root.querySelector('[data-oz-empty]');
-    const loadMoreBtn = root.querySelector('[data-oz-load-more]');
-    const step = parseInt(root.dataset.initialShow || '16', 10);
-
-    let activeFilter = 'all';
-    let visibleLimit = step;
-
-    const matches = (el) => {
-      const disc = parseFloat(el.dataset.discount || '0');
-      const price = parseFloat(el.dataset.price || '0');
-      const isBogo = el.dataset.bogo === 'true';
-      switch (activeFilter) {
-        case 'disc-10': return disc >= 10;
-        case 'disc-20': return disc >= 20;
-        case 'disc-30': return disc >= 30;
-        case 'disc-50': return disc >= 50;
-        case 'bogo': return isBogo;
-        case 'under-299': return price <= 299;
-        case 'under-499': return price > 299 && price <= 499;
-        case 'under-699': return price > 499 && price <= 699;
-        case 'under-899': return price > 699 && price <= 899;
-        default: return true;
-      }
-    };
-
-    const renderGrid = () => {
-      if (!grid) return;
-      const mode = sortSelect ? sortSelect.value : 'discount-desc';
-      const sorted = [...items].sort((a, b) => {
-        const da = parseFloat(a.dataset.discount || '0');
-        const db = parseFloat(b.dataset.discount || '0');
-        const pa = parseFloat(a.dataset.price || '0');
-        const pb = parseFloat(b.dataset.price || '0');
-        if (mode === 'price-asc') return pa - pb;
-        if (mode === 'price-desc') return pb - pa;
-        return db - da || pa - pb;
-      });
-
-      const matched = [];
-      sorted.forEach((el) => {
-        grid.appendChild(el);
-        if (matches(el)) {
-          matched.push(el);
-        } else {
-          el.hidden = true;
-        }
-      });
-
-      matched.forEach((el, idx) => {
-        el.hidden = idx >= visibleLimit;
-      });
-
-      if (countEl) {
-        countEl.textContent = `${matched.length} ${matched.length === 1 ? 'product' : 'products'}`;
-      }
-      if (emptyEl) {
-        emptyEl.hidden = matched.length > 0;
-      }
-      if (loadMoreBtn) {
-        loadMoreBtn.hidden = matched.length <= visibleLimit;
-      }
-    };
-
-    filterBtns.forEach((btn) => {
-      btn.addEventListener('click', () => {
-        filterBtns.forEach((b) => b.classList.remove('is-active'));
-        btn.classList.add('is-active');
-        activeFilter = btn.dataset.ozFilter || 'all';
-        visibleLimit = step;
-        renderGrid();
-      });
-    });
-
-    if (sortSelect) {
-      sortSelect.addEventListener('change', renderGrid);
-    }
-
-    if (loadMoreBtn) {
-      loadMoreBtn.addEventListener('click', () => {
-        visibleLimit += step;
-        renderGrid();
-      });
-    }
-
-    renderGrid();
-
-    /* 4. Category Tabs */
-    const catTabs = Array.from(root.querySelectorAll('[data-oz-cat-tab]'));
-    const catPanels = Array.from(root.querySelectorAll('[data-oz-cat-panel]'));
-    catTabs.forEach((tab) => {
-      tab.addEventListener('click', () => {
-        const target = tab.dataset.ozCatTab;
-        catTabs.forEach((t) => {
-          const active = t === tab;
-          t.classList.toggle('is-active', active);
-          t.setAttribute('aria-selected', active ? 'true' : 'false');
-        });
-        catPanels.forEach((p) => {
-          p.hidden = p.dataset.ozCatPanel !== target;
-        });
-      });
-    });
-  })();
-</script>
 
 {% schema %}
 {
-  "name": "Cosmetic Offer Zone",
+  "name": "Elite Pro & Price Rows",
   "tag": "div",
   "settings": [
-    {
-      "type": "text",
-      "id": "eyebrow",
-      "label": "Hero eyebrow",
-      "default": "Curated Beauty Savings"
-    },
-    {
-      "type": "inline_richtext",
-      "id": "heading",
-      "label": "Hero heading",
-      "default": "The Beauty <em>Offer Zone</em>"
-    },
+    { "type": "header", "content": "Elite Pro Banner" },
+    { "type": "checkbox", "id": "show_elite_pro", "label": "Show Elite Pro section", "default": true },
+    { "type": "text", "id": "elite_title", "label": "Elite Pro title", "default": "MyLamstone Elite Pro" },
     {
       "type": "textarea",
-      "id": "subheading",
-      "label": "Hero subheading",
-      "default": "Discover exclusive markdowns, brand spotlights, BOGO treats, and handpicked favourites across skincare, haircare, makeup & luxury fragrances."
+      "id": "elite_text",
+      "label": "Elite Pro description",
+      "default": "Free welcome gift, member-only savings, early sale access & reward points — ₹199 for 6 months."
     },
-    {
-      "type": "text",
-      "id": "timer_label",
-      "label": "Countdown label",
-      "default": "Today’s Beauty Drops Refresh In"
-    },
+    { "type": "text", "id": "elite_cta", "label": "Button label", "default": "Join Elite Pro" },
+    { "type": "url", "id": "elite_link", "label": "Button link" },
+    { "type": "header", "content": "Price-Wise Product Rows" },
     {
       "type": "collection",
       "id": "source_collection",
-      "label": "Main deals collection",
-      "info": "Leave empty to pull from Our Products / All Products automatically."
+      "label": "Landing collection for View all",
+      "info": "Leave empty to use Our Products / All Products."
     },
     {
       "type": "range",
-      "id": "pool_limit",
-      "label": "Products scanned for deals",
-      "min": 24,
-      "max": 120,
-      "step": 8,
-      "default": 80
+      "id": "products_per_tier",
+      "label": "Products per row",
+      "min": 2,
+      "max": 8,
+      "step": 2,
+      "default": 4
     },
-    {
-      "type": "range",
-      "id": "initial_show",
-      "label": "Initial deals shown",
-      "min": 8,
-      "max": 32,
-      "step": 4,
-      "default": 16
-    }
-  ],
-  "blocks": [
-    {
-      "type": "promo_card",
-      "name": "Offer perk / coupon",
-      "settings": [
-        { "type": "text", "id": "badge", "label": "Badge", "default": "Limited Offer" },
-        { "type": "text", "id": "title", "label": "Title", "default": "Extra Savings on Beauty" },
-        { "type": "text", "id": "description", "label": "Description", "default": "Valid across skincare, haircare & fragrances." },
-        { "type": "text", "id": "code", "label": "Coupon code (optional)" },
-        { "type": "text", "id": "cta_label", "label": "Link label (if no code)", "default": "Explore Offer" },
-        { "type": "url", "id": "link", "label": "Link (if no code)" }
-      ]
-    },
-    {
-      "type": "brand_deal",
-      "name": "Brand spotlight",
-      "settings": [
-        { "type": "text", "id": "name", "label": "Brand display name", "default": "Plum" },
-        { "type": "text", "id": "vendor", "label": "Brand filter value", "default": "Plum" },
-        { "type": "text", "id": "offer_text", "label": "Offer highlight", "default": "Up to 25% OFF" },
-        { "type": "text", "id": "subtitle", "label": "Short note", "default": "Clean, vegan skincare" },
-        { "type": "url", "id": "link", "label": "Custom link (optional)" }
-      ]
-    }
+    { "type": "number", "id": "price_1", "label": "Tier 1 — Under", "default": 299 },
+    { "type": "number", "id": "price_2", "label": "Tier 2 — Under", "default": 499 },
+    { "type": "number", "id": "price_3", "label": "Tier 3 — Under", "default": 699 },
+    { "type": "number", "id": "price_4", "label": "Tier 4 — Under (Premium above this)", "default": 899 }
   ],
   "presets": [
     {
-      "name": "Cosmetic Offer Zone"
+      "name": "Elite Pro & Price Rows"
     }
   ]
 }
