@@ -962,6 +962,195 @@
 
     {% endif %}
 
+    {% if section.settings.layout == 'reel_split' and section.settings.show_product_cards %}
+      {%- liquid
+        assign pc_buy_label = section.settings.product_cards_buy_label | default: 'Buy Now'
+        assign pc_has_cards = false
+        for block in section.blocks
+          if block.type == 'product'
+            assign pc_has_cards = true
+            break
+          endif
+        endfor
+      -%}
+      {% if pc_has_cards %}
+        <div class="lame-sig-cards" data-lame-reveal>
+          {% if section.settings.product_cards_heading != blank or section.settings.product_cards_subheading != blank or section.settings.product_cards_eyebrow != blank %}
+            <header class="lame-sig-cards__head">
+              {% if section.settings.product_cards_eyebrow != blank %}
+                <p class="lame-sig-cards__eyebrow">{{ section.settings.product_cards_eyebrow }}</p>
+              {% endif %}
+              {% if section.settings.product_cards_heading != blank %}
+                <h2 class="lame-sig-cards__title">{{ section.settings.product_cards_heading }}</h2>
+              {% endif %}
+              <span class="lame-sig-cards__orn" aria-hidden="true"></span>
+              {% if section.settings.product_cards_subheading != blank %}
+                <p class="lame-sig-cards__subtitle">{{ section.settings.product_cards_subheading }}</p>
+              {% endif %}
+            </header>
+          {% endif %}
+
+          <ul class="lame-sig-cards__grid" role="list">
+            {% for block in section.blocks %}
+              {% if block.type == 'product' %}
+                {%- liquid
+                  assign pc_product = nil
+                  assign pc_url = block.settings.link
+                  if pc_url contains '/products/'
+                    assign pc_handle = pc_url | split: '/products/' | last | split: '?' | first | split: '#' | first
+                    assign pc_product = all_products[pc_handle]
+                  endif
+                  if pc_product != blank
+                    assign pc_url = pc_product.url
+                  endif
+                  if pc_url == blank
+                    assign pc_url = routes.all_products_collection_url
+                  endif
+                  assign pc_name = block.settings.heading
+                  if pc_name == blank and pc_product != blank
+                    assign pc_name = pc_product.title
+                  endif
+                  assign pc_variant = nil
+                  if pc_product != blank
+                    assign pc_variant = pc_product.selected_or_first_available_variant
+                  endif
+
+                  assign pc_name_down = pc_name | downcase | strip
+                  assign pc_bottle_asset = ''
+                  if pc_name_down contains 'blue mirage'
+                    assign pc_bottle_asset = 'lame-bottle-blue-mirage.png'
+                  elsif pc_name_down contains 'mayscent'
+                    assign pc_bottle_asset = 'lame-bottle-mayscent.png'
+                  elsif pc_name_down contains 'barqat'
+                    assign pc_bottle_asset = 'lame-bottle-barqat.png'
+                  endif
+                -%}
+                <li class="lame-sig-card" {{ block.shopify_attributes }}>
+                  <a class="lame-sig-card__media" href="{{ pc_url }}" aria-label="{{ pc_name | escape }}">
+                    <span class="lame-sig-card__plate" aria-hidden="true"></span>
+                    <span class="lame-sig-card__frame" aria-hidden="true"></span>
+                    <svg class="lame-sig-card__leaf lame-sig-card__leaf--left" viewBox="0 0 64 96" fill="none" aria-hidden="true">
+                      <path d="M44 88 C36 66, 30 44, 24 14" stroke="#6f7d63" stroke-width="1.4" stroke-linecap="round"/>
+                      <path d="M36 74 C22 72, 14 64, 12 56 C22 57, 31 63, 36 74Z" fill="#92a084" opacity="0.88"/>
+                      <path d="M33 58 C18 54, 11 45, 10 36 C21 39, 29 47, 33 58Z" fill="#7c8b6f" opacity="0.9"/>
+                      <path d="M28 42 C16 36, 12 27, 13 18 C22 23, 27 31, 28 42Z" fill="#a2af95" opacity="0.88"/>
+                      <path d="M24 22 C18 14, 19 6, 23 2 C27 8, 27 15, 24 22Z" fill="#89987b" opacity="0.85"/>
+                      <path d="M38 66 C48 58, 54 48, 54 39 C45 44, 39 54, 38 66Z" fill="#a6b399" opacity="0.8"/>
+                      <path d="M32 48 C42 40, 47 31, 47 22 C38 27, 33 36, 32 48Z" fill="#88977a" opacity="0.82"/>
+                    </svg>
+                    <svg class="lame-sig-card__leaf lame-sig-card__leaf--right" viewBox="0 0 64 96" fill="none" aria-hidden="true">
+                      <path d="M20 88 C28 66, 34 44, 40 14" stroke="#6f7d63" stroke-width="1.4" stroke-linecap="round"/>
+                      <path d="M28 74 C42 72, 50 64, 52 56 C42 57, 33 63, 28 74Z" fill="#92a084" opacity="0.88"/>
+                      <path d="M31 58 C46 54, 53 45, 54 36 C43 39, 35 47, 31 58Z" fill="#7c8b6f" opacity="0.9"/>
+                      <path d="M36 42 C48 36, 52 27, 51 18 C42 23, 37 31, 36 42Z" fill="#a2af95" opacity="0.88"/>
+                      <path d="M40 22 C46 14, 45 6, 41 2 C37 8, 37 15, 40 22Z" fill="#89987b" opacity="0.85"/>
+                      <path d="M26 66 C16 58, 10 48, 10 39 C19 44, 25 54, 26 66Z" fill="#a6b399" opacity="0.8"/>
+                      <path d="M32 48 C22 40, 17 31, 17 22 C26 27, 31 36, 32 48Z" fill="#88977a" opacity="0.82"/>
+                    </svg>
+
+                    {%- if pc_bottle_asset != blank -%}
+                      <img
+                        class="lame-sig-card__image"
+                        src="{{ pc_bottle_asset | asset_url }}"
+                        alt="{{ pc_name | escape }}"
+                        loading="lazy"
+                        width="440"
+                        height="760"
+                      >
+                    {%- elsif pc_product != blank and pc_product.featured_image != blank -%}
+                      {{
+                        pc_product.featured_image
+                        | image_url: width: 640
+                        | image_tag:
+                          class: 'lame-sig-card__image',
+                          loading: 'lazy',
+                          widths: '280,440,640',
+                          sizes: '(min-width: 990px) 22vw, 44vw',
+                          alt: pc_name | escape
+                      }}
+                    {%- elsif block.settings.image != blank -%}
+                      {{
+                        block.settings.image
+                        | image_url: width: 640
+                        | image_tag:
+                          class: 'lame-sig-card__image',
+                          loading: 'lazy',
+                          widths: '280,440,640',
+                          sizes: '(min-width: 990px) 22vw, 44vw',
+                          alt: pc_name | escape
+                      }}
+                    {%- elsif block.settings.image_asset != blank -%}
+                      <img
+                        class="lame-sig-card__image"
+                        src="{{ block.settings.image_asset | asset_url }}"
+                        alt="{{ pc_name | escape }}"
+                        loading="lazy"
+                        width="440"
+                        height="760"
+                      >
+                    {%- else -%}
+                      {{ 'product-apparel-1' | placeholder_svg_tag: 'lame-sig-card__image placeholder-svg' }}
+                    {%- endif -%}
+                  </a>
+
+                  <div class="lame-sig-card__body">
+                    <h3 class="lame-sig-card__name">
+                      <a href="{{ pc_url }}">
+                        {{ pc_name }}{% if block.settings.brand != blank %} &ndash; {{ block.settings.brand }}{% endif %}
+                      </a>
+                    </h3>
+
+                    <p class="lame-sig-card__notes">
+                      {%- if block.settings.scent_notes != blank -%}
+                        Eau de Parfum &bull; 100 ml
+                      {%- else -%}
+                        Eau de Parfum
+                      {%- endif -%}
+                    </p>
+
+                    {% if pc_product != blank %}
+                      <p class="lame-sig-card__price">
+                        <span class="lame-sig-card__price-now">{{ pc_product.price | money_without_trailing_zeros }}</span>
+                        {% if pc_product.compare_at_price > pc_product.price %}
+                          <s class="lame-sig-card__price-was">{{ pc_product.compare_at_price | money_without_trailing_zeros }}</s>
+                        {% endif %}
+                      </p>
+                    {% endif %}
+
+                    {% if pc_variant != blank and pc_variant.available %}
+                      <form
+                        class="lame-sig-card__form"
+                        action="{{ routes.cart_add_url }}"
+                        method="post"
+                        accept-charset="UTF-8"
+                      >
+                        <input type="hidden" name="form_type" value="product">
+                        <input type="hidden" name="utf8" value="✓">
+                        <input type="hidden" name="id" value="{{ pc_variant.id }}">
+                        <input type="hidden" name="quantity" value="1">
+                        <input type="hidden" name="return_to" value="/checkout">
+                        <button type="submit" class="lame-sig-card__buy">
+                          <span>{{ pc_buy_label }}</span>
+                          <span class="lame-sig-card__buy-arrow" aria-hidden="true">&rarr;</span>
+                        </button>
+                      </form>
+                    {% elsif pc_product != blank %}
+                      <span class="lame-sig-card__buy lame-sig-card__buy--sold" aria-disabled="true">Sold out</span>
+                    {% else %}
+                      <a class="lame-sig-card__buy" href="{{ pc_url }}">
+                        <span>{{ pc_buy_label }}</span>
+                        <span class="lame-sig-card__buy-arrow" aria-hidden="true">&rarr;</span>
+                      </a>
+                    {% endif %}
+                  </div>
+                </li>
+              {% endif %}
+            {% endfor %}
+          </ul>
+        </div>
+      {% endif %}
+    {% endif %}
+
     {% assign value_blocks = section.blocks | where: 'type', 'value' %}
     {% if value_blocks.size > 0 %}
       <ul class="lame-signature__values" role="list">
@@ -4008,6 +4197,304 @@
       height: 16px;
     }
   }
+
+  /* ============================================================
+     Product cards under the cinematic video — editorial bottle mockups
+     ============================================================ */
+  .lame-sig-cards {
+    --sig-bg: #fdfaf2;
+    --sig-plate: #f2dfc1;
+    --sig-gold: #c69c53;
+    --sig-gold-hover: #a87d34;
+    --sig-ink: #3c362a;
+    --sig-muted: #7c7464;
+    position: relative;
+    margin-top: clamp(1rem, 2.5vw, 1.75rem);
+    padding: clamp(1.75rem, 4vw, 3rem) clamp(1rem, 3vw, 2.5rem) clamp(2rem, 4.5vw, 3.25rem);
+    border-radius: 18px;
+    background: var(--sig-bg);
+    color: var(--sig-ink);
+    overflow: hidden;
+  }
+
+  .lame-sig-cards__head {
+    text-align: center;
+    margin: 0 auto clamp(1.5rem, 3.5vw, 2.5rem);
+    max-width: 640px;
+  }
+
+  .lame-sig-cards__eyebrow {
+    margin: 0 0 0.4rem;
+    font-family: 'Outfit', system-ui, sans-serif;
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.24em;
+    text-transform: uppercase;
+    color: var(--sig-gold);
+  }
+
+  .lame-sig-cards__title {
+    margin: 0;
+    font-family: 'Playfair Display', 'Cormorant Garamond', Georgia, serif;
+    font-weight: 600;
+    font-size: clamp(1.75rem, 3.8vw, 2.55rem);
+    line-height: 1.15;
+    letter-spacing: 0.01em;
+    color: var(--sig-ink);
+  }
+
+  .lame-sig-cards__orn {
+    display: block;
+    width: 96px;
+    height: 1.5px;
+    margin: 0.75rem auto 0.65rem;
+    background: linear-gradient(90deg, transparent, var(--sig-gold), transparent);
+  }
+
+  .lame-sig-cards__subtitle {
+    margin: 0;
+    font-family: 'Cormorant Garamond', Georgia, serif;
+    font-style: italic;
+    font-size: clamp(1rem, 1.9vw, 1.2rem);
+    color: var(--sig-muted);
+  }
+
+  .lame-sig-cards__grid {
+    list-style: none;
+    margin: 0 auto;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: clamp(1rem, 3vw, 2.5rem);
+    max-width: 1120px;
+  }
+
+  .lame-sig-card {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    min-width: 0;
+    background: transparent;
+    border: 0;
+    transition: transform 0.3s ease;
+  }
+
+  .lame-sig-card:hover {
+    transform: translateY(-4px);
+  }
+
+  .lame-sig-card__media {
+    position: relative;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    width: 100%;
+    max-width: 290px;
+    aspect-ratio: 1 / 0.96;
+    padding: 0 12% 7%;
+    text-decoration: none;
+    isolation: isolate;
+  }
+
+  /* Warm champagne-beige backdrop rectangle offset slightly up-right */
+  .lame-sig-card__plate {
+    position: absolute;
+    z-index: 0;
+    top: 19%;
+    right: 11%;
+    bottom: 11%;
+    left: 22%;
+    background: var(--sig-plate);
+    border-radius: 2px;
+  }
+
+  /* Delicate gold asymmetrical rounded-corner outline frame */
+  .lame-sig-card__frame {
+    position: absolute;
+    z-index: 1;
+    top: 25%;
+    right: 17%;
+    bottom: 4%;
+    left: 15%;
+    border: 1.75px solid var(--sig-gold);
+    border-radius: 42px 0 42px 0;
+    pointer-events: none;
+  }
+
+  /* Botanical olive/eucalyptus sprigs flanking the gold frame */
+  .lame-sig-card__leaf {
+    position: absolute;
+    z-index: 2;
+    bottom: 5%;
+    width: 24%;
+    height: auto;
+    pointer-events: none;
+  }
+
+  .lame-sig-card__leaf--left {
+    left: 3%;
+    transform: rotate(-8deg);
+  }
+
+  .lame-sig-card__leaf--right {
+    right: 4%;
+    transform: rotate(10deg);
+  }
+
+  /* Standalone transparent bottle cutout */
+  .lame-sig-card__image {
+    position: relative;
+    z-index: 3;
+    width: auto;
+    max-width: 68%;
+    height: 90%;
+    object-fit: contain;
+    background: transparent;
+    border-radius: 0;
+    filter: drop-shadow(0 12px 16px rgb(60 44 24 / 0.2));
+    transition: transform 0.4s ease;
+  }
+
+  .lame-sig-card:hover .lame-sig-card__image {
+    transform: translateY(-4px) scale(1.03);
+  }
+
+  .lame-sig-card__body {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.2rem;
+    padding: 0.85rem 0.5rem 0.25rem;
+    text-align: center;
+    width: 100%;
+    flex: 1 1 auto;
+  }
+
+  .lame-sig-card__name {
+    margin: 0;
+    font-family: 'Playfair Display', 'Cormorant Garamond', Georgia, serif;
+    font-weight: 600;
+    font-size: clamp(1.08rem, 1.8vw, 1.32rem);
+    line-height: 1.25;
+    color: var(--sig-ink);
+  }
+
+  .lame-sig-card__name a {
+    color: inherit;
+    text-decoration: none;
+  }
+
+  .lame-sig-card__notes {
+    margin: 0;
+    font-family: 'Cormorant Garamond', Georgia, serif;
+    font-size: 0.85rem;
+    letter-spacing: 0.03em;
+    color: var(--sig-muted);
+  }
+
+  .lame-sig-card__price {
+    margin: 0.15rem 0 0.35rem;
+    font-family: 'Playfair Display', Georgia, serif;
+    display: flex;
+    justify-content: center;
+    align-items: baseline;
+    gap: 0.45rem;
+  }
+
+  .lame-sig-card__price-now {
+    font-size: 1.02rem;
+    font-weight: 600;
+    color: var(--sig-ink);
+  }
+
+  .lame-sig-card__price-was {
+    font-size: 0.82rem;
+    color: rgb(124 116 100 / 0.7);
+  }
+
+  .lame-sig-card__form {
+    margin: auto 0 0;
+  }
+
+  .lame-sig-card__buy {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.4rem;
+    padding: 0.35rem 0.85rem;
+    border: 0;
+    background: transparent;
+    color: var(--sig-gold);
+    font-family: 'Playfair Display', 'Cormorant Garamond', Georgia, serif;
+    font-size: 1.02rem;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    text-decoration: none;
+    cursor: pointer;
+    transition: color 0.2s ease, gap 0.2s ease;
+  }
+
+  .lame-sig-card__buy:hover {
+    color: var(--sig-gold-hover);
+    gap: 0.65rem;
+  }
+
+  .lame-sig-card__buy-arrow {
+    font-family: system-ui, sans-serif;
+    font-size: 1.1em;
+    line-height: 1;
+  }
+
+  .lame-sig-card__buy--sold {
+    color: var(--sig-muted);
+    cursor: not-allowed;
+  }
+
+  @media screen and (max-width: 989px) {
+    .lame-sig-cards__grid { gap: 1rem; }
+  }
+
+  /* Mobile: show two cards side by side with third peeking in */
+  @media screen and (max-width: 749px) {
+    .lame-sig-cards {
+      border-radius: 14px;
+      padding: 1.5rem 0.75rem 1.75rem;
+    }
+
+    .lame-sig-cards__grid {
+      display: flex;
+      gap: 0.75rem;
+      overflow-x: auto;
+      scroll-snap-type: x mandatory;
+      -webkit-overflow-scrolling: touch;
+      padding-bottom: 0.35rem;
+      scrollbar-width: none;
+    }
+
+    .lame-sig-cards__grid::-webkit-scrollbar { display: none; }
+
+    .lame-sig-card {
+      flex: 0 0 calc((100% - 0.75rem) / 2.25);
+      scroll-snap-align: start;
+    }
+
+    .lame-sig-card__frame {
+      border-radius: 26px 0 26px 0;
+      border-width: 1.4px;
+    }
+
+    .lame-sig-card__body { padding: 0.55rem 0.2rem 0.2rem; gap: 0.12rem; }
+    .lame-sig-card__name { font-size: 0.92rem; }
+    .lame-sig-card__notes { font-size: 0.72rem; }
+    .lame-sig-card__price-now { font-size: 0.88rem; }
+    .lame-sig-card__buy { font-size: 0.88rem; padding: 0.25rem 0.4rem; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .lame-sig-card,
+    .lame-sig-card__image,
+    .lame-sig-card__buy { transition: none; }
+  }
 {% endstylesheet %}
 
 {% schema %}
@@ -4369,6 +4856,46 @@
       "id": "carousel_label",
       "label": "Carousel label",
       "default": "Signature collection slides"
+    },
+    {
+      "type": "header",
+      "content": "Product cards under video"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_product_cards",
+      "label": "Show product cards under the video",
+      "default": true,
+      "info": "Shows each Product card block below the cinematic video with a Buy now button (reel_split layout only)."
+    },
+    {
+      "type": "text",
+      "id": "product_cards_eyebrow",
+      "label": "Cards eyebrow (optional)"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_cards_sparkles",
+      "label": "Show twinkling gold sparkles on cards",
+      "default": true
+    },
+    {
+      "type": "text",
+      "id": "product_cards_heading",
+      "label": "Cards heading",
+      "default": "New Arrivals in Fragrance"
+    },
+    {
+      "type": "text",
+      "id": "product_cards_subheading",
+      "label": "Cards subheading",
+      "default": "Royal, premium scents — made for your loved ones."
+    },
+    {
+      "type": "text",
+      "id": "product_cards_buy_label",
+      "label": "Buy button label",
+      "default": "Buy now"
     },
     {
       "type": "select",
