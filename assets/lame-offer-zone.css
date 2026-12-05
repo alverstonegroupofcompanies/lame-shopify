@@ -14,10 +14,19 @@
   padding-bottom: clamp(2.5rem, 5vw, 4rem);
 }
 
+.shopify-section:has(.lame-oz) {
+  width: 100%;
+  max-width: 100%;
+  margin-inline: 0;
+  padding-inline: 0;
+}
+
 .lame-oz__container {
-  max-width: 1320px;
+  width: 100%;
+  max-width: min(100%, var(--page-width, 1200px));
   margin-inline: auto;
-  padding-inline: clamp(0.85rem, 3vw, 2rem);
+  box-sizing: border-box;
+  padding-inline: var(--lame-flash-edge, clamp(1rem, 2.5vw, 2rem));
 }
 
 /* ---------- Single Elite Pro Banner ---------- */
@@ -28,16 +37,21 @@
 
 .lame-oz__elite {
   display: flex;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   align-items: center;
   justify-content: space-between;
-  gap: 1.25rem 2rem;
-  padding: clamp(1.65rem, 3.5vw, 2.5rem) clamp(1.35rem, 3.5vw, 2.75rem);
-  border-radius: 18px;
+  gap: 1rem 2rem;
+  width: 100%;
+  aspect-ratio: 1920 / 238;
+  height: auto;
+  min-height: 110px;
+  padding: clamp(0.85rem, 1.8vw, 1.4rem) clamp(1.35rem, 3.5vw, 2.5rem);
+  border-radius: clamp(10px, 1.5vw, 16px);
   background: linear-gradient(135deg, #1c1016 0%, #321825 54%, #1a120f 100%);
   border: 1px solid rgb(242 213 143 / 0.38);
-  box-shadow: 0 18px 40px rgb(28 16 22 / 0.2);
+  box-shadow: 0 4px 20px rgb(34 18 24 / 0.12);
   color: #faf6f0;
+  box-sizing: border-box;
 }
 
 .lame-oz__elite-copy {
@@ -227,23 +241,62 @@
   line-height: 1.2;
 }
 
-/* Unified Title Banner & Matching Centered Title Strip (exact same height & width) */
+/* Unified Title Banner & Matching Centered Title Strip — matches homepage title banner size */
 .lame-oz__title-banner,
 .lame-oz__title-strip {
+  position: relative;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
   width: 100%;
-  aspect-ratio: 1024 / 216;
-  min-height: 120px;
-  max-height: 240px;
+  aspect-ratio: 1920 / 238;
+  height: auto;
+  min-height: 0;
+  max-height: none;
   margin-bottom: clamp(1rem, 2.2vw, 1.5rem);
-  border-radius: 14px;
+  border-radius: clamp(10px, 1.5vw, 16px);
   overflow: hidden;
   text-decoration: none;
-  box-shadow: 0 8px 22px rgb(34 18 24 / 0.08);
+  box-shadow: 0 4px 20px rgb(34 18 24 / 0.06);
   transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+
+.lame-oz__title-banner {
+  background: #f5efe6;
+}
+
+/* Diagonal top-left corner ribbon badge */
+.lame-oz__strip-badge,
+.lame-oz__banner-badge {
+  position: absolute;
+  top: 28px;
+  left: -54px;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 204px;
+  padding: 0.34rem 0;
+  transform: rotate(-42deg);
+  border-radius: 0;
+  background: linear-gradient(135deg, #f7e1a3 0%, #d49d3a 100%);
+  border: 0;
+  color: #22120c;
+  box-shadow: 0 3px 12px rgb(0 0 0 / 0.28);
+  font-size: 0.58rem;
+  font-weight: 800;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  line-height: 1.15;
+  text-align: center;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+#oz-premium .lame-oz__strip-badge {
+  background: linear-gradient(135deg, #fff0c2 0%, #d8a23d 100%);
+  color: #1b1310;
 }
 
 .lame-oz__title-banner:hover,
@@ -256,8 +309,8 @@
   display: block;
   width: 100%;
   height: 100%;
-  object-fit: cover;
-  object-position: center;
+  object-fit: contain;
+  object-position: center center;
 }
 
 .lame-oz__title-banner-img--mobile {
@@ -267,9 +320,9 @@
 .lame-oz__title-strip {
   padding: 1rem 1.5rem;
   text-align: center;
-  background: linear-gradient(135deg, #efe4d4 0%, #e4d4be 52%, #efe5d6 100%);
-  border: 1px solid #dfd0ba;
-  color: var(--oz-ink);
+  background: linear-gradient(135deg, #6b1d4f 0%, #9c2d6e 100%);
+  border: 0;
+  color: #ffffff;
   gap: 0.45rem;
 }
 
@@ -278,32 +331,81 @@
   font-family: 'Playfair Display', 'Cormorant Garamond', Georgia, serif;
   font-size: clamp(1.65rem, 3.4vw, 2.55rem);
   font-weight: 700;
-  letter-spacing: 0.01em;
+  letter-spacing: 0.015em;
   line-height: 1.15;
-  color: #241612;
+  color: #ffffff;
+  text-shadow: 0 2px 10px rgb(0 0 0 / 0.18);
 }
 
 .lame-oz__strip-link {
-  font-size: 0.82rem;
-  font-weight: 600;
-  letter-spacing: 0.08em;
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
   text-transform: uppercase;
-  color: #6b4e2e;
-  border-bottom: 1px solid rgb(107 78 46 / 0.45);
+  color: rgb(255 255 255 / 0.92);
+  border-bottom: 1.5px solid rgb(255 255 255 / 0.65);
   padding-bottom: 1px;
+}
+
+/* Distinct rich pop-up colour palettes per title banner */
+.lame-oz__block:nth-of-type(8n + 1) .lame-oz__title-strip {
+  background: linear-gradient(135deg, #6b1d4f 0%, #a33273 100%);
+}
+.lame-oz__block:nth-of-type(8n + 2) .lame-oz__title-strip {
+  background: linear-gradient(135deg, #c84638 0%, #eb7554 100%);
+}
+.lame-oz__block:nth-of-type(8n + 3) .lame-oz__title-strip {
+  background: linear-gradient(135deg, #134a8a 0%, #2678c4 100%);
+}
+.lame-oz__block:nth-of-type(8n + 4) .lame-oz__title-strip {
+  background: linear-gradient(135deg, #175c45 0%, #2c8a69 100%);
+}
+.lame-oz__block:nth-of-type(8n + 5) .lame-oz__title-strip {
+  background: linear-gradient(135deg, #b53060 0%, #df5c8a 100%);
+}
+.lame-oz__block:nth-of-type(8n + 6) .lame-oz__title-strip {
+  background: linear-gradient(135deg, #3c247d 0%, #6846bd 100%);
+}
+.lame-oz__block:nth-of-type(8n + 7) .lame-oz__title-strip {
+  background: linear-gradient(135deg, #0e5c66 0%, #1d8a96 100%);
+}
+.lame-oz__block:nth-of-type(8n + 8) .lame-oz__title-strip {
+  background: linear-gradient(135deg, #9c5b16 0%, #d1872c 100%);
+}
+
+#oz-premium .lame-oz__title-strip {
+  background: linear-gradient(135deg, #1b1310 0%, #3a2917 55%, #1a120e 100%);
+  border: 1px solid rgb(242 213 143 / 0.4);
+}
+#oz-premium .lame-oz__strip-title {
+  color: #f4d68c;
+}
+#oz-premium .lame-oz__strip-link {
+  color: #f4d68c;
+  border-bottom-color: rgb(244 214 140 / 0.6);
 }
 
 @media screen and (max-width: 749px) {
   .lame-oz__title-banner,
   .lame-oz__title-strip {
-    aspect-ratio: auto;
-    height: 104px;
-    min-height: 104px;
-    border-radius: 10px;
+    aspect-ratio: 1024 / 216;
+    height: auto;
+    min-height: 0;
+    border-radius: clamp(6px, 1.2vw, 12px);
   }
 
   .lame-oz__strip-title {
     font-size: 1.45rem;
+  }
+
+  .lame-oz__strip-badge,
+  .lame-oz__banner-badge {
+    top: 18px;
+    left: -48px;
+    width: 152px;
+    padding: 0.22rem 0;
+    font-size: 0.46rem;
+    letter-spacing: 0.05em;
   }
 
   .lame-oz__strip-link {
@@ -491,9 +593,13 @@
     font-size: 0.72rem;
   }
   .lame-oz__elite {
-    padding: 1.35rem 1.15rem;
-    border-radius: 14px;
-    gap: 1rem;
+    flex-wrap: wrap;
+    aspect-ratio: auto;
+    min-height: 104px;
+    max-height: none;
+    padding: 0.95rem 1.05rem;
+    border-radius: 10px;
+    gap: 0.75rem;
   }
 
   .lame-oz__elite-btn {
