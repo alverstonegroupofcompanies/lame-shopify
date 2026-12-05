@@ -1101,7 +1101,9 @@
                     </h3>
 
                     <p class="lame-sig-card__notes">
-                      {%- if block.settings.scent_notes != blank -%}
+                      {%- if pc_name_down contains 'mayscent' -%}
+                        Eau de Parfum &bull; 30 ml
+                      {%- elsif block.settings.scent_notes != blank -%}
                         Eau de Parfum &bull; 100 ml
                       {%- else -%}
                         Eau de Parfum
@@ -4343,11 +4345,14 @@
 
   /* Standalone transparent bottle cutout */
   .lame-sig-card__image {
-    position: relative;
+    position: absolute;
     z-index: 3;
+    bottom: 7%;
+    left: 50%;
+    transform: translateX(-50%);
     width: auto;
     max-width: 68%;
-    height: 90%;
+    height: 88%;
     object-fit: contain;
     background: transparent;
     border-radius: 0;
@@ -4356,7 +4361,7 @@
   }
 
   .lame-sig-card:hover .lame-sig-card__image {
-    transform: translateY(-4px) scale(1.03);
+    transform: translateX(-50%) translateY(-4px) scale(1.03);
   }
 
   .lame-sig-card__body {
@@ -4457,37 +4462,120 @@
   /* Mobile: show two cards side by side with third peeking in */
   @media screen and (max-width: 749px) {
     .lame-sig-cards {
+      margin-top: 0.85rem;
       border-radius: 14px;
-      padding: 1.5rem 0.75rem 1.75rem;
+      padding: 1.35rem 0.65rem 1.5rem;
+    }
+
+    .lame-sig-cards__head {
+      margin-bottom: 1.1rem;
+      padding-inline: 0.35rem;
+    }
+
+    .lame-sig-cards__title {
+      font-size: 1.45rem;
+      line-height: 1.18;
+    }
+
+    .lame-sig-cards__orn {
+      width: 68px;
+      margin: 0.5rem auto 0.45rem;
+    }
+
+    .lame-sig-cards__subtitle {
+      font-size: 0.92rem;
+      line-height: 1.35;
     }
 
     .lame-sig-cards__grid {
       display: flex;
-      gap: 0.75rem;
+      gap: 0.65rem;
       overflow-x: auto;
       scroll-snap-type: x mandatory;
+      scroll-padding-inline: 0.25rem;
       -webkit-overflow-scrolling: touch;
-      padding-bottom: 0.35rem;
+      padding: 0.2rem 0.15rem 0.4rem;
       scrollbar-width: none;
     }
 
     .lame-sig-cards__grid::-webkit-scrollbar { display: none; }
 
     .lame-sig-card {
-      flex: 0 0 calc((100% - 0.75rem) / 2.25);
+      flex: 0 0 calc((100% - 0.65rem) / 2.15);
+      min-width: 152px;
       scroll-snap-align: start;
     }
 
+    .lame-sig-card:hover {
+      transform: none;
+    }
+
+    .lame-sig-card__media {
+      max-width: none;
+      aspect-ratio: 1 / 1.04;
+      padding: 0;
+    }
+
+    .lame-sig-card__plate {
+      top: 17%;
+      right: 9%;
+      bottom: 10%;
+      left: 20%;
+    }
+
     .lame-sig-card__frame {
-      border-radius: 26px 0 26px 0;
+      top: 23%;
+      right: 15%;
+      bottom: 4%;
+      left: 13%;
+      border-radius: 24px 0 24px 0;
       border-width: 1.4px;
     }
 
-    .lame-sig-card__body { padding: 0.55rem 0.2rem 0.2rem; gap: 0.12rem; }
-    .lame-sig-card__name { font-size: 0.92rem; }
-    .lame-sig-card__notes { font-size: 0.72rem; }
-    .lame-sig-card__price-now { font-size: 0.88rem; }
-    .lame-sig-card__buy { font-size: 0.88rem; padding: 0.25rem 0.4rem; }
+    .lame-sig-card__leaf {
+      bottom: 4%;
+      width: 26%;
+    }
+
+    .lame-sig-card__leaf--left { left: 1%; }
+    .lame-sig-card__leaf--right { right: 2%; }
+
+    .lame-sig-card__image {
+      bottom: 6%;
+      height: 90%;
+      max-width: 72%;
+      filter: drop-shadow(0 8px 12px rgb(60 44 24 / 0.18));
+    }
+
+    .lame-sig-card__body {
+      padding: 0.55rem 0.2rem 0.15rem;
+      gap: 0.14rem;
+    }
+
+    .lame-sig-card__name {
+      font-size: 0.94rem;
+      line-height: 1.22;
+    }
+
+    .lame-sig-card__notes {
+      font-size: 0.72rem;
+    }
+
+    .lame-sig-card__price {
+      margin: 0.15rem 0 0.25rem;
+    }
+
+    .lame-sig-card__price-now {
+      font-size: 0.92rem;
+    }
+
+    .lame-sig-card__buy {
+      min-height: 34px;
+      font-size: 0.88rem;
+      padding: 0.25rem 0.65rem;
+      border-radius: 999px;
+      background: rgb(198 156 83 / 0.1);
+    }
   }
 
   @media (prefers-reduced-motion: reduce) {
