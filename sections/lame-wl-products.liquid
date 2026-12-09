@@ -141,7 +141,6 @@
                     <button type="button" class="lame-wl-pcard__wish" data-wl-wish="{{ product.id }}" aria-label="Save {{ product.title | escape }} to wishlist">
                       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
                     </button>
-                    <button type="button" class="lame-wl-pcard__qv" data-wl-qv>Quick View</button>
                   </div>
                   <div class="lame-wl-pcard__body">
                     <p class="lame-wl-pcard__vendor">{{ product.vendor }}</p>
@@ -268,7 +267,6 @@
                   <button type="button" class="lame-wl-pcard__wish" data-wl-wish="{{ product.id }}" aria-label="Save {{ product.title | escape }} to wishlist">
                     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
                   </button>
-                  <button type="button" class="lame-wl-pcard__qv" data-wl-qv>Quick View</button>
                 </div>
                 <div class="lame-wl-pcard__body">
                   <p class="lame-wl-pcard__vendor">{{ product.vendor }}</p>
@@ -309,28 +307,6 @@
       <a class="lame-wl__btn lame-wl__btn--primary" href="{{ view_all_url }}">
         {{ section.settings.view_all_label | default: 'View All Products' }} &rarr;
       </a>
-    </div>
-  </div>
-
-  {%- comment -%} Quick View Modal {%- endcomment -%}
-  <div class="lame-wl-modal" data-wl-modal hidden role="dialog" aria-modal="true" aria-labelledby="WlModalTitle-{{ section.id }}">
-    <div class="lame-wl-modal__dialog">
-      <button type="button" class="lame-wl-modal__close" data-wl-modal-close aria-label="Close quick view">&times;</button>
-      <div class="lame-wl-modal__media"><img src="" alt="" data-wl-modal-img></div>
-      <div class="lame-wl-modal__body">
-        <p class="lame-wl-pcard__vendor" data-wl-modal-vendor></p>
-        <h3 class="lame-wl__title" id="WlModalTitle-{{ section.id }}" data-wl-modal-title style="font-size:1.45rem;"></h3>
-        <div class="lame-wl-pcard__prices">
-          <span class="lame-wl-pcard__price" data-wl-modal-price></span>
-          <s class="lame-wl-pcard__compare" data-wl-modal-compare></s>
-        </div>
-        <form action="/cart/add" method="post" data-ajax-cart-form style="margin-top:auto;">
-          <input type="hidden" name="id" value="" data-wl-modal-vid>
-          <input type="hidden" name="quantity" value="1">
-          <button type="submit" name="add" class="lame-wl__btn lame-wl__btn--primary" style="width:100%;">Add to Cart</button>
-        </form>
-        <a href="#" class="lame-wl-cat-card__link" data-wl-modal-link>View full details &rarr;</a>
-      </div>
     </div>
   </div>
 </section>
@@ -401,28 +377,6 @@
     });
     syncWish();
 
-    /* Quick View */
-    const modal = root.querySelector('[data-wl-modal]');
-    if (modal) {
-      modal.addEventListener('click', (e) => { if (e.target === modal || e.target.closest('[data-wl-modal-close]')) modal.hidden = true; });
-      document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !modal.hidden) modal.hidden = true; });
-      root.addEventListener('click', (e) => {
-        const q = e.target.closest('[data-wl-qv]');
-        if (!q) return;
-        const it = q.closest('[data-wl-item]');
-        if (!it) return;
-        modal.querySelector('[data-wl-modal-img]').src = it.dataset.img || '';
-        modal.querySelector('[data-wl-modal-img]').alt = it.dataset.title || '';
-        modal.querySelector('[data-wl-modal-vendor]').textContent = it.dataset.vendor || '';
-        modal.querySelector('[data-wl-modal-title]').textContent = it.dataset.title || '';
-        modal.querySelector('[data-wl-modal-price]').textContent = it.dataset.priceFmt || '';
-        modal.querySelector('[data-wl-modal-compare]').textContent = it.dataset.compareFmt || '';
-        modal.querySelector('[data-wl-modal-link]').href = it.dataset.url || '#';
-        modal.querySelector('[data-wl-modal-vid]').value = it.dataset.variantId || '';
-        modal.hidden = false;
-      });
-    }
-
     /* Deep-catalog vendor backfill */
     const rawVendors = (root.dataset.vendors || '').split(',').map((v) => v.trim()).filter(Boolean);
     const normVendors = rawVendors.map(norm).filter(Boolean);
@@ -482,7 +436,7 @@
           li.dataset.compareFmt = cmp > price ? fmt(cmp) : '';
           li.dataset.variantId = v ? String(v.id) : '';
           li.dataset.available = v ? String(!!v.available) : 'false';
-          li.innerHTML = `<article class="lame-wl-pcard"><div class="lame-wl-pcard__media"><a class="lame-wl-pcard__media-link" href="${esc(url)}">${img ? `<img class="lame-wl-pcard__img" src="${esc(img)}" alt="${esc(p.title)}" loading="lazy">` : ''}</a><div class="lame-wl-pcard__badges">${showNew ? '<span class="lame-wl-pcard__badge lame-wl-pcard__badge--sage">New</span>' : ''}${disc > 0 ? `<span class="lame-wl-pcard__badge lame-wl-pcard__badge--sale">${disc}% OFF</span>` : ''}</div><button type="button" class="lame-wl-pcard__wish" data-wl-wish="${esc(pid)}" aria-label="Save to wishlist"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg></button><button type="button" class="lame-wl-pcard__qv" data-wl-qv>Quick View</button></div><div class="lame-wl-pcard__body"><p class="lame-wl-pcard__vendor">${esc(p.vendor)}</p><h3 class="lame-wl-pcard__title"><a href="${esc(url)}">${esc(p.title)}</a></h3><div class="lame-wl-pcard__footer"><div class="lame-wl-pcard__prices"><span class="lame-wl-pcard__price">${fmt(price)}</span>${cmp > price ? `<s class="lame-wl-pcard__compare">${fmt(cmp)}</s>` : ''}</div>${v && v.available ? `<form action="/cart/add" method="post" data-ajax-cart-form><input type="hidden" name="id" value="${esc(v.id)}"><input type="hidden" name="quantity" value="1"><button type="submit" name="add" class="lame-wl-pcard__atc">Add to Cart</button></form>` : '<button type="button" class="lame-wl-pcard__atc" disabled>Sold Out</button>'}</div></div></article>`;
+          li.innerHTML = `<article class="lame-wl-pcard"><div class="lame-wl-pcard__media"><a class="lame-wl-pcard__media-link" href="${esc(url)}">${img ? `<img class="lame-wl-pcard__img" src="${esc(img)}" alt="${esc(p.title)}" loading="lazy">` : ''}</a><div class="lame-wl-pcard__badges">${showNew ? '<span class="lame-wl-pcard__badge lame-wl-pcard__badge--sage">New</span>' : ''}${disc > 0 ? `<span class="lame-wl-pcard__badge lame-wl-pcard__badge--sale">${disc}% OFF</span>` : ''}</div><button type="button" class="lame-wl-pcard__wish" data-wl-wish="${esc(pid)}" aria-label="Save to wishlist"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg></button></div><div class="lame-wl-pcard__body"><p class="lame-wl-pcard__vendor">${esc(p.vendor)}</p><h3 class="lame-wl-pcard__title"><a href="${esc(url)}">${esc(p.title)}</a></h3><div class="lame-wl-pcard__footer"><div class="lame-wl-pcard__prices"><span class="lame-wl-pcard__price">${fmt(price)}</span>${cmp > price ? `<s class="lame-wl-pcard__compare">${fmt(cmp)}</s>` : ''}</div>${v && v.available ? `<form action="/cart/add" method="post" data-ajax-cart-form><input type="hidden" name="id" value="${esc(v.id)}"><input type="hidden" name="quantity" value="1"><button type="submit" name="add" class="lame-wl-pcard__atc">Add to Cart</button></form>` : '<button type="button" class="lame-wl-pcard__atc" disabled>Sold Out</button>'}</div></div></article>`;
           grid.appendChild(li);
           existing.add(pid);
         } catch (_) {}
