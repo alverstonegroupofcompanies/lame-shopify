@@ -813,20 +813,44 @@
   .lame-social-buzz__grid {
     list-style: none;
     margin: 0;
-    padding: 0;
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: clamp(0.65rem, 1.4vw, 1.25rem);
+    padding: 0 0 0.35rem;
+    display: flex;
+    flex-wrap: nowrap;
+    gap: 0.75rem;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+  }
+
+  .lame-social-buzz__grid::-webkit-scrollbar {
+    display: none;
+  }
+
+  .lame-social-buzz__item {
+    flex: 0 0 47.5%;
+    min-width: 0;
+    scroll-snap-align: start;
+  }
+
+  @media screen and (max-width: 480px) {
+    .lame-social-buzz__item {
+      flex: 0 0 58%;
+    }
   }
 
   @media screen and (min-width: 990px) {
     .lame-social-buzz__grid {
+      display: grid;
       grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: clamp(0.85rem, 1.4vw, 1.25rem);
+      overflow-x: visible;
+      padding-bottom: 0;
     }
-  }
 
-  .lame-social-buzz__item {
-    min-width: 0;
+    .lame-social-buzz__item {
+      flex: none;
+    }
   }
 
   .lame-social-buzz__card {
