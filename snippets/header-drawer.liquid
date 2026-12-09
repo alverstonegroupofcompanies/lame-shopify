@@ -527,6 +527,30 @@
                 {%- endif -%}
               </li>
             {%- endfor -%}
+            {%- liquid
+              assign drawer_has_wellness = false
+              for link in linklist.links
+                assign d_check = link.title | downcase | strip
+                if d_check == 'wellness' or link.url contains '/pages/wellness'
+                  assign drawer_has_wellness = true
+                  break
+                endif
+              endfor
+            -%}
+            {%- unless drawer_has_wellness -%}
+              <li class="menu-drawer__list-item" style="--menu-drawer-animation-index: {{ linklist.links.size }};">
+                <a
+                  id="HeaderDrawer-wellness"
+                  href="/pages/wellness"
+                  class="menu-drawer__menu-item menu-drawer__menu-item--mainlist menu-drawer__animated-element focus-inset"
+                  {% if request.path == '/pages/wellness' or page.handle == 'wellness' %}
+                    aria-current="page"
+                  {% endif %}
+                >
+                  <span class="menu-drawer__menu-item-text wrap-text">Wellness</span>
+                </a>
+              </li>
+            {%- endunless -%}
           </ul>
         {% endif %}
       </nav>

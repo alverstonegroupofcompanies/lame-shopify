@@ -1,0 +1,206 @@
+{{ 'lame-category-shop.css' | asset_url | stylesheet_tag }}
+{{ 'lame-wellness-page.css' | asset_url | stylesheet_tag }}
+
+{%- liquid
+  assign src_col = section.settings.source_collection
+  if src_col == blank
+    assign src_col = collections.all
+  endif
+
+  assign max_products = section.settings.max_products | default: 24
+  assign initial_show = section.settings.initial_show | default: 12
+-%}
+
+<div class="lame-well" data-lame-wellness data-initial-show="{{ initial_show }}">
+  <section class="lame-well__hero-wrap">
+    <div class="lame-well__container">
+      {%- if section.settings.hero_banner != blank -%}
+        <div class="lame-well__hero-banner">
+          {{
+            section.settings.hero_banner
+            | image_url: width: 1600
+            | image_tag:
+              class: 'lame-well__hero-banner-img',
+              loading: 'eager',
+              widths: '600,900,1200,1600',
+              sizes: '(min-width: 1200px) 1200px, 100vw',
+              alt: section.settings.heading | default: 'Wellness' | escape
+          }}
+        </div>
+      {%- else -%}
+        <header class="lame-well__hero">
+          {%- if section.settings.eyebrow != blank -%}
+            <span class="lame-well__eyebrow">{{ section.settings.eyebrow }}</span>
+          {%- endif -%}
+          <h1 class="lame-well__title">{{ section.settings.heading | default: 'Wellness' }}</h1>
+          <span class="lame-well__divider" aria-hidden="true"></span>
+          {%- if section.settings.subheading != blank -%}
+            <p class="lame-well__subtitle">{{ section.settings.subheading }}</p>
+          {%- endif -%}
+        </header>
+      {%- endif -%}
+    </div>
+  </section>
+
+  <section class="lame-well__catalog">
+    <div class="lame-well__container">
+      {%- paginate src_col.products by 250 -%}
+        {%- assign sorted_newest = src_col.products | sort: 'created_at' | reverse -%}
+        {%- assign shown_count = 0 -%}
+
+        {%- capture cards_html -%}
+          {%- for product in sorted_newest -%}
+            {%- if shown_count >= max_products -%}{%- break -%}{%- endif -%}
+            {%- assign shown_count = shown_count | plus: 1 -%}
+            <li
+              class="lame-well__item"
+              data-well-item
+              data-order="{{ shown_count }}"
+              data-price="{{ product.price | divided_by: 100.0 }}"
+            >
+              {%- if section.settings.show_new_badge -%}
+                <span class="lame-well__new-tag">New</span>
+              {%- endif -%}
+              {% render 'lame-category-product-card',
+                product: product,
+                section: section,
+                collection_handle: 'wellness',
+                show_wishlist: true
+              %}
+            </li>
+          {%- endfor -%}
+        {%- endcapture -%}
+
+        {%- if shown_count > 0 -%}
+          <div class="lame-well__toolbar">
+            <span class="lame-well__count" data-well-count>
+              Showing {{ shown_count }} newly added {{ shown_count | pluralize: 'product', 'products' }}
+            </span>
+            <div class="lame-well__sort-wrap">
+              <label class="lame-well__sort-label" for="WellSort-{{ section.id }}">Sort by</label>
+              <select id="WellSort-{{ section.id }}" class="lame-well__sort" data-well-sort>
+                <option value="newest">Newest First</option>
+                <option value="price-asc">Price: Low to High</option>
+                <option value="price-desc">Price: High to Low</option>
+              </select>
+            </div>
+          </div>
+
+          <ul class="lame-well__grid" data-well-grid role="list">
+            {{ cards_html }}
+          </ul>
+
+          <div class="lame-well__load-wrap">
+            <button type="button" class="lame-well__load-btn" data-well-load-more hidden>
+              Load More Products
+            </button>
+          </div>
+        {%- else -%}
+          <div class="lame-well__empty">
+            <p>New wellness arrivals are coming soon.</p>
+          </div>
+        {%- endif -%}
+      {%- endpaginate -%}
+    </div>
+  </section>
+</div>
+
+<script>
+  (() => {
+    const root = document.querySelector('[data-lame-wellness]');
+    if (!root) return;
+    const grid = root.querySelector('[data-well-grid]');
+    if (!grid) return;
+
+    const items = Array.from(grid.querySelectorAll('[data-well-item]'));
+    const sortEl = root.querySelector('[data-well-sort]');
+    const loadBtn = root.querySelector('[data-well-load-more]');
+    const step = parseInt(root.dataset.initialShow || '12', 10);
+    let visible = step;
+
+    const update = () => {
+      const mode = sortEl ? sortEl.value : 'newest';
+      const sorted = [...items].sort((a, b) => {
+        const pa = parseFloat(a.dataset.price || '0');
+        const pb = parseFloat(b.dataset.price || '0');
+        const oa = parseInt(a.dataset.order || '0', 10);
+        const ob = parseInt(b.dataset.order || '0', 10);
+        if (mode === 'price-asc') return pa - pb;
+        if (mode === 'price-desc') return pb - pa;
+        return oa - ob;
+      });
+      sorted.forEach((el, idx) => {
+        grid.appendChild(el);
+        el.hidden = idx >= visible;
+      });
+      if (loadBtn) loadBtn.hidden = sorted.length <= visible;
+    };
+
+    if (sortEl) sortEl.addEventListener('change', update);
+    if (loadBtn) {
+      loadBtn.addEventListener('click', () => {
+        visible += step;
+        update();
+      });
+    }
+    update();
+  })();
+</script>
+
+{% schema %}
+{
+  "name": "Wellness New Arrivals",
+  "tag": "div",
+  "settings": [
+    { "type": "text", "id": "eyebrow", "label": "Eyebrow", "default": "Just Arrived" },
+    { "type": "text", "id": "heading", "label": "Page title", "default": "Wellness" },
+    {
+      "type": "textarea",
+      "id": "subheading",
+      "label": "Subtitle",
+      "default": "Explore our latest wellness & self-care additions — freshly curated for your daily ritual."
+    },
+    {
+      "type": "image_picker",
+      "id": "hero_banner",
+      "label": "Optional title banner image",
+      "info": "If uploaded, replaces the text hero with your banner image."
+    },
+    {
+      "type": "collection",
+      "id": "source_collection",
+      "label": "Source collection (optional)",
+      "info": "Leave empty to automatically display the most recently added products across your store."
+    },
+    {
+      "type": "range",
+      "id": "max_products",
+      "label": "Maximum new products to list",
+      "min": 8,
+      "max": 48,
+      "step": 4,
+      "default": 24
+    },
+    {
+      "type": "range",
+      "id": "initial_show",
+      "label": "Products shown before Load More",
+      "min": 8,
+      "max": 24,
+      "step": 4,
+      "default": 12
+    },
+    {
+      "type": "checkbox",
+      "id": "show_new_badge",
+      "label": "Show 'New' badge on cards",
+      "default": true
+    }
+  ],
+  "presets": [
+    {
+      "name": "Wellness New Arrivals"
+    }
+  ]
+}
+{% endschema %}

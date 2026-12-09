@@ -206,6 +206,31 @@
           {%- endif -%}
         </li>
       {% endfor %}
+      {%- liquid
+        assign has_wellness_in_menu = false
+        for link in block_settings.menu.links
+          assign check_t = link.title | downcase | strip
+          if check_t == 'wellness' or link.url contains '/pages/wellness'
+            assign has_wellness_in_menu = true
+            break
+          endif
+        endfor
+        assign is_wellness_page = false
+        if request.path == '/pages/wellness' or page.handle == 'wellness'
+          assign is_wellness_page = true
+        endif
+      -%}
+      {%- unless has_wellness_in_menu -%}
+        <li class="menu-list__list-item" role="presentation">
+          <a
+            href="/pages/wellness"
+            class="menu-list__link{% if is_wellness_page %} menu-list__link--active{% endif %}"
+            {% if is_wellness_page %}aria-current="page"{% endif %}
+          >
+            <span class="menu-list__link-title">Wellness</span>
+          </a>
+        </li>
+      {%- endunless -%}
       <li
         class="menu-list__list-item"
         role="presentation"
