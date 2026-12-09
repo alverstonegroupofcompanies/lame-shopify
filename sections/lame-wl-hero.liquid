@@ -51,6 +51,66 @@
   </div>
 </section>
 
+<script>
+  (() => {
+    if (window.__lameWlRevealInit) return;
+    window.__lameWlRevealInit = true;
+    const prefersReduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (prefersReduced || !('IntersectionObserver' in window)) return;
+
+    const init = () => {
+      const targets = [];
+      document.querySelectorAll('.lame-wl__head, .lame-wl-promo, .lame-wl-cta').forEach((el) => {
+        el.setAttribute('data-wl-reveal', 'up');
+        targets.push(el);
+      });
+      document.querySelectorAll('.lame-wl-pcard-item').forEach((el, idx) => {
+        el.setAttribute('data-wl-reveal', 'up');
+        el.style.setProperty('--wl-delay', `${(idx % 6) * 65}ms`);
+        targets.push(el);
+      });
+      document.querySelectorAll('.lame-wl-zz__row').forEach((row) => {
+        const rev = row.classList.contains('lame-wl-zz__row--reverse');
+        const media = row.querySelector('.lame-wl-zz__media');
+        const body = row.querySelector('.lame-wl-zz__body');
+        if (media) {
+          media.setAttribute('data-wl-reveal', rev ? 'right' : 'left');
+          targets.push(media);
+        }
+        if (body) {
+          body.setAttribute('data-wl-reveal', rev ? 'left' : 'right');
+          body.style.setProperty('--wl-delay', '110ms');
+          targets.push(body);
+        }
+      });
+      document.querySelectorAll('.lame-wl-faq__item').forEach((el, idx) => {
+        el.setAttribute('data-wl-reveal', 'up');
+        el.style.setProperty('--wl-delay', `${idx * 70}ms`);
+        targets.push(el);
+      });
+
+      const io = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((entry) => {
+            if (entry.isIntersecting) {
+              entry.target.classList.add('is-wl-visible');
+              io.unobserve(entry.target);
+            }
+          });
+        },
+        { threshold: 0.12, rootMargin: '0px 0px -30px 0px' }
+      );
+      targets.forEach((el) => io.observe(el));
+    };
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', init);
+    } else {
+      init();
+    }
+  })();
+</script>
+
 {% schema %}
 {
   "name": "WL 01 · Hero Banner",
