@@ -1,0 +1,78 @@
+{{ 'lame-wellness-landing.css' | asset_url | stylesheet_tag }}
+
+<section class="lame-wl lame-wl--sage lame-wl__section" aria-labelledby="WlTrustHeading-{{ section.id }}">
+  <div class="lame-wl__container">
+    <header class="lame-wl__head">
+      <h2 class="lame-wl__title" id="WlTrustHeading-{{ section.id }}">
+        {{ section.settings.heading | default: 'Why Shop With Us?' }}
+      </h2>
+    </header>
+
+    <ul class="lame-wl-trust__grid" role="list">
+      {%- for block in section.blocks -%}
+        <li class="lame-wl-trust__item" {{ block.shopify_attributes }}>
+          <span class="lame-wl-trust__icon" aria-hidden="true">
+            {%- case block.settings.icon -%}
+              {%- when 'delivery' -%}
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="1" y="3" width="15" height="13" rx="2"/><path d="M16 8h4l3 3v5h-7V8z"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg>
+              {%- when 'payments' -%}
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
+              {%- when 'support' -%}
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 18v-6a9 9 0 0 1 18 0v6"/><path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"/></svg>
+              {%- else -%}
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
+            {%- endcase -%}
+          </span>
+          <h3 class="lame-wl-trust__title">{{ block.settings.title }}</h3>
+          {%- if block.settings.description != blank -%}
+            <p class="lame-wl-trust__desc">{{ block.settings.description }}</p>
+          {%- endif -%}
+        </li>
+      {%- endfor -%}
+    </ul>
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "WL 07 · Why Shop With Us",
+  "tag": "div",
+  "settings": [
+    { "type": "text", "id": "heading", "label": "Heading", "default": "Why Shop With Us?" }
+  ],
+  "blocks": [
+    {
+      "type": "trust",
+      "name": "Trust feature",
+      "limit": 6,
+      "settings": [
+        {
+          "type": "select",
+          "id": "icon",
+          "label": "Icon",
+          "options": [
+            { "value": "genuine", "label": "Genuine shield" },
+            { "value": "delivery", "label": "Delivery truck" },
+            { "value": "payments", "label": "Secure payments" },
+            { "value": "support", "label": "Customer support" }
+          ],
+          "default": "genuine"
+        },
+        { "type": "text", "id": "title", "label": "Title", "default": "100% Genuine Products" },
+        { "type": "text", "id": "description", "label": "Short description", "default": "Directly sourced authentic devices" }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "WL 07 · Why Shop With Us",
+      "blocks": [
+        { "type": "trust", "settings": { "icon": "genuine", "title": "100% Genuine Products", "description": "Authentic, factory-sealed healthcare devices." } },
+        { "type": "trust", "settings": { "icon": "delivery", "title": "Reliable Delivery Across India", "description": "Careful, prompt doorstep shipping nationwide." } },
+        { "type": "trust", "settings": { "icon": "payments", "title": "Secure Payments", "description": "Encrypted UPI, cards, and safe checkout." } },
+        { "type": "trust", "settings": { "icon": "support", "title": "Dedicated Customer Support", "description": "Friendly assistance whenever you need help." } }
+      ]
+    }
+  ]
+}
+{% endschema %}

@@ -1,0 +1,110 @@
+{{ 'lame-wellness-landing.css' | asset_url | stylesheet_tag }}
+
+<section class="lame-wl lame-wl--ivory lame-wl__section" aria-labelledby="WlTilesHeading-{{ section.id }}">
+  <div class="lame-wl__container">
+    <header class="lame-wl__head">
+      <h2 class="lame-wl__title" id="WlTilesHeading-{{ section.id }}">
+        {{ section.settings.heading | default: 'Healthcare Essentials for Every Need' }}
+      </h2>
+      {%- if section.settings.subtitle != blank -%}
+        <p class="lame-wl__subtitle">{{ section.settings.subtitle }}</p>
+      {%- endif -%}
+    </header>
+
+    <ul class="lame-wl-tiles__grid" role="list">
+      {%- for block in section.blocks -%}
+        {%- liquid
+          assign tile_url = block.settings.link
+          if tile_url == blank and block.settings.collection != blank
+            assign tile_url = block.settings.collection.url
+          endif
+          if tile_url == blank
+            assign tile_url = '#wl-products'
+          endif
+        -%}
+        <li {{ block.shopify_attributes }}>
+          <a class="lame-wl-tile" href="{{ tile_url }}">
+            {%- if block.settings.image != blank -%}
+              {{
+                block.settings.image
+                | image_url: width: 900
+                | image_tag:
+                  class: 'lame-wl-tile__img',
+                  loading: 'lazy',
+                  widths: '480,720,900',
+                  sizes: '(min-width: 750px) 48vw, 100vw',
+                  alt: block.settings.title | escape
+              }}
+            {%- elsif block.settings.collection != blank and block.settings.collection.image != blank -%}
+              {{
+                block.settings.collection.image
+                | image_url: width: 900
+                | image_tag:
+                  class: 'lame-wl-tile__img',
+                  loading: 'lazy',
+                  widths: '480,720,900',
+                  sizes: '(min-width: 750px) 48vw, 100vw',
+                  alt: block.settings.title | escape
+              }}
+            {%- elsif block.settings.fallback_asset != blank -%}
+              <img
+                class="lame-wl-tile__img"
+                src="{{ block.settings.fallback_asset | asset_url }}"
+                alt="{{ block.settings.title | escape }}"
+                loading="lazy"
+                width="900"
+                height="520"
+              >
+            {%- else -%}
+              {{ 'collection-2' | placeholder_svg_tag: 'lame-wl-tile__img' }}
+            {%- endif -%}
+            <div class="lame-wl-tile__overlay" aria-hidden="true"></div>
+            <div class="lame-wl-tile__content">
+              <h3 class="lame-wl-tile__title">{{ block.settings.title }}</h3>
+              {%- if block.settings.text != blank -%}
+                <p class="lame-wl-tile__text">{{ block.settings.text }}</p>
+              {%- endif -%}
+            </div>
+          </a>
+        </li>
+      {%- endfor -%}
+    </ul>
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "WL 05 · Category Tiles",
+  "tag": "div",
+  "settings": [
+    { "type": "text", "id": "heading", "label": "Heading", "default": "Healthcare Essentials for Every Need" },
+    { "type": "text", "id": "subtitle", "label": "Subtitle", "default": "Thoughtfully designed monitoring tools for confident home care." }
+  ],
+  "blocks": [
+    {
+      "type": "tile",
+      "name": "Category tile",
+      "limit": 6,
+      "settings": [
+        { "type": "image_picker", "id": "image", "label": "Tile image" },
+        { "type": "text", "id": "fallback_asset", "label": "Fallback asset filename (optional)" },
+        { "type": "text", "id": "title", "label": "Title", "default": "Blood Pressure Monitoring" },
+        { "type": "text", "id": "text", "label": "Supporting text", "default": "Accurate upper-arm monitors for effortless daily tracking." },
+        { "type": "collection", "id": "collection", "label": "Shopify collection" },
+        { "type": "url", "id": "link", "label": "Custom link (optional)" }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "WL 05 · Category Tiles",
+      "blocks": [
+        { "type": "tile", "settings": { "title": "Blood Pressure Monitoring", "text": "Clinically reliable digital BP monitors for daily peace of mind." } },
+        { "type": "tile", "settings": { "title": "Diabetes Monitoring", "text": "Glucometers, lancets, and test strips for gentle glucose care." } },
+        { "type": "tile", "settings": { "title": "Respiratory Care", "text": "Quiet compressor nebulizers and respiratory comfort devices." } },
+        { "type": "tile", "settings": { "title": "Temperature Monitoring", "text": "Fast, dependable digital thermometers for the whole family." } }
+      ]
+    }
+  ]
+}
+{% endschema %}

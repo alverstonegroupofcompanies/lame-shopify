@@ -1,0 +1,66 @@
+{{ 'lame-wellness-landing.css' | asset_url | stylesheet_tag }}
+
+<section class="lame-wl lame-wl__section" aria-labelledby="WlCtaHeading-{{ section.id }}">
+  <div class="lame-wl__container">
+    <div class="lame-wl-cta">
+      {%- if section.settings.image != blank -%}
+        {{
+          section.settings.image
+          | image_url: width: 1600
+          | image_tag:
+            class: 'lame-wl-cta__img',
+            loading: 'lazy',
+            widths: '750,1200,1600',
+            sizes: '(min-width: 1240px) 1200px, 100vw',
+            alt: ''
+        }}
+      {%- elsif section.settings.fallback_asset != blank -%}
+        <img
+          class="lame-wl-cta__img"
+          src="{{ section.settings.fallback_asset | asset_url }}"
+          alt=""
+          loading="lazy"
+          width="1200"
+          height="420"
+        >
+      {%- endif -%}
+
+      <div class="lame-wl-cta__inner">
+        <h2 class="lame-wl-cta__title" id="WlCtaHeading-{{ section.id }}">
+          {{ section.settings.heading | default: 'Make Your Health a Priority.' }}
+        </h2>
+        {%- if section.settings.description != blank -%}
+          <p class="lame-wl-cta__desc">{{ section.settings.description }}</p>
+        {%- endif -%}
+        {%- if section.settings.cta_label != blank -%}
+          <a class="lame-wl__btn lame-wl__btn--light" href="{{ section.settings.cta_link | default: '#wl-products' }}">
+            {{ section.settings.cta_label }} &rarr;
+          </a>
+        {%- endif -%}
+      </div>
+    </div>
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "WL 09 · Final CTA Banner",
+  "tag": "div",
+  "settings": [
+    { "type": "image_picker", "id": "image", "label": "Background lifestyle image" },
+    { "type": "text", "id": "fallback_asset", "label": "Fallback theme asset filename", "default": "lame-wl-promo-family.jpg" },
+    { "type": "text", "id": "heading", "label": "Heading", "default": "Make Your Health a Priority." },
+    {
+      "type": "textarea",
+      "id": "description",
+      "label": "Description",
+      "default": "Explore everyday healthcare essentials for you and your family."
+    },
+    { "type": "text", "id": "cta_label", "label": "Button label", "default": "Shop All Healthcare Products" },
+    { "type": "url", "id": "cta_link", "label": "Button link" }
+  ],
+  "presets": [
+    { "name": "WL 09 · Final CTA Banner" }
+  ]
+}
+{% endschema %}

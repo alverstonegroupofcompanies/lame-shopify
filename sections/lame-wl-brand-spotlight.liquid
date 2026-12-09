@@ -1,0 +1,74 @@
+{{ 'lame-wellness-landing.css' | asset_url | stylesheet_tag }}
+
+<section class="lame-wl lame-wl__section" aria-labelledby="WlBrandHeading-{{ section.id }}">
+  <div class="lame-wl__container">
+    <div class="lame-wl-brand">
+      <div>
+        {%- if section.settings.label != blank -%}
+          <span class="lame-wl__label">{{ section.settings.label }}</span>
+        {%- endif -%}
+        <h2 class="lame-wl__title" id="WlBrandHeading-{{ section.id }}">
+          {{ section.settings.heading | default: 'Trusted Essentials for Everyday Health.' }}
+        </h2>
+        {%- if section.settings.description != blank -%}
+          <p class="lame-wl__subtitle" style="margin-bottom: 1.5rem;">{{ section.settings.description }}</p>
+        {%- endif -%}
+        {%- if section.settings.cta_label != blank -%}
+          <a class="lame-wl__btn lame-wl__btn--primary" href="{{ section.settings.cta_link | default: '#wl-products' }}">
+            {{ section.settings.cta_label }} &rarr;
+          </a>
+        {%- endif -%}
+      </div>
+
+      <div class="lame-wl-brand__media">
+        {%- if section.settings.image != blank -%}
+          {{
+            section.settings.image
+            | image_url: width: 1000
+            | image_tag:
+              class: 'lame-wl-brand__img',
+              loading: 'lazy',
+              widths: '480,750,1000',
+              sizes: '(min-width: 900px) 46vw, 100vw',
+              alt: section.settings.label | default: 'Dr. Morepen' | escape
+          }}
+        {%- elsif section.settings.fallback_asset != blank -%}
+          <img
+            class="lame-wl-brand__img"
+            src="{{ section.settings.fallback_asset | asset_url }}"
+            alt="{{ section.settings.label | default: 'Dr. Morepen' | escape }}"
+            loading="lazy"
+            width="1000"
+            height="625"
+          >
+        {%- else -%}
+          {{ 'product-1' | placeholder_svg_tag: 'lame-wl-brand__img' }}
+        {%- endif -%}
+      </div>
+    </div>
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "WL 06 · Brand Spotlight",
+  "tag": "div",
+  "settings": [
+    { "type": "image_picker", "id": "image", "label": "Brand feature image" },
+    { "type": "text", "id": "fallback_asset", "label": "Fallback theme asset filename", "default": "lame-wl-morepen-brand.jpg" },
+    { "type": "text", "id": "label", "label": "Brand label", "default": "DR. MOREPEN" },
+    { "type": "text", "id": "heading", "label": "Heading", "default": "Trusted Essentials for Everyday Health." },
+    {
+      "type": "textarea",
+      "id": "description",
+      "label": "Description",
+      "default": "Explore a range of healthcare monitoring devices designed for everyday use."
+    },
+    { "type": "text", "id": "cta_label", "label": "Button label", "default": "Shop Dr. Morepen" },
+    { "type": "url", "id": "cta_link", "label": "Button link" }
+  ],
+  "presets": [
+    { "name": "WL 06 · Brand Spotlight" }
+  ]
+}
+{% endschema %}

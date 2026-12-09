@@ -1,0 +1,95 @@
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500&display=swap" rel="stylesheet">
+{{ 'lame-wellness-landing.css' | asset_url | stylesheet_tag }}
+
+<section class="lame-wl lame-wl-hero" aria-label="{{ section.settings.heading | default: 'Everyday Healthcare' | escape }}">
+  <div class="lame-wl-hero__frame">
+    <div class="lame-wl-hero__media" aria-hidden="true">
+      <picture>
+        {%- if section.settings.mobile_image != blank -%}
+          <source media="(max-width: 749px)" srcset="{{ section.settings.mobile_image | image_url: width: 900 }}">
+        {%- endif -%}
+        {%- if section.settings.desktop_image != blank -%}
+          {{
+            section.settings.desktop_image
+            | image_url: width: 1920
+            | image_tag:
+              class: 'lame-wl-hero__img',
+              loading: 'eager',
+              fetchpriority: 'high',
+              widths: '750,1200,1600,1920',
+              sizes: '100vw',
+              alt: section.settings.image_alt | default: section.settings.heading | escape
+          }}
+        {%- elsif section.settings.fallback_asset != blank -%}
+          <img
+            class="lame-wl-hero__img"
+            src="{{ section.settings.fallback_asset | asset_url }}"
+            alt="{{ section.settings.image_alt | default: section.settings.heading | escape }}"
+            width="1600"
+            height="540"
+            loading="eager"
+          >
+        {%- else -%}
+          {{ 'lifestyle-1' | placeholder_svg_tag: 'lame-wl-hero__img' }}
+        {%- endif -%}
+      </picture>
+      <div class="lame-wl-hero__overlay"></div>
+    </div>
+
+    <div class="lame-wl__container">
+      <div class="lame-wl-hero__content">
+        {%- if section.settings.label != blank -%}
+          <span class="lame-wl__label">{{ section.settings.label }}</span>
+        {%- endif -%}
+        <h1 class="lame-wl-hero__heading">
+          {{ section.settings.heading | default: 'Take Charge of Your Health, Every Day.' }}
+        </h1>
+        {%- if section.settings.description != blank -%}
+          <p class="lame-wl-hero__desc">{{ section.settings.description }}</p>
+        {%- endif -%}
+        <div class="lame-wl-hero__actions">
+          {%- if section.settings.primary_label != blank -%}
+            <a class="lame-wl__btn lame-wl__btn--primary" href="{{ section.settings.primary_link | default: '#wl-products' }}">
+              {{ section.settings.primary_label }}
+            </a>
+          {%- endif -%}
+          {%- if section.settings.secondary_label != blank -%}
+            <a class="lame-wl__btn lame-wl__btn--outline" href="{{ section.settings.secondary_link | default: '#wl-products' }}">
+              {{ section.settings.secondary_label }}
+            </a>
+          {%- endif -%}
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "WL 01 · Hero Banner",
+  "tag": "div",
+  "settings": [
+    { "type": "image_picker", "id": "desktop_image", "label": "Desktop hero image (approx 3:1)" },
+    { "type": "image_picker", "id": "mobile_image", "label": "Mobile hero image (optional)" },
+    { "type": "text", "id": "fallback_asset", "label": "Fallback theme asset filename", "default": "lame-wl-hero-bp.jpg" },
+    { "type": "text", "id": "image_alt", "label": "Image alt text", "default": "Checking blood pressure at home" },
+    { "type": "text", "id": "label", "label": "Small label", "default": "EVERYDAY HEALTHCARE" },
+    { "type": "text", "id": "heading", "label": "Heading", "default": "Take Charge of Your Health, Every Day." },
+    {
+      "type": "textarea",
+      "id": "description",
+      "label": "Description",
+      "default": "Discover trusted healthcare essentials for monitoring, managing and maintaining your family's wellbeing."
+    },
+    { "type": "text", "id": "primary_label", "label": "Primary button label", "default": "Explore Healthcare" },
+    { "type": "url", "id": "primary_link", "label": "Primary button link" },
+    { "type": "text", "id": "secondary_label", "label": "Secondary button label", "default": "Shop Bestsellers" },
+    { "type": "url", "id": "secondary_link", "label": "Secondary button link" }
+  ],
+  "presets": [
+    { "name": "WL 01 · Hero Banner" }
+  ]
+}
+{% endschema %}

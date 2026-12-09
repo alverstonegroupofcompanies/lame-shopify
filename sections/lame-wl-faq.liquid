@@ -1,0 +1,52 @@
+{{ 'lame-wellness-landing.css' | asset_url | stylesheet_tag }}
+
+<section class="lame-wl lame-wl--ivory lame-wl__section" aria-labelledby="WlFaqHeading-{{ section.id }}">
+  <div class="lame-wl__container">
+    <header class="lame-wl__head">
+      <h2 class="lame-wl__title" id="WlFaqHeading-{{ section.id }}">
+        {{ section.settings.heading | default: 'Healthcare FAQs' }}
+      </h2>
+      {%- if section.settings.subtitle != blank -%}
+        <p class="lame-wl__subtitle">{{ section.settings.subtitle }}</p>
+      {%- endif -%}
+    </header>
+
+    <div class="lame-wl-faq__list">
+      {%- for block in section.blocks -%}
+        <details class="lame-wl-faq__item" {% if forloop.first %}open{% endif %} {{ block.shopify_attributes }}>
+          <summary class="lame-wl-faq__q">
+            <span>{{ block.settings.question }}</span>
+            <span class="lame-wl-faq__icon" aria-hidden="true">+</span>
+          </summary>
+          <div class="lame-wl-faq__a">
+            {{ block.settings.answer }}
+          </div>
+        </details>
+      {%- endfor -%}
+    </div>
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "WL 08 · Healthcare FAQs",
+  "tag": "div",
+  "settings": [
+    { "type": "text", "id": "heading", "label": "Heading", "default": "Healthcare FAQs" },
+    { "type": "text", "id": "subtitle", "label": "Subtitle", "default": "Helpful guidance for choosing and caring for your home healthcare devices." }
+  ],
+  "blocks": [
+    {
+      "type": "faq",
+      "name": "FAQ item",
+      "settings": [
+        { "type": "text", "id": "question", "label": "Question", "default": "How do I choose the right blood pressure monitor?" },
+        { "type": "textarea", "id": "answer", "label": "Answer", "default": "Choose an automatic upper-arm monitor with a comfortable cuff size, clear large display, and memory tracking." }
+      ]
+    }
+  ],
+  "presets": [
+    { "name": "WL 08 · Healthcare FAQs" }
+  ]
+}
+{% endschema %}

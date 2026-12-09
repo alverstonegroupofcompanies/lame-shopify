@@ -1,0 +1,115 @@
+{{ 'lame-wellness-landing.css' | asset_url | stylesheet_tag }}
+
+<section class="lame-wl lame-wl__section" id="wl-categories" aria-labelledby="WlCatsHeading-{{ section.id }}">
+  <div class="lame-wl__container">
+    <header class="lame-wl__head">
+      <h2 class="lame-wl__title" id="WlCatsHeading-{{ section.id }}">
+        {{ section.settings.heading | default: 'Shop by Health Needs' }}
+      </h2>
+      {%- if section.settings.subtitle != blank -%}
+        <p class="lame-wl__subtitle">{{ section.settings.subtitle }}</p>
+      {%- endif -%}
+    </header>
+
+    <ul class="lame-wl-cats__grid" role="list">
+      {%- for block in section.blocks -%}
+        {%- liquid
+          assign card_url = block.settings.link
+          if card_url == blank and block.settings.collection != blank
+            assign card_url = block.settings.collection.url
+          endif
+          if card_url == blank
+            assign card_url = '#wl-products'
+          endif
+        -%}
+        <li {{ block.shopify_attributes }}>
+          <a class="lame-wl-cat-card" href="{{ card_url }}">
+            <div class="lame-wl-cat-card__media">
+              {%- if block.settings.image != blank -%}
+                {{
+                  block.settings.image
+                  | image_url: width: 640
+                  | image_tag:
+                    class: 'lame-wl-cat-card__img',
+                    loading: 'lazy',
+                    widths: '320,480,640',
+                    sizes: '(min-width: 900px) 23vw, 46vw',
+                    alt: block.settings.title | escape
+                }}
+              {%- elsif block.settings.collection != blank and block.settings.collection.image != blank -%}
+                {{
+                  block.settings.collection.image
+                  | image_url: width: 640
+                  | image_tag:
+                    class: 'lame-wl-cat-card__img',
+                    loading: 'lazy',
+                    widths: '320,480,640',
+                    sizes: '(min-width: 900px) 23vw, 46vw',
+                    alt: block.settings.title | escape
+                }}
+              {%- elsif block.settings.fallback_asset != blank -%}
+                <img
+                  class="lame-wl-cat-card__img"
+                  src="{{ block.settings.fallback_asset | asset_url }}"
+                  alt="{{ block.settings.title | escape }}"
+                  loading="lazy"
+                  width="640"
+                  height="480"
+                >
+              {%- else -%}
+                {{ 'collection-1' | placeholder_svg_tag: 'lame-wl-cat-card__img' }}
+              {%- endif -%}
+            </div>
+            <div class="lame-wl-cat-card__body">
+              <h3 class="lame-wl-cat-card__name">{{ block.settings.title }}</h3>
+              {%- if block.settings.description != blank -%}
+                <p class="lame-wl-cat-card__desc">{{ block.settings.description }}</p>
+              {%- endif -%}
+              <span class="lame-wl-cat-card__link">
+                {{ block.settings.cta_label | default: 'Explore category' }} &rarr;
+              </span>
+            </div>
+          </a>
+        </li>
+      {%- endfor -%}
+    </ul>
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "WL 02 · Health Categories",
+  "tag": "div",
+  "settings": [
+    { "type": "text", "id": "heading", "label": "Heading", "default": "Shop by Health Needs" },
+    { "type": "text", "id": "subtitle", "label": "Subtitle", "default": "Find the right essentials for your everyday healthcare needs." }
+  ],
+  "blocks": [
+    {
+      "type": "category",
+      "name": "Category card",
+      "limit": 8,
+      "settings": [
+        { "type": "image_picker", "id": "image", "label": "Category image" },
+        { "type": "text", "id": "fallback_asset", "label": "Fallback asset filename (optional)" },
+        { "type": "text", "id": "title", "label": "Category name", "default": "Blood Pressure" },
+        { "type": "text", "id": "description", "label": "Short description", "default": "Digital blood pressure monitors" },
+        { "type": "text", "id": "cta_label", "label": "Link label", "default": "Explore category" },
+        { "type": "collection", "id": "collection", "label": "Shopify collection" },
+        { "type": "url", "id": "link", "label": "Custom link (overrides collection)" }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "WL 02 · Health Categories",
+      "blocks": [
+        { "type": "category", "settings": { "title": "Blood Pressure", "description": "Digital blood pressure monitors" } },
+        { "type": "category", "settings": { "title": "Diabetes Care", "description": "Glucose meters and test strips" } },
+        { "type": "category", "settings": { "title": "Breathing Care", "description": "Compressor nebulizers" } },
+        { "type": "category", "settings": { "title": "Fever Check", "description": "Digital thermometers" } }
+      ]
+    }
+  ]
+}
+{% endschema %}

@@ -1,0 +1,515 @@
+{{ 'lame-wellness-landing.css' | asset_url | stylesheet_tag }}
+
+{%- liquid
+  assign src_col = section.settings.source_collection
+  if src_col == blank
+    assign src_col = collections.all
+  endif
+  assign raw_vendors = section.settings.vendors_list | default: 'Dr. Morepen'
+  assign vendor_tokens = raw_vendors | split: ','
+  assign max_products = section.settings.max_products | default: 24
+  assign view_all_url = section.settings.view_all_link
+  if view_all_url == blank
+    assign view_all_url = src_col.url | default: routes.all_products_collection_url
+  endif
+-%}
+
+<section
+  class="lame-wl lame-wl--ivory lame-wl__section"
+  id="wl-products"
+  data-wl-products
+  data-vendors="{{ raw_vendors | escape }}"
+  data-max="{{ max_products }}"
+  data-show-new="{{ section.settings.show_new_badge }}"
+  aria-labelledby="WlProdHeading-{{ section.id }}"
+>
+  <div class="lame-wl__container">
+    <header class="lame-wl__head lame-wl__head--row">
+      <div>
+        <h2 class="lame-wl__title" id="WlProdHeading-{{ section.id }}">
+          {{ section.settings.heading | default: 'Healthcare Essentials' }}
+        </h2>
+        {%- if section.settings.subtitle != blank -%}
+          <p class="lame-wl__subtitle">{{ section.settings.subtitle }}</p>
+        {%- endif -%}
+      </div>
+      {%- if section.settings.view_all_label != blank -%}
+        <a class="lame-wl__btn lame-wl__btn--outline" href="{{ view_all_url }}">
+          {{ section.settings.view_all_label }} &rarr;
+        </a>
+      {%- endif -%}
+    </header>
+
+    <div class="lame-wl-products__toolbar">
+      <div class="lame-wl-products__filters" role="tablist" aria-label="Filter healthcare products">
+        <button type="button" class="lame-wl-products__chip is-active" data-wl-filter="all">All</button>
+        <button type="button" class="lame-wl-products__chip" data-wl-filter="bp">Blood Pressure</button>
+        <button type="button" class="lame-wl-products__chip" data-wl-filter="diabetes">Diabetes Care</button>
+        <button type="button" class="lame-wl-products__chip" data-wl-filter="breathing">Breathing Care</button>
+        <button type="button" class="lame-wl-products__chip" data-wl-filter="fever">Fever Check</button>
+      </div>
+      <div class="lame-wl-products__controls">
+        <span class="lame-wl-products__count" data-wl-count></span>
+        <select class="lame-wl-products__sort" data-wl-sort aria-label="Sort products">
+          <option value="featured">Featured</option>
+          <option value="price-asc">Price: Low to High</option>
+          <option value="price-desc">Price: High to Low</option>
+          <option value="newest">Newest</option>
+        </select>
+      </div>
+    </div>
+
+    {%- paginate src_col.products by 250 -%}
+      {%- assign shown_count = 0 -%}
+      {%- assign seen_ids = '|' -%}
+
+      <ul class="lame-wl-products__grid" data-wl-grid role="list">
+        {%- if section.settings.extra_products != blank -%}
+          {%- for product in section.settings.extra_products -%}
+            {%- if shown_count >= max_products -%}{%- break -%}{%- endif -%}
+            {%- assign pid_tok = '|' | append: product.id | append: '|' -%}
+            {%- unless seen_ids contains pid_tok -%}
+              {%- assign seen_ids = seen_ids | append: product.id | append: '|' -%}
+              {%- assign shown_count = shown_count | plus: 1 -%}
+              {%- liquid
+                assign v = product.selected_or_first_available_variant | default: product.variants.first
+                assign p_val = v.price | default: product.price
+                assign c_val = v.compare_at_price | default: 0
+                assign d_pct = 0
+                if c_val > p_val and c_val > 0
+                  assign d_pct = c_val | minus: p_val | times: 100.0 | divided_by: c_val | round
+                endif
+                assign t_down = product.title | downcase
+                assign cat_key = 'other'
+                if t_down contains 'bp' or t_down contains 'pressure'
+                  assign cat_key = 'bp'
+                elsif t_down contains 'gluco' or t_down contains 'lancet' or t_down contains 'strip' or t_down contains 'sugar'
+                  assign cat_key = 'diabetes'
+                elsif t_down contains 'nebulizer' or t_down contains 'breath' or t_down contains 'oximeter' or t_down contains 'stethoscope'
+                  assign cat_key = 'breathing'
+                elsif t_down contains 'thermo' or t_down contains 'fever'
+                  assign cat_key = 'fever'
+                endif
+                assign rating_val = product.metafields.reviews.rating.value.rating | default: product.metafields.reviews.rating.value
+                assign rating_cnt = product.metafields.reviews.rating_count.value | default: product.metafields.reviews.rating_count
+                assign has_bestseller_tag = false
+                for tag in product.tags
+                  assign td = tag | downcase
+                  if td == 'bestseller' or td == 'best seller' or td == 'top rated'
+                    assign has_bestseller_tag = true
+                    break
+                  endif
+                endfor
+              -%}
+              <li
+                class="lame-wl-pcard-item"
+                data-wl-item
+                data-pid="{{ product.id }}"
+                data-cat="{{ cat_key }}"
+                data-price="{{ p_val | divided_by: 100.0 }}"
+                data-order="{{ shown_count }}"
+                data-created="{{ product.created_at | date: '%s' }}"
+                data-title="{{ product.title | escape }}"
+                data-vendor="{{ product.vendor | escape }}"
+                data-url="{{ product.url }}"
+                data-img="{% if product.featured_image %}{{ product.featured_image | image_url: width: 640 }}{% endif %}"
+                data-price-fmt="{{ p_val | money | escape }}"
+                data-compare-fmt="{% if c_val > p_val %}{{ c_val | money | escape }}{% endif %}"
+                data-variant-id="{{ v.id }}"
+                data-available="{{ v.available }}"
+              >
+                <article class="lame-wl-pcard">
+                  <div class="lame-wl-pcard__media">
+                    <a class="lame-wl-pcard__media-link" href="{{ product.url }}" aria-label="{{ product.title | escape }}">
+                      {%- if product.featured_image != blank -%}
+                        {{ product.featured_image | image_url: width: 520 | image_tag: class: 'lame-wl-pcard__img', loading: 'lazy', widths: '240,360,520', sizes: '(min-width: 1024px) 22vw, 45vw', alt: product.title | escape }}
+                      {%- else -%}
+                        {{ 'product-1' | placeholder_svg_tag: 'lame-wl-pcard__img' }}
+                      {%- endif -%}
+                    </a>
+                    <div class="lame-wl-pcard__badges">
+                      {%- if section.settings.show_new_badge -%}
+                        <span class="lame-wl-pcard__badge lame-wl-pcard__badge--sage">New</span>
+                      {%- endif -%}
+                      {%- if has_bestseller_tag -%}
+                        <span class="lame-wl-pcard__badge lame-wl-pcard__badge--sage">Bestseller</span>
+                      {%- endif -%}
+                      {%- if d_pct > 0 -%}
+                        <span class="lame-wl-pcard__badge lame-wl-pcard__badge--sale">{{ d_pct }}% OFF</span>
+                      {%- endif -%}
+                    </div>
+                    <button type="button" class="lame-wl-pcard__wish" data-wl-wish="{{ product.id }}" aria-label="Save {{ product.title | escape }} to wishlist">
+                      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+                    </button>
+                    <button type="button" class="lame-wl-pcard__qv" data-wl-qv>Quick View</button>
+                  </div>
+                  <div class="lame-wl-pcard__body">
+                    <p class="lame-wl-pcard__vendor">{{ product.vendor }}</p>
+                    <h3 class="lame-wl-pcard__title"><a href="{{ product.url }}">{{ product.title }}</a></h3>
+                    {%- if rating_val != blank -%}
+                      <div class="lame-wl-pcard__rating">
+                        <span class="lame-wl-pcard__stars" aria-hidden="true">&#9733;</span>
+                        <span>{{ rating_val | round: 1 }}{% if rating_cnt != blank %} ({{ rating_cnt }}){% endif %}</span>
+                      </div>
+                    {%- endif -%}
+                    <div class="lame-wl-pcard__footer">
+                      <div class="lame-wl-pcard__prices">
+                        <span class="lame-wl-pcard__price">{{ p_val | money }}</span>
+                        {%- if c_val > p_val -%}
+                          <s class="lame-wl-pcard__compare">{{ c_val | money }}</s>
+                        {%- endif -%}
+                      </div>
+                      {%- if v.available -%}
+                        <form action="/cart/add" method="post" data-ajax-cart-form>
+                          <input type="hidden" name="id" value="{{ v.id }}">
+                          <input type="hidden" name="quantity" value="1">
+                          <button type="submit" name="add" class="lame-wl-pcard__atc">Add to Cart</button>
+                        </form>
+                      {%- else -%}
+                        <button type="button" class="lame-wl-pcard__atc" disabled>Sold Out</button>
+                      {%- endif -%}
+                    </div>
+                  </div>
+                </article>
+              </li>
+            {%- endunless -%}
+          {%- endfor -%}
+        {%- endif -%}
+
+        {%- for product in src_col.products -%}
+          {%- if shown_count >= max_products -%}{%- break -%}{%- endif -%}
+          {%- assign pid_tok = '|' | append: product.id | append: '|' -%}
+          {%- if seen_ids contains pid_tok -%}{%- continue -%}{%- endif -%}
+
+          {%- assign is_match = true -%}
+          {%- if raw_vendors != blank -%}
+            {%- assign is_match = false -%}
+            {%- assign pv_n = product.vendor | downcase | replace: '.', '' | replace: ' ', '' | strip -%}
+            {%- assign pt_n = product.title | downcase | replace: '.', '' | replace: ' ', '' | strip -%}
+            {%- for vt in vendor_tokens -%}
+              {%- assign vt_n = vt | downcase | replace: '.', '' | replace: ' ', '' | strip -%}
+              {%- if vt_n != blank and pv_n contains vt_n or pt_n contains vt_n -%}
+                {%- assign is_match = true -%}
+                {%- break -%}
+              {%- endif -%}
+            {%- endfor -%}
+          {%- endif -%}
+
+          {%- if is_match -%}
+            {%- assign seen_ids = seen_ids | append: product.id | append: '|' -%}
+            {%- assign shown_count = shown_count | plus: 1 -%}
+            {%- liquid
+              assign v = product.selected_or_first_available_variant | default: product.variants.first
+              assign p_val = v.price | default: product.price
+              assign c_val = v.compare_at_price | default: 0
+              assign d_pct = 0
+              if c_val > p_val and c_val > 0
+                assign d_pct = c_val | minus: p_val | times: 100.0 | divided_by: c_val | round
+              endif
+              assign t_down = product.title | downcase
+              assign cat_key = 'other'
+              if t_down contains 'bp' or t_down contains 'pressure'
+                assign cat_key = 'bp'
+              elsif t_down contains 'gluco' or t_down contains 'lancet' or t_down contains 'strip' or t_down contains 'sugar'
+                assign cat_key = 'diabetes'
+              elsif t_down contains 'nebulizer' or t_down contains 'breath' or t_down contains 'oximeter' or t_down contains 'stethoscope'
+                assign cat_key = 'breathing'
+              elsif t_down contains 'thermo' or t_down contains 'fever'
+                assign cat_key = 'fever'
+              endif
+              assign rating_val = product.metafields.reviews.rating.value.rating | default: product.metafields.reviews.rating.value
+              assign rating_cnt = product.metafields.reviews.rating_count.value | default: product.metafields.reviews.rating_count
+              assign has_bestseller_tag = false
+              for tag in product.tags
+                assign td = tag | downcase
+                if td == 'bestseller' or td == 'best seller' or td == 'top rated'
+                  assign has_bestseller_tag = true
+                  break
+                endif
+              endfor
+            -%}
+            <li
+              class="lame-wl-pcard-item"
+              data-wl-item
+              data-pid="{{ product.id }}"
+              data-cat="{{ cat_key }}"
+              data-price="{{ p_val | divided_by: 100.0 }}"
+              data-order="{{ shown_count }}"
+              data-created="{{ product.created_at | date: '%s' }}"
+              data-title="{{ product.title | escape }}"
+              data-vendor="{{ product.vendor | escape }}"
+              data-url="{{ product.url }}"
+              data-img="{% if product.featured_image %}{{ product.featured_image | image_url: width: 640 }}{% endif %}"
+              data-price-fmt="{{ p_val | money | escape }}"
+              data-compare-fmt="{% if c_val > p_val %}{{ c_val | money | escape }}{% endif %}"
+              data-variant-id="{{ v.id }}"
+              data-available="{{ v.available }}"
+            >
+              <article class="lame-wl-pcard">
+                <div class="lame-wl-pcard__media">
+                  <a class="lame-wl-pcard__media-link" href="{{ product.url }}" aria-label="{{ product.title | escape }}">
+                    {%- if product.featured_image != blank -%}
+                      {{ product.featured_image | image_url: width: 520 | image_tag: class: 'lame-wl-pcard__img', loading: 'lazy', widths: '240,360,520', sizes: '(min-width: 1024px) 22vw, 45vw', alt: product.title | escape }}
+                    {%- else -%}
+                      {{ 'product-1' | placeholder_svg_tag: 'lame-wl-pcard__img' }}
+                    {%- endif -%}
+                  </a>
+                  <div class="lame-wl-pcard__badges">
+                    {%- if section.settings.show_new_badge -%}
+                      <span class="lame-wl-pcard__badge lame-wl-pcard__badge--sage">New</span>
+                    {%- endif -%}
+                    {%- if has_bestseller_tag -%}
+                      <span class="lame-wl-pcard__badge lame-wl-pcard__badge--sage">Bestseller</span>
+                    {%- endif -%}
+                    {%- if d_pct > 0 -%}
+                      <span class="lame-wl-pcard__badge lame-wl-pcard__badge--sale">{{ d_pct }}% OFF</span>
+                    {%- endif -%}
+                  </div>
+                  <button type="button" class="lame-wl-pcard__wish" data-wl-wish="{{ product.id }}" aria-label="Save {{ product.title | escape }} to wishlist">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+                  </button>
+                  <button type="button" class="lame-wl-pcard__qv" data-wl-qv>Quick View</button>
+                </div>
+                <div class="lame-wl-pcard__body">
+                  <p class="lame-wl-pcard__vendor">{{ product.vendor }}</p>
+                  <h3 class="lame-wl-pcard__title"><a href="{{ product.url }}">{{ product.title }}</a></h3>
+                  {%- if rating_val != blank -%}
+                    <div class="lame-wl-pcard__rating">
+                      <span class="lame-wl-pcard__stars" aria-hidden="true">&#9733;</span>
+                      <span>{{ rating_val | round: 1 }}{% if rating_cnt != blank %} ({{ rating_cnt }}){% endif %}</span>
+                    </div>
+                  {%- endif -%}
+                  <div class="lame-wl-pcard__footer">
+                    <div class="lame-wl-pcard__prices">
+                      <span class="lame-wl-pcard__price">{{ p_val | money }}</span>
+                      {%- if c_val > p_val -%}
+                        <s class="lame-wl-pcard__compare">{{ c_val | money }}</s>
+                      {%- endif -%}
+                    </div>
+                    {%- if v.available -%}
+                      <form action="/cart/add" method="post" data-ajax-cart-form>
+                        <input type="hidden" name="id" value="{{ v.id }}">
+                        <input type="hidden" name="quantity" value="1">
+                        <button type="submit" name="add" class="lame-wl-pcard__atc">Add to Cart</button>
+                      </form>
+                    {%- else -%}
+                      <button type="button" class="lame-wl-pcard__atc" disabled>Sold Out</button>
+                    {%- endif -%}
+                  </div>
+                </div>
+              </article>
+            </li>
+          {%- endif -%}
+        {%- endfor -%}
+      </ul>
+      <span data-wl-existing="{{ seen_ids | escape }}" hidden></span>
+    {%- endpaginate -%}
+
+    <div class="lame-wl-products__foot">
+      <a class="lame-wl__btn lame-wl__btn--primary" href="{{ view_all_url }}">
+        {{ section.settings.view_all_label | default: 'View All Products' }} &rarr;
+      </a>
+    </div>
+  </div>
+
+  {%- comment -%} Quick View Modal {%- endcomment -%}
+  <div class="lame-wl-modal" data-wl-modal hidden role="dialog" aria-modal="true" aria-labelledby="WlModalTitle-{{ section.id }}">
+    <div class="lame-wl-modal__dialog">
+      <button type="button" class="lame-wl-modal__close" data-wl-modal-close aria-label="Close quick view">&times;</button>
+      <div class="lame-wl-modal__media"><img src="" alt="" data-wl-modal-img></div>
+      <div class="lame-wl-modal__body">
+        <p class="lame-wl-pcard__vendor" data-wl-modal-vendor></p>
+        <h3 class="lame-wl__title" id="WlModalTitle-{{ section.id }}" data-wl-modal-title style="font-size:1.45rem;"></h3>
+        <div class="lame-wl-pcard__prices">
+          <span class="lame-wl-pcard__price" data-wl-modal-price></span>
+          <s class="lame-wl-pcard__compare" data-wl-modal-compare></s>
+        </div>
+        <form action="/cart/add" method="post" data-ajax-cart-form style="margin-top:auto;">
+          <input type="hidden" name="id" value="" data-wl-modal-vid>
+          <input type="hidden" name="quantity" value="1">
+          <button type="submit" name="add" class="lame-wl__btn lame-wl__btn--primary" style="width:100%;">Add to Cart</button>
+        </form>
+        <a href="#" class="lame-wl-cat-card__link" data-wl-modal-link>View full details &rarr;</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  (() => {
+    const root = document.querySelector('[data-wl-products]');
+    if (!root) return;
+    const grid = root.querySelector('[data-wl-grid]');
+    const countEl = root.querySelector('[data-wl-count]');
+    const sortEl = root.querySelector('[data-wl-sort]');
+    const chips = Array.from(root.querySelectorAll('[data-wl-filter]'));
+    const existingEl = root.querySelector('[data-wl-existing]');
+    const showNew = root.dataset.showNew === 'true';
+    const maxP = parseInt(root.dataset.max || '24', 10);
+    let activeCat = 'all';
+
+    const esc = (s) => String(s || '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    const norm = (s) => String(s || '').toLowerCase().replace(/[.\s_-]+/g, '');
+    const fmt = (n) => 'Rs. ' + Number(n || 0).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+    const render = () => {
+      const items = Array.from(grid.querySelectorAll('[data-wl-item]'));
+      const mode = sortEl ? sortEl.value : 'featured';
+      const sorted = [...items].sort((a, b) => {
+        const pa = parseFloat(a.dataset.price || '0'), pb = parseFloat(b.dataset.price || '0');
+        const oa = parseInt(a.dataset.order || '0', 10), ob = parseInt(b.dataset.order || '0', 10);
+        const ca = parseInt(a.dataset.created || '0', 10), cb = parseInt(b.dataset.created || '0', 10);
+        if (mode === 'price-asc') return pa - pb;
+        if (mode === 'price-desc') return pb - pa;
+        if (mode === 'newest') return cb - ca;
+        return oa - ob;
+      });
+      let vis = 0;
+      sorted.forEach((el) => {
+        grid.appendChild(el);
+        const ok = activeCat === 'all' || el.dataset.cat === activeCat;
+        el.hidden = !ok;
+        if (ok) vis++;
+      });
+      if (countEl) countEl.textContent = `${vis} ${vis === 1 ? 'product' : 'products'}`;
+    };
+
+    chips.forEach((c) => c.addEventListener('click', () => {
+      activeCat = c.dataset.wlFilter || 'all';
+      chips.forEach((x) => x.classList.toggle('is-active', x === c));
+      render();
+    }));
+    if (sortEl) sortEl.addEventListener('change', render);
+    render();
+
+    /* Wishlist */
+    const wk = 'lame_wl_wishlist';
+    const saved = new Set(JSON.parse(localStorage.getItem(wk) || '[]'));
+    const syncWish = () => root.querySelectorAll('[data-wl-wish]').forEach((b) => {
+      const on = saved.has(b.dataset.wlWish);
+      b.classList.toggle('is-saved', on);
+      const svg = b.querySelector('svg');
+      if (svg) svg.setAttribute('fill', on ? 'currentColor' : 'none');
+    });
+    root.addEventListener('click', (e) => {
+      const b = e.target.closest('[data-wl-wish]');
+      if (!b) return;
+      const id = b.dataset.wlWish;
+      if (saved.has(id)) saved.delete(id); else saved.add(id);
+      localStorage.setItem(wk, JSON.stringify([...saved]));
+      syncWish();
+    });
+    syncWish();
+
+    /* Quick View */
+    const modal = root.querySelector('[data-wl-modal]');
+    if (modal) {
+      modal.addEventListener('click', (e) => { if (e.target === modal || e.target.closest('[data-wl-modal-close]')) modal.hidden = true; });
+      document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !modal.hidden) modal.hidden = true; });
+      root.addEventListener('click', (e) => {
+        const q = e.target.closest('[data-wl-qv]');
+        if (!q) return;
+        const it = q.closest('[data-wl-item]');
+        if (!it) return;
+        modal.querySelector('[data-wl-modal-img]').src = it.dataset.img || '';
+        modal.querySelector('[data-wl-modal-img]').alt = it.dataset.title || '';
+        modal.querySelector('[data-wl-modal-vendor]').textContent = it.dataset.vendor || '';
+        modal.querySelector('[data-wl-modal-title]').textContent = it.dataset.title || '';
+        modal.querySelector('[data-wl-modal-price]').textContent = it.dataset.priceFmt || '';
+        modal.querySelector('[data-wl-modal-compare]').textContent = it.dataset.compareFmt || '';
+        modal.querySelector('[data-wl-modal-link]').href = it.dataset.url || '#';
+        modal.querySelector('[data-wl-modal-vid]').value = it.dataset.variantId || '';
+        modal.hidden = false;
+      });
+    }
+
+    /* Deep-catalog vendor backfill */
+    const rawVendors = (root.dataset.vendors || '').split(',').map((v) => v.trim()).filter(Boolean);
+    const normVendors = rawVendors.map(norm).filter(Boolean);
+    const existing = new Set(((existingEl && existingEl.dataset.wlExisting) || '').split('|').filter(Boolean));
+    (async () => {
+      if (!rawVendors.length || existing.size >= maxP) return;
+      const handles = new Set();
+      for (const vName of rawVendors) {
+        try {
+          const r = await fetch(`/collections/all?filter.p.vendor=${encodeURIComponent(vName)}`);
+          if (r.ok) {
+            const h = await r.text();
+            const re = /\/products\/([a-z0-9-]+)/gi;
+            let m;
+            while ((m = re.exec(h)) !== null && handles.size < maxP * 2) handles.add(m[1]);
+          }
+        } catch (_) {}
+        try {
+          const r = await fetch(`/search/suggest.json?q=${encodeURIComponent(vName)}&resources[type]=product&resources[limit]=10&resources[options][fields]=vendor,title,tag`);
+          if (r.ok) {
+            const d = await r.json();
+            ((d.resources && d.resources.results && d.resources.results.products) || []).forEach((p) => { if (p.handle) handles.add(p.handle); });
+          }
+        } catch (_) {}
+      }
+      let ord = existing.size + 1;
+      for (const handle of handles) {
+        if (existing.size >= maxP) break;
+        try {
+          const r = await fetch(`/products/${encodeURIComponent(handle)}.js`);
+          if (!r.ok) continue;
+          const p = await r.json();
+          const pid = String(p.id);
+          if (existing.has(pid)) continue;
+          if (!normVendors.some((nv) => norm(p.vendor).includes(nv) || norm(p.title).includes(nv))) continue;
+          const v = (p.variants || []).find((x) => x.available) || (p.variants || [])[0];
+          const price = v ? v.price / 100 : (p.price || 0) / 100;
+          const cmp = v && v.compare_at_price ? v.compare_at_price / 100 : 0;
+          const disc = cmp > price ? Math.round(((cmp - price) / cmp) * 100) : 0;
+          const t = (p.title || '').toLowerCase();
+          const cat = /bp|pressure/.test(t) ? 'bp' : /gluco|lancet|strip|sugar/.test(t) ? 'diabetes' : /nebulizer|breath|oximeter|stethoscope/.test(t) ? 'breathing' : /thermo|fever/.test(t) ? 'fever' : 'other';
+          const img = p.featured_image || (p.images && p.images[0]) || '';
+          const url = p.url || `/products/${p.handle}`;
+          const li = document.createElement('li');
+          li.className = 'lame-wl-pcard-item';
+          li.dataset.wlItem = '';
+          li.dataset.pid = pid;
+          li.dataset.cat = cat;
+          li.dataset.price = String(price);
+          li.dataset.order = String(ord++);
+          li.dataset.created = '0';
+          li.dataset.title = p.title || '';
+          li.dataset.vendor = p.vendor || '';
+          li.dataset.url = url;
+          li.dataset.img = img;
+          li.dataset.priceFmt = fmt(price);
+          li.dataset.compareFmt = cmp > price ? fmt(cmp) : '';
+          li.dataset.variantId = v ? String(v.id) : '';
+          li.dataset.available = v ? String(!!v.available) : 'false';
+          li.innerHTML = `<article class="lame-wl-pcard"><div class="lame-wl-pcard__media"><a class="lame-wl-pcard__media-link" href="${esc(url)}">${img ? `<img class="lame-wl-pcard__img" src="${esc(img)}" alt="${esc(p.title)}" loading="lazy">` : ''}</a><div class="lame-wl-pcard__badges">${showNew ? '<span class="lame-wl-pcard__badge lame-wl-pcard__badge--sage">New</span>' : ''}${disc > 0 ? `<span class="lame-wl-pcard__badge lame-wl-pcard__badge--sale">${disc}% OFF</span>` : ''}</div><button type="button" class="lame-wl-pcard__wish" data-wl-wish="${esc(pid)}" aria-label="Save to wishlist"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg></button><button type="button" class="lame-wl-pcard__qv" data-wl-qv>Quick View</button></div><div class="lame-wl-pcard__body"><p class="lame-wl-pcard__vendor">${esc(p.vendor)}</p><h3 class="lame-wl-pcard__title"><a href="${esc(url)}">${esc(p.title)}</a></h3><div class="lame-wl-pcard__footer"><div class="lame-wl-pcard__prices"><span class="lame-wl-pcard__price">${fmt(price)}</span>${cmp > price ? `<s class="lame-wl-pcard__compare">${fmt(cmp)}</s>` : ''}</div>${v && v.available ? `<form action="/cart/add" method="post" data-ajax-cart-form><input type="hidden" name="id" value="${esc(v.id)}"><input type="hidden" name="quantity" value="1"><button type="submit" name="add" class="lame-wl-pcard__atc">Add to Cart</button></form>` : '<button type="button" class="lame-wl-pcard__atc" disabled>Sold Out</button>'}</div></div></article>`;
+          grid.appendChild(li);
+          existing.add(pid);
+        } catch (_) {}
+      }
+      syncWish();
+      render();
+    })();
+  })();
+</script>
+
+{% schema %}
+{
+  "name": "WL 03 · Featured Products",
+  "tag": "div",
+  "settings": [
+    { "type": "text", "id": "heading", "label": "Heading", "default": "Healthcare Essentials" },
+    { "type": "text", "id": "subtitle", "label": "Subtitle", "default": "Reliable products for everyday health monitoring." },
+    { "type": "collection", "id": "source_collection", "label": "Product collection (optional)", "info": "Leave empty to pull dynamically from all store products matching the vendor list." },
+    { "type": "textarea", "id": "vendors_list", "label": "Filter by vendors (optional)", "default": "Dr. Morepen", "info": "Comma-separated vendor names. Leave empty to show all products in the chosen collection." },
+    { "type": "product_list", "id": "extra_products", "label": "Pin extra products from any vendor", "limit": 24 },
+    { "type": "range", "id": "max_products", "label": "Maximum products to show", "min": 4, "max": 36, "step": 4, "default": 24 },
+    { "type": "checkbox", "id": "show_new_badge", "label": "Show 'New' badge on cards", "default": false },
+    { "type": "text", "id": "view_all_label", "label": "View All button label", "default": "View All Products" },
+    { "type": "url", "id": "view_all_link", "label": "View All button link" }
+  ],
+  "presets": [
+    { "name": "WL 03 · Featured Products" }
+  ]
+}
+{% endschema %}

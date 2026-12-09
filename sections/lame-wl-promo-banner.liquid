@@ -1,0 +1,80 @@
+{{ 'lame-wellness-landing.css' | asset_url | stylesheet_tag }}
+
+<section class="lame-wl lame-wl__section" aria-labelledby="WlPromoHeading-{{ section.id }}">
+  <div class="lame-wl__container">
+    <div class="lame-wl-promo">
+      <div class="lame-wl-promo__copy">
+        {%- if section.settings.label != blank -%}
+          <span class="lame-wl__label">{{ section.settings.label }}</span>
+        {%- endif -%}
+        <h2 class="lame-wl__title" id="WlPromoHeading-{{ section.id }}">
+          {{ section.settings.heading | default: 'Small Steps Towards a Healthier Tomorrow.' }}
+        </h2>
+        {%- if section.settings.description != blank -%}
+          <p class="lame-wl__subtitle" style="margin-bottom: 1.5rem;">{{ section.settings.description }}</p>
+        {%- endif -%}
+        {%- if section.settings.cta_label != blank -%}
+          <a class="lame-wl__btn lame-wl__btn--primary" href="{{ section.settings.cta_link | default: '#wl-products' }}">
+            {{ section.settings.cta_label }}
+          </a>
+        {%- endif -%}
+      </div>
+
+      <div class="lame-wl-promo__media">
+        <picture>
+          {%- if section.settings.mobile_image != blank -%}
+            <source media="(max-width: 749px)" srcset="{{ section.settings.mobile_image | image_url: width: 900 }}">
+          {%- endif -%}
+          {%- if section.settings.desktop_image != blank -%}
+            {{
+              section.settings.desktop_image
+              | image_url: width: 1200
+              | image_tag:
+                class: 'lame-wl-promo__img',
+                loading: 'lazy',
+                widths: '540,800,1200',
+                sizes: '(min-width: 900px) 52vw, 100vw',
+                alt: section.settings.heading | escape
+            }}
+          {%- elsif section.settings.fallback_asset != blank -%}
+            <img
+              class="lame-wl-promo__img"
+              src="{{ section.settings.fallback_asset | asset_url }}"
+              alt="{{ section.settings.heading | escape }}"
+              loading="lazy"
+              width="1200"
+              height="675"
+            >
+          {%- else -%}
+            {{ 'lifestyle-2' | placeholder_svg_tag: 'lame-wl-promo__img' }}
+          {%- endif -%}
+        </picture>
+      </div>
+    </div>
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "WL 04 · Lifestyle Promo",
+  "tag": "div",
+  "settings": [
+    { "type": "image_picker", "id": "desktop_image", "label": "Desktop lifestyle image" },
+    { "type": "image_picker", "id": "mobile_image", "label": "Mobile lifestyle image (optional)" },
+    { "type": "text", "id": "fallback_asset", "label": "Fallback theme asset filename", "default": "lame-wl-promo-family.jpg" },
+    { "type": "text", "id": "label", "label": "Label", "default": "YOUR HEALTH, YOUR PRIORITY" },
+    { "type": "text", "id": "heading", "label": "Heading", "default": "Small Steps Towards a Healthier Tomorrow." },
+    {
+      "type": "textarea",
+      "id": "description",
+      "label": "Description",
+      "default": "Make everyday health monitoring simple with trusted healthcare essentials."
+    },
+    { "type": "text", "id": "cta_label", "label": "Button label", "default": "Explore Healthcare Collection" },
+    { "type": "url", "id": "cta_link", "label": "Button link" }
+  ],
+  "presets": [
+    { "name": "WL 04 · Lifestyle Promo" }
+  ]
+}
+{% endschema %}
