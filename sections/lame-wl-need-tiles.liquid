@@ -1,6 +1,6 @@
 {{ 'lame-wellness-landing.css' | asset_url | stylesheet_tag }}
 
-<section class="lame-wl lame-wl--ivory lame-wl__section" aria-labelledby="WlTilesHeading-{{ section.id }}">
+<section class="lame-wl lame-wl__section" aria-labelledby="WlTilesHeading-{{ section.id }}">
   <div class="lame-wl__container">
     <header class="lame-wl__head">
       <h2 class="lame-wl__title" id="WlTilesHeading-{{ section.id }}">
@@ -11,7 +11,7 @@
       {%- endif -%}
     </header>
 
-    <ul class="lame-wl-tiles__grid" role="list">
+    <div class="lame-wl-zz">
       {%- for block in section.blocks -%}
         {%- liquid
           assign tile_url = block.settings.link
@@ -19,90 +19,153 @@
             assign tile_url = block.settings.collection.url
           endif
           if tile_url == blank
-            assign tile_url = '#wl-products'
+            assign tile_url = '#lame-wl-products-section'
+          endif
+          assign mod = forloop.index | modulo: 2
+          assign is_reverse = false
+          if mod == 0
+            assign is_reverse = true
+          endif
+          assign eyebrow_txt = block.settings.eyebrow | default: 'WHY BUY THIS'
+          assign cta_txt = block.settings.cta_label | default: 'Explore Essentials'
+          assign jump_filter = block.settings.filter_key | default: ''
+          if block.settings.collection != blank
+            assign jump_filter = ''
           endif
         -%}
-        <li {{ block.shopify_attributes }}>
-          <a class="lame-wl-tile" href="{{ tile_url }}">
+        <article
+          class="lame-wl-zz__row{% if is_reverse %} lame-wl-zz__row--reverse{% endif %}"
+          {{ block.shopify_attributes }}
+        >
+          <div class="lame-wl-zz__media">
             {%- if block.settings.image != blank -%}
               {{
                 block.settings.image
-                | image_url: width: 900
+                | image_url: width: 960
                 | image_tag:
-                  class: 'lame-wl-tile__img',
+                  class: 'lame-wl-zz__img',
                   loading: 'lazy',
-                  widths: '480,720,900',
-                  sizes: '(min-width: 750px) 48vw, 100vw',
+                  widths: '480,720,960',
+                  sizes: '(min-width: 820px) 46vw, 100vw',
                   alt: block.settings.title | escape
               }}
             {%- elsif block.settings.collection != blank and block.settings.collection.image != blank -%}
               {{
                 block.settings.collection.image
-                | image_url: width: 900
+                | image_url: width: 960
                 | image_tag:
-                  class: 'lame-wl-tile__img',
+                  class: 'lame-wl-zz__img',
                   loading: 'lazy',
-                  widths: '480,720,900',
-                  sizes: '(min-width: 750px) 48vw, 100vw',
+                  widths: '480,720,960',
+                  sizes: '(min-width: 820px) 46vw, 100vw',
                   alt: block.settings.title | escape
               }}
             {%- elsif block.settings.fallback_asset != blank -%}
               <img
-                class="lame-wl-tile__img"
+                class="lame-wl-zz__img"
                 src="{{ block.settings.fallback_asset | asset_url }}"
                 alt="{{ block.settings.title | escape }}"
                 loading="lazy"
-                width="900"
-                height="520"
+                width="960"
+                height="620"
               >
             {%- else -%}
-              {{ 'collection-2' | placeholder_svg_tag: 'lame-wl-tile__img' }}
+              {{ 'collection-2' | placeholder_svg_tag: 'lame-wl-zz__img' }}
             {%- endif -%}
-            <div class="lame-wl-tile__overlay" aria-hidden="true"></div>
-            <div class="lame-wl-tile__content">
-              <h3 class="lame-wl-tile__title">{{ block.settings.title }}</h3>
-              {%- if block.settings.text != blank -%}
-                <p class="lame-wl-tile__text">{{ block.settings.text }}</p>
+          </div>
+
+          <div class="lame-wl-zz__body">
+            <span class="lame-wl-zz__eyebrow">{{ eyebrow_txt }}</span>
+            <h3 class="lame-wl-zz__title">
+              {{ block.settings.title }}
+              {%- if block.settings.title_accent != blank -%}
+                <em class="lame-wl-zz__title-accent">{{ block.settings.title_accent }}</em>
               {%- endif -%}
+            </h3>
+            {%- if block.settings.text != blank -%}
+              <p class="lame-wl-zz__desc">{{ block.settings.text }}</p>
+            {%- endif -%}
+
+            {%- if block.settings.benefit_1 != blank or block.settings.benefit_2 != blank or block.settings.benefit_3 != blank -%}
+              <ul class="lame-wl-zz__benefits" role="list">
+                {%- if block.settings.benefit_1 != blank -%}
+                  <li>{{ block.settings.benefit_1 }}</li>
+                {%- endif -%}
+                {%- if block.settings.benefit_2 != blank -%}
+                  <li>{{ block.settings.benefit_2 }}</li>
+                {%- endif -%}
+                {%- if block.settings.benefit_3 != blank -%}
+                  <li>{{ block.settings.benefit_3 }}</li>
+                {%- endif -%}
+              </ul>
+            {%- endif -%}
+
+            <div class="lame-wl-zz__cta">
+              <a
+                class="lame-wl-zz__btn{% if is_reverse %} lame-wl-zz__btn--coral{% else %} lame-wl-zz__btn--emerald{% endif %}"
+                href="{{ tile_url }}"
+                {%- if jump_filter != blank %} data-wl-jump-filter="{{ jump_filter | escape }}"{% endif -%}
+              >
+                {{ cta_txt }} &rarr;
+              </a>
             </div>
-          </a>
-        </li>
+          </div>
+        </article>
       {%- endfor -%}
-    </ul>
+    </div>
   </div>
 </section>
 
 {% schema %}
 {
-  "name": "WL 05 · Category Tiles",
+  "name": "WL 05 · Need Zig-Zag",
   "tag": "div",
   "settings": [
     { "type": "text", "id": "heading", "label": "Heading", "default": "Healthcare Essentials for Every Need" },
-    { "type": "text", "id": "subtitle", "label": "Subtitle", "default": "Thoughtfully designed monitoring tools for confident home care." }
+    { "type": "text", "id": "subtitle", "label": "Subtitle", "default": "Thoughtfully designed monitoring tools and why they belong in every home." }
   ],
   "blocks": [
     {
       "type": "tile",
-      "name": "Category tile",
+      "name": "Need spotlight row",
       "limit": 6,
       "settings": [
-        { "type": "image_picker", "id": "image", "label": "Tile image" },
+        { "type": "image_picker", "id": "image", "label": "Feature image" },
         { "type": "text", "id": "fallback_asset", "label": "Fallback asset filename (optional)" },
-        { "type": "text", "id": "title", "label": "Title", "default": "Blood Pressure Monitoring" },
-        { "type": "text", "id": "text", "label": "Supporting text", "default": "Accurate upper-arm monitors for effortless daily tracking." },
-        { "type": "collection", "id": "collection", "label": "Shopify collection" },
+        { "type": "text", "id": "eyebrow", "label": "Eyebrow label", "default": "HEART CARE" },
+        { "type": "text", "id": "title", "label": "Title (line 1)", "default": "Blood Pressure" },
+        { "type": "text", "id": "title_accent", "label": "Italic accent title (line 2)", "default": "monitoring made simple" },
+        { "type": "textarea", "id": "text", "label": "Lead statement", "default": "Track your heart health comfortably at home without clinic wait times." },
+        { "type": "text", "id": "benefit_1", "label": "Benefit 1", "default": "Clinically validated accuracy with one-touch operation." },
+        { "type": "text", "id": "benefit_2", "label": "Benefit 2", "default": "Large, easy-to-read display ideal for parents and seniors." },
+        { "type": "text", "id": "benefit_3", "label": "Benefit 3", "default": "Memory recall helps you share daily trends with your doctor." },
+        { "type": "text", "id": "cta_label", "label": "Button label", "default": "Shop BP monitors" },
+        {
+          "type": "select",
+          "id": "filter_key",
+          "label": "Filter product list by",
+          "default": "bp",
+          "options": [
+            { "value": "bp", "label": "Blood Pressure" },
+            { "value": "diabetes", "label": "Diabetes Care" },
+            { "value": "breathing", "label": "Breathing Care" },
+            { "value": "fever", "label": "Fever Check" },
+            { "value": "all", "label": "All Products" }
+          ]
+        },
+        { "type": "collection", "id": "collection", "label": "Shopify collection (overrides filter)" },
         { "type": "url", "id": "link", "label": "Custom link (optional)" }
       ]
     }
   ],
   "presets": [
     {
-      "name": "WL 05 · Category Tiles",
+      "name": "WL 05 · Need Zig-Zag",
       "blocks": [
-        { "type": "tile", "settings": { "title": "Blood Pressure Monitoring", "text": "Clinically reliable digital BP monitors for daily peace of mind." } },
-        { "type": "tile", "settings": { "title": "Diabetes Monitoring", "text": "Glucometers, lancets, and test strips for gentle glucose care." } },
-        { "type": "tile", "settings": { "title": "Respiratory Care", "text": "Quiet compressor nebulizers and respiratory comfort devices." } },
-        { "type": "tile", "settings": { "title": "Temperature Monitoring", "text": "Fast, dependable digital thermometers for the whole family." } }
+        { "type": "tile", "settings": { "title": "Blood Pressure", "title_accent": "monitoring made simple", "filter_key": "bp" } },
+        { "type": "tile", "settings": { "title": "Diabetes Care", "title_accent": "gentle daily checks", "filter_key": "diabetes" } },
+        { "type": "tile", "settings": { "title": "Respiratory", "title_accent": "comfort at home", "filter_key": "breathing" } },
+        { "type": "tile", "settings": { "title": "Fever Check", "title_accent": "ready in seconds", "filter_key": "fever" } }
       ]
     }
   ]

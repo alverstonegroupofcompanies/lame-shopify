@@ -302,12 +302,6 @@
       </ul>
       <span data-wl-existing="{{ seen_ids | escape }}" hidden></span>
     {%- endpaginate -%}
-
-    <div class="lame-wl-products__foot">
-      <a class="lame-wl__btn lame-wl__btn--primary" href="{{ view_all_url }}">
-        {{ section.settings.view_all_label | default: 'View All Products' }} &rarr;
-      </a>
-    </div>
   </div>
 </section>
 
@@ -355,6 +349,19 @@
       chips.forEach((x) => x.classList.toggle('is-active', x === c));
       render();
     }));
+
+    /* Allow buttons in other Wellness sections (e.g. Zig-Zag rows) to jump & filter this product grid */
+    document.addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-wl-jump-filter]');
+      if (!btn) return;
+      const targetCat = btn.dataset.wlJumpFilter;
+      if (!targetCat) return;
+      e.preventDefault();
+      activeCat = targetCat;
+      chips.forEach((x) => x.classList.toggle('is-active', (x.dataset.wlFilter || 'all') === targetCat));
+      render();
+      root.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
     if (sortEl) sortEl.addEventListener('change', render);
     render();
 
