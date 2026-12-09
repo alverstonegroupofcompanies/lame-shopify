@@ -169,124 +169,286 @@
   object-fit: cover;
 }
 
-/* Designed Campaign Graphic Banner ("Made Like Image Instead" - Nykaa Style) */
+/* ==========================================================================
+   Winter Care Essentials — premium icy-blue campaign banner
+   ========================================================================== */
 .lame-winter-brands__graphic-banner {
+  --wb-bg-from: #f0f8fc;
+  --wb-bg-to: #e1f2fa;
+  --wb-title: #173f59;
+  --wb-text: #5a7488;
+  --wb-h: 200px;
+  --wb-h-m: 180px;
   position: relative;
+  isolation: isolate;
   width: 100%;
   max-width: 100%;
+  min-height: var(--wb-h);
   border-radius: 18px;
-  padding: clamp(1.6rem, 3.4vw, 2.75rem) clamp(1.25rem, 2.8vw, 2.5rem);
-  background: 
-    radial-gradient(ellipse at 50% 10%, rgba(255, 255, 255, 0.95) 0%, rgba(240, 249, 255, 0.9) 45%, rgba(224, 242, 254, 0.75) 100%),
-    linear-gradient(180deg, #eef7fc 0%, #e0f2fe 55%, #f4f9fd 100%);
-  border: 1px solid rgba(186, 230, 253, 0.9);
-  box-shadow: 
-    0 12px 32px -4px rgba(2, 132, 199, 0.1),
-    0 4px 12px rgba(15, 23, 42, 0.03),
-    inset 0 1px 0 rgba(255, 255, 255, 0.95);
+  padding: 28px 30px;
+  background:
+    radial-gradient(ellipse 60% 90% at 50% 0%, rgba(255, 255, 255, 0.85) 0%, rgba(255, 255, 255, 0) 70%),
+    radial-gradient(circle at 8% 100%, rgba(150, 205, 235, 0.32) 0%, rgba(150, 205, 235, 0) 45%),
+    radial-gradient(circle at 94% 0%, rgba(170, 215, 240, 0.34) 0%, rgba(170, 215, 240, 0) 42%),
+    linear-gradient(135deg, var(--wb-bg-from) 0%, var(--wb-bg-to) 100%);
+  border: 1px solid rgba(160, 205, 230, 0.55);
+  box-shadow:
+    0 14px 34px -12px rgba(23, 63, 89, 0.16),
+    0 3px 10px rgba(23, 63, 89, 0.04),
+    inset 0 1px 0 rgba(255, 255, 255, 0.9);
   display: flex;
   flex-direction: column;
   align-items: center;
+  justify-content: center;
   text-align: center;
   overflow: hidden;
   box-sizing: border-box;
 }
 
-/* Atmospheric Frost Crystals */
+/* Subtle frosted-glass sheen + fine frost grain */
+.lame-winter-brands__banner-frost {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  border-radius: inherit;
+  background:
+    linear-gradient(115deg, rgba(255, 255, 255, 0.5) 0%, rgba(255, 255, 255, 0.08) 38%, rgba(255, 255, 255, 0.32) 100%),
+    radial-gradient(rgba(255, 255, 255, 0.55) 0.6px, transparent 0.8px);
+  background-size: auto, 5px 5px;
+  opacity: 0.55;
+  -webkit-mask-image: radial-gradient(ellipse at center, rgba(0, 0, 0, 0.35) 0%, #000 100%);
+  mask-image: radial-gradient(ellipse at center, rgba(0, 0, 0, 0.35) 0%, #000 100%);
+}
+
+/* Corner snowflakes — varied sizes, low opacity, kept clear of the text */
 .lame-winter-brands__banner-snowflake {
   position: absolute;
-  pointer-events: none;
-  color: #0284c7;
-  opacity: 0.28;
   z-index: 1;
+  pointer-events: none;
+  color: #5fa8cf;
+  opacity: 0.3;
+  width: 48px;
+  height: 48px;
 }
 
 .lame-winter-brands__banner-snowflake--top-left {
-  top: 12px;
-  left: 20px;
-  width: 38px;
-  height: 38px;
+  top: 10px;
+  left: 14px;
+  width: 68px;
+  height: 68px;
+  opacity: 0.32;
+  transform: rotate(8deg);
 }
 
-.lame-winter-brands__banner-snowflake--top-right {
-  top: 14px;
-  right: 24px;
-  width: 34px;
-  height: 34px;
-}
-
-.lame-winter-brands__banner-snowflake--bottom-left {
-  bottom: 12px;
-  left: 36px;
+.lame-winter-brands__banner-snowflake--top-left-sm {
+  top: 66px;
+  left: 70px;
   width: 26px;
   height: 26px;
   opacity: 0.2;
+  transform: rotate(24deg);
+}
+
+.lame-winter-brands__banner-snowflake--top-right {
+  top: 12px;
+  right: 18px;
+  width: 54px;
+  height: 54px;
+  opacity: 0.28;
+  transform: rotate(-12deg);
+}
+
+.lame-winter-brands__banner-snowflake--top-right-sm {
+  top: 62px;
+  right: 76px;
+  width: 22px;
+  height: 22px;
+  opacity: 0.18;
+  transform: rotate(18deg);
+}
+
+.lame-winter-brands__banner-snowflake--bottom-left {
+  bottom: 10px;
+  left: 30px;
+  width: 44px;
+  height: 44px;
+  opacity: 0.22;
+  transform: rotate(-6deg);
 }
 
 .lame-winter-brands__banner-snowflake--bottom-right {
-  bottom: 14px;
-  right: 32px;
-  width: 30px;
-  height: 30px;
-  opacity: 0.22;
+  bottom: 8px;
+  right: 22px;
+  width: 62px;
+  height: 62px;
+  opacity: 0.26;
+  transform: rotate(14deg);
 }
 
-/* Eyebrow Kicker */
+/* Gently drifting snow particles (compositor-only animation) */
+.lame-winter-brands__banner-particles {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.lame-winter-brands__banner-particles i {
+  position: absolute;
+  top: -8px;
+  left: var(--x, 50%);
+  width: var(--s, 4px);
+  height: var(--s, 4px);
+  border-radius: 50%;
+  background: #ffffff;
+  box-shadow: 0 0 6px rgba(120, 185, 225, 0.55);
+  opacity: 0;
+  animation: lameWbDrift var(--d, 8s) linear var(--dl, 0s) infinite;
+  will-change: transform, opacity;
+}
+
+@keyframes lameWbDrift {
+  0% {
+    transform: translate3d(0, 0, 0);
+    opacity: 0;
+  }
+  15% {
+    opacity: 0.85;
+  }
+  85% {
+    opacity: 0.6;
+  }
+  100% {
+    transform: translate3d(-14px, 260px, 0);
+    opacity: 0;
+  }
+}
+
+/* Eyebrow */
 .lame-winter-brands__banner-kicker {
   position: relative;
   z-index: 2;
   display: inline-flex;
   align-items: center;
-  gap: 0.45rem;
+  justify-content: center;
+  gap: 0.7rem;
+  max-width: 100%;
   font-family: 'Montserrat', 'Inter', -apple-system, sans-serif;
-  font-size: clamp(0.68rem, 0.88vw, 0.76rem);
-  font-weight: 700;
-  letter-spacing: 0.16em;
+  font-size: clamp(0.62rem, 0.8vw, 0.72rem);
+  font-weight: 600;
+  letter-spacing: 0.22em;
   text-transform: uppercase;
-  color: #0284c7;
-  margin-bottom: 0.55rem;
+  color: #3a7ea5;
+  margin-bottom: 0.7rem;
 }
 
-.lame-winter-brands__banner-kicker-dot {
-  width: 5px;
-  height: 5px;
-  border-radius: 50%;
-  background: #0284c7;
-  display: inline-block;
+.lame-winter-brands__banner-kicker-icon {
+  font-size: 0.95em;
+  letter-spacing: 0;
+  color: #6fb3d8;
+  line-height: 1;
 }
 
-/* Luxury Editorial Title */
+/* Editorial heading */
 .lame-winter-brands__banner-title {
   position: relative;
   z-index: 2;
-  font-family: 'Playfair Display', 'Cormorant Garamond', Georgia, serif;
-  font-size: clamp(1.75rem, 3.8vw, 2.85rem);
-  font-weight: 700;
-  color: #0c4a6e;
-  margin: 0 0 0.5rem;
-  line-height: 1.18;
-  letter-spacing: -0.018em;
+  font-family: 'Playfair Display', 'Cormorant Garamond', Georgia, 'Times New Roman', serif;
+  font-size: clamp(1.9rem, 4vw, 3.1rem);
+  font-weight: 600;
+  color: var(--wb-title, #173f59);
+  margin: 0 0 0.65rem;
+  line-height: 1.12;
+  letter-spacing: 0.012em;
   text-wrap: balance;
 }
 
-/* Editorial Subtitle */
+/* Description */
 .lame-winter-brands__banner-subtitle {
   position: relative;
   z-index: 2;
-  font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-  font-size: clamp(0.85rem, 1.15vw, 0.98rem);
-  color: #475569;
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  font-size: clamp(0.86rem, 1.1vw, 0.98rem);
+  font-weight: 400;
+  color: var(--wb-text, #5a7488);
   margin: 0;
-  line-height: 1.55;
-  max-width: 620px;
+  line-height: 1.6;
+  max-width: 560px;
+  text-wrap: balance;
+}
+
+@media screen and (max-width: 749px) {
+  .lame-winter-brands__graphic-banner {
+    min-height: var(--wb-h-m);
+    padding: 22px 18px;
+    border-radius: 16px;
+  }
+
+  .lame-winter-brands__banner-kicker {
+    gap: 0.45rem;
+    font-size: 0.56rem;
+    letter-spacing: 0.14em;
+    margin-bottom: 0.55rem;
+  }
+
+  .lame-winter-brands__banner-title {
+    font-size: clamp(1.55rem, 7.4vw, 1.9rem);
+    margin-bottom: 0.45rem;
+  }
+
+  .lame-winter-brands__banner-subtitle {
+    font-size: 0.8rem;
+    line-height: 1.5;
+    max-width: 90%;
+  }
+
+  /* Fewer, smaller crystals so nothing crowds the copy */
+  .lame-winter-brands__banner-snowflake--top-left-sm,
+  .lame-winter-brands__banner-snowflake--top-right-sm,
+  .lame-winter-brands__banner-snowflake--bottom-left {
+    display: none;
+  }
+
+  .lame-winter-brands__banner-snowflake--top-left {
+    top: 6px;
+    left: 6px;
+    width: 40px;
+    height: 40px;
+  }
+
+  .lame-winter-brands__banner-snowflake--top-right {
+    top: 8px;
+    right: 8px;
+    width: 34px;
+    height: 34px;
+  }
+
+  .lame-winter-brands__banner-snowflake--bottom-right {
+    bottom: 6px;
+    right: 8px;
+    width: 38px;
+    height: 38px;
+  }
+
+  .lame-winter-brands__banner-particles i:nth-child(n + 4) {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lame-winter-brands__banner-particles {
+    display: none;
+  }
 }
 
 /* Smooth Seamless Blend to Product Grid */
 .lame-winter-brands__blend-fade {
   width: 100%;
-  height: 28px;
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0) 0%, rgba(255, 255, 255, 0.92) 80%, #ffffff 100%);
-  margin-top: -14px;
+  height: 0;
+  background: none;
+  margin-top: 0;
   pointer-events: none;
   position: relative;
   z-index: 3;

@@ -1,7 +1,7 @@
 {%- liquid
   assign slide_interval = section.settings.slide_seconds | default: 5
-  assign bg_color = section.settings.bg_color | default: '#ffffff'
-  assign text_color = section.settings.text_color | default: '#000000'
+  assign bg_color = section.settings.bg_color | default: '#E6F0E8'
+  assign text_color = section.settings.text_color | default: '#0F5132'
   assign has_custom_blocks = false
   if section.blocks.size > 0
     assign has_custom_blocks = true
@@ -95,17 +95,23 @@
 </aside>
 
 {% stylesheet %}
+  .lame-promo-top-bar-section {
+    background: #ffffff;
+  }
+
   .lame-promo-top-bar {
-    background-color: #ffffff !important;
-    background: #ffffff !important;
+    /* Flat soft sage bar matching the exact homepage section width (100px side margins on desktop) */
+    background-color: var(--topbar-bg, #e6f0e8) !important;
+    background-image: none !important;
     border: none !important;
-    border-bottom: 1px solid #e5e7eb !important;
-    border-block-end: 1px solid #e5e7eb !important;
-    color: #111827 !important;
+    color: var(--topbar-text, #0f5132) !important;
     height: 40px;
     min-height: 40px;
     max-height: 40px;
-    width: 100%;
+    width: auto;
+    margin-block: 0;
+    margin-inline: var(--lame-homepage-side-margin, clamp(12px, 1.4vw, 18px));
+    border-radius: 0;
     position: relative;
     z-index: 5;
     font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif !important;
@@ -117,7 +123,7 @@
   }
 
   .lame-promo-top-bar__inner {
-    max-width: 1280px;
+    max-width: 100%;
     margin: 0 auto;
     padding: 0 20px;
     height: 100%;
@@ -157,10 +163,10 @@
     left: var(--left, 50%);
     width: var(--size, 4px);
     height: var(--size, 4px);
-    background: radial-gradient(circle, #ffffff 30%, #7dd3fc 70%, #0284c7 100%);
+    background: radial-gradient(circle, #ffffff 45%, #cfe3d5 100%);
     border-radius: 50%;
-    opacity: 0.85;
-    box-shadow: 0 0 4px rgba(56, 189, 248, 0.6), 0 0 1px rgba(2, 132, 199, 0.8);
+    opacity: 0.9;
+    box-shadow: 0 0 3px rgba(27, 138, 75, 0.45), 0 0 1px rgba(15, 81, 50, 0.35);
     pointer-events: none;
     animation: lameSnowFall var(--dur, 2.2s) linear infinite;
     animation-delay: var(--delay, 0s);
@@ -185,7 +191,7 @@
 
   @media screen and (max-width: 749px) {
     .lame-snowflake {
-      box-shadow: 0 0 2px rgba(56, 189, 248, 0.5);
+      box-shadow: 0 0 2px rgba(27, 138, 75, 0.4);
     }
   }
 
@@ -273,7 +279,7 @@
   }
 
   .lame-promo-top-bar__text {
-    color: #111827 !important;
+    color: var(--topbar-text, #0f5132) !important;
     font-size: inherit;
     font-weight: 600;
     line-height: inherit;
@@ -289,12 +295,12 @@
   .lame-promo-top-bar strong,
   .lame-promo-top-bar b {
     font-weight: 700;
-    color: #000000 !important;
+    color: #c2571a !important;
   }
 
   .lame-promo-top-bar__cta-highlight {
     font-weight: 700;
-    color: #000000 !important;
+    color: #c2571a !important;
     text-decoration: underline;
     text-underline-offset: 2.5px;
     opacity: 0.95;
@@ -326,6 +332,7 @@
       height: 35px;
       min-height: 35px;
       max-height: 35px;
+      width: auto;
     }
 
     .lame-promo-top-bar__inner {
@@ -536,13 +543,13 @@
       "type": "color",
       "id": "bg_color",
       "label": "Background color",
-      "default": "#FFFFFF"
+      "default": "#E6F0E8"
     },
     {
       "type": "color",
       "id": "text_color",
       "label": "Text color",
-      "default": "#000000"
+      "default": "#0F5132"
     },
     {
       "type": "text",

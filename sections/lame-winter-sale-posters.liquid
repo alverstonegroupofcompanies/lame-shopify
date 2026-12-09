@@ -245,37 +245,61 @@
               }}
             </div>
           {%- else -%}
-            <div class="lame-winter-brands__graphic-banner" role="region" aria-label="{{ p_heading | escape }}">
-              <!-- Floating Frost Crystals & Sparkles -->
-              <svg class="lame-winter-brands__banner-snowflake lame-winter-brands__banner-snowflake--top-left" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
-                <line x1="12" y1="2" x2="12" y2="22"></line>
-                <line x1="2" y1="12" x2="22" y2="12"></line>
-                <line x1="4.93" y1="4.93" x2="19.07" y2="19.07"></line>
-                <line x1="19.07" y1="4.93" x2="4.93" y2="19.07"></line>
-              </svg>
-              <svg class="lame-winter-brands__banner-snowflake lame-winter-brands__banner-snowflake--top-right" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
-                <line x1="12" y1="2" x2="12" y2="22"></line>
-                <line x1="2" y1="12" x2="22" y2="12"></line>
-                <line x1="4.93" y1="4.93" x2="19.07" y2="19.07"></line>
-                <line x1="19.07" y1="4.93" x2="4.93" y2="19.07"></line>
-              </svg>
-              <svg class="lame-winter-brands__banner-snowflake lame-winter-brands__banner-snowflake--bottom-left" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
-                <line x1="12" y1="2" x2="12" y2="22"></line>
-                <line x1="2" y1="12" x2="22" y2="12"></line>
-                <line x1="4.93" y1="4.93" x2="19.07" y2="19.07"></line>
-                <line x1="19.07" y1="4.93" x2="4.93" y2="19.07"></line>
-              </svg>
-              <svg class="lame-winter-brands__banner-snowflake lame-winter-brands__banner-snowflake--bottom-right" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
-                <line x1="12" y1="2" x2="12" y2="22"></line>
-                <line x1="2" y1="12" x2="22" y2="12"></line>
-                <line x1="4.93" y1="4.93" x2="19.07" y2="19.07"></line>
-                <line x1="19.07" y1="4.93" x2="4.93" y2="19.07"></line>
+            {%- liquid
+              assign wb_eyebrow = section.settings.products_eyebrow | default: 'Cold-weather curation · Exclusive winter edit'
+              assign wb_bg_from = section.settings.banner_bg_start | default: '#F0F8FC'
+              assign wb_bg_to = section.settings.banner_bg_end | default: '#E1F2FA'
+              assign wb_title_color = section.settings.banner_title_color | default: '#173F59'
+              assign wb_text_color = section.settings.banner_text_color | default: '#5A7488'
+              assign wb_h_desktop = section.settings.banner_height_desktop | default: 200
+              assign wb_h_mobile = section.settings.banner_height_mobile | default: 180
+              assign wb_flake_id = 'lame-wb-flake-' | append: section.id
+            -%}
+            <div
+              class="lame-winter-brands__graphic-banner"
+              role="region"
+              aria-label="{{ p_heading | escape }}"
+              style="--wb-bg-from: {{ wb_bg_from }}; --wb-bg-to: {{ wb_bg_to }}; --wb-title: {{ wb_title_color }}; --wb-text: {{ wb_text_color }}; --wb-h: {{ wb_h_desktop }}px; --wb-h-m: {{ wb_h_mobile }}px;"
+            >
+              <!-- Frosted overlay + soft light pools -->
+              <span class="lame-winter-brands__banner-frost" aria-hidden="true"></span>
+
+              <!-- One reusable six-arm crystal (lightweight inline SVG, no image files) -->
+              <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+                <symbol id="{{ wb_flake_id }}" viewBox="0 0 48 48">
+                  <g fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M24 24V3M24 9.5l-4.6-3.6M24 9.5l4.6-3.6M24 15.5l-3.4-2.7M24 15.5l3.4-2.7"/>
+                    <path d="M24 24V3M24 9.5l-4.6-3.6M24 9.5l4.6-3.6M24 15.5l-3.4-2.7M24 15.5l3.4-2.7" transform="rotate(60 24 24)"/>
+                    <path d="M24 24V3M24 9.5l-4.6-3.6M24 9.5l4.6-3.6M24 15.5l-3.4-2.7M24 15.5l3.4-2.7" transform="rotate(120 24 24)"/>
+                    <path d="M24 24V3M24 9.5l-4.6-3.6M24 9.5l4.6-3.6M24 15.5l-3.4-2.7M24 15.5l3.4-2.7" transform="rotate(180 24 24)"/>
+                    <path d="M24 24V3M24 9.5l-4.6-3.6M24 9.5l4.6-3.6M24 15.5l-3.4-2.7M24 15.5l3.4-2.7" transform="rotate(240 24 24)"/>
+                    <path d="M24 24V3M24 9.5l-4.6-3.6M24 9.5l4.6-3.6M24 15.5l-3.4-2.7M24 15.5l3.4-2.7" transform="rotate(300 24 24)"/>
+                  </g>
+                </symbol>
               </svg>
 
+              <!-- Corner snowflakes (different sizes, low opacity) -->
+              <svg class="lame-winter-brands__banner-snowflake lame-winter-brands__banner-snowflake--top-left" aria-hidden="true" focusable="false"><use href="#{{ wb_flake_id }}"></use></svg>
+              <svg class="lame-winter-brands__banner-snowflake lame-winter-brands__banner-snowflake--top-left-sm" aria-hidden="true" focusable="false"><use href="#{{ wb_flake_id }}"></use></svg>
+              <svg class="lame-winter-brands__banner-snowflake lame-winter-brands__banner-snowflake--top-right" aria-hidden="true" focusable="false"><use href="#{{ wb_flake_id }}"></use></svg>
+              <svg class="lame-winter-brands__banner-snowflake lame-winter-brands__banner-snowflake--top-right-sm" aria-hidden="true" focusable="false"><use href="#{{ wb_flake_id }}"></use></svg>
+              <svg class="lame-winter-brands__banner-snowflake lame-winter-brands__banner-snowflake--bottom-left" aria-hidden="true" focusable="false"><use href="#{{ wb_flake_id }}"></use></svg>
+              <svg class="lame-winter-brands__banner-snowflake lame-winter-brands__banner-snowflake--bottom-right" aria-hidden="true" focusable="false"><use href="#{{ wb_flake_id }}"></use></svg>
+
+              <!-- Floating snow particles (transform/opacity only) -->
+              <span class="lame-winter-brands__banner-particles" aria-hidden="true">
+                <i style="--x: 9%; --s: 5px; --d: 7s; --dl: 0s;"></i>
+                <i style="--x: 17%; --s: 3px; --d: 9s; --dl: 2s;"></i>
+                <i style="--x: 25%; --s: 4px; --d: 8s; --dl: 4s;"></i>
+                <i style="--x: 74%; --s: 4px; --d: 8.5s; --dl: 1s;"></i>
+                <i style="--x: 83%; --s: 3px; --d: 10s; --dl: 3s;"></i>
+                <i style="--x: 91%; --s: 5px; --d: 7.5s; --dl: 5s;"></i>
+              </span>
+
               <span class="lame-winter-brands__banner-kicker">
-                <span class="lame-winter-brands__banner-kicker-dot"></span>
-                COLD-WEATHER CURATION &bull; EXCLUSIVE WINTER EDIT
-                <span class="lame-winter-brands__banner-kicker-dot"></span>
+                <span class="lame-winter-brands__banner-kicker-icon" aria-hidden="true">&#10052;</span>
+                <span class="lame-winter-brands__banner-kicker-text">{{ wb_eyebrow | escape }}</span>
+                <span class="lame-winter-brands__banner-kicker-icon" aria-hidden="true">&#10052;</span>
               </span>
 
               {%- if p_heading != blank -%}
@@ -570,6 +594,56 @@
       "id": "products_subheading",
       "label": "Products section subtitle",
       "default": "Curated cold-weather hydration & barrier repair from our top featured brands"
+    },
+    {
+      "type": "text",
+      "id": "products_eyebrow",
+      "label": "Banner eyebrow label",
+      "default": "Cold-weather curation · Exclusive winter edit"
+    },
+    {
+      "type": "color",
+      "id": "banner_bg_start",
+      "label": "Banner gradient start",
+      "default": "#F0F8FC"
+    },
+    {
+      "type": "color",
+      "id": "banner_bg_end",
+      "label": "Banner gradient end",
+      "default": "#E1F2FA"
+    },
+    {
+      "type": "color",
+      "id": "banner_title_color",
+      "label": "Banner heading color",
+      "default": "#173F59"
+    },
+    {
+      "type": "color",
+      "id": "banner_text_color",
+      "label": "Banner description color",
+      "default": "#5A7488"
+    },
+    {
+      "type": "range",
+      "id": "banner_height_desktop",
+      "label": "Banner height (desktop)",
+      "min": 160,
+      "max": 320,
+      "step": 10,
+      "unit": "px",
+      "default": 200
+    },
+    {
+      "type": "range",
+      "id": "banner_height_mobile",
+      "label": "Banner height (mobile)",
+      "min": 140,
+      "max": 280,
+      "step": 10,
+      "unit": "px",
+      "default": 180
     },
     {
       "type": "range",
