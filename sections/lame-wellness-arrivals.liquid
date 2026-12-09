@@ -1,4 +1,6 @@
-{{ 'lame-category-shop.css' | asset_url | stylesheet_tag }}
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,700;1,9..40,400&family=Playfair+Display:ital,wght@0,600;0,700;1,600&display=swap" rel="stylesheet">
 {{ 'lame-wellness-page.css' | asset_url | stylesheet_tag }}
 
 {%- liquid
@@ -7,102 +9,497 @@
     assign src_col = collections.all
   endif
 
-  assign max_products = section.settings.max_products | default: 24
-  assign initial_show = section.settings.initial_show | default: 12
+  assign max_products = section.settings.max_products | default: 36
+  assign initial_show = section.settings.initial_show | default: 16
+  assign raw_vendors = section.settings.vendors_list | default: 'Dr. Morepen'
+  assign vendor_tokens = raw_vendors | split: ','
 -%}
 
-<div class="lame-well" data-lame-wellness data-initial-show="{{ initial_show }}">
-  <section class="lame-well__hero-wrap">
-    <div class="lame-well__container">
-      {%- if section.settings.hero_banner != blank -%}
-        <div class="lame-well__hero-banner">
-          {{
-            section.settings.hero_banner
-            | image_url: width: 1600
-            | image_tag:
-              class: 'lame-well__hero-banner-img',
-              loading: 'eager',
-              widths: '600,900,1200,1600',
-              sizes: '(min-width: 1200px) 1200px, 100vw',
-              alt: section.settings.heading | default: 'Wellness' | escape
-          }}
-        </div>
-      {%- else -%}
-        <header class="lame-well__hero">
-          {%- if section.settings.eyebrow != blank -%}
-            <span class="lame-well__eyebrow">{{ section.settings.eyebrow }}</span>
-          {%- endif -%}
-          <h1 class="lame-well__title">{{ section.settings.heading | default: 'Wellness' }}</h1>
-          <span class="lame-well__divider" aria-hidden="true"></span>
-          {%- if section.settings.subheading != blank -%}
-            <p class="lame-well__subtitle">{{ section.settings.subheading }}</p>
-          {%- endif -%}
-        </header>
-      {%- endif -%}
-    </div>
-  </section>
+<div
+  class="lame-well"
+  data-lame-wellness
+  data-theme="light"
+  data-initial-show="{{ initial_show }}"
+  data-max-products="{{ max_products }}"
+  data-vendors="{{ raw_vendors | escape }}"
+  data-show-new="{{ section.settings.show_new_badge }}"
+>
+  {%- paginate src_col.products by 250 -%}
+    {%- assign sorted_newest = src_col.products | sort: 'created_at' | reverse -%}
+    {%- assign shown_count = 0 -%}
+    {%- assign seen_ids = '|' -%}
+    {%- assign hero_thumbs = '' -%}
+    {%- assign hero_thumb_count = 0 -%}
 
-  <section class="lame-well__catalog">
-    <div class="lame-well__container">
-      {%- paginate src_col.products by 250 -%}
-        {%- assign sorted_newest = src_col.products | sort: 'created_at' | reverse -%}
-        {%- assign shown_count = 0 -%}
-
-        {%- capture cards_html -%}
-          {%- for product in sorted_newest -%}
-            {%- if shown_count >= max_products -%}{%- break -%}{%- endif -%}
+    {%- capture cards_html -%}
+      {%- comment -%} 1a. Hand-picked extra products from any vendor {%- endcomment -%}
+      {%- if section.settings.extra_products != blank -%}
+        {%- for product in section.settings.extra_products -%}
+          {%- if shown_count >= max_products -%}{%- break -%}{%- endif -%}
+          {%- assign pid_tok = '|' | append: product.id | append: '|' -%}
+          {%- unless seen_ids contains pid_tok -%}
+            {%- assign seen_ids = seen_ids | append: product.id | append: '|' -%}
             {%- assign shown_count = shown_count | plus: 1 -%}
+            {%- if product.featured_image != blank and hero_thumb_count < 4 -%}
+              {%- assign hero_thumb_count = hero_thumb_count | plus: 1 -%}
+              {%- capture hero_thumbs -%}{{ hero_thumbs }}<div class="lame-well__hero-tile"><img src="{{ product.featured_image | image_url: width: 360 }}" alt="{{ product.title | escape }}" loading="eager" width="360" height="360"></div>{%- endcapture -%}
+            {%- endif -%}
+            {%- liquid
+              assign v = product.selected_or_first_available_variant | default: product.variants.first
+              assign price_val = v.price | default: product.price
+              assign cmp_val = v.compare_at_price | default: 0
+              assign disc_pct = 0
+              if cmp_val > price_val and cmp_val > 0
+                assign disc_pct = cmp_val | minus: price_val | times: 100.0 | divided_by: cmp_val | round
+              endif
+              assign t_down = product.title | downcase
+              assign need_cat = 'all'
+              assign benefit_line = 'Trusted home-care accuracy & comfort'
+              if t_down contains 'bp' or t_down contains 'pressure' or t_down contains 'blood pressure'
+                assign need_cat = 'bp'
+                assign benefit_line = 'Clinically accurate upper-arm readings'
+              elsif t_down contains 'gluco' or t_down contains 'lancet' or t_down contains 'strip' or t_down contains 'sugar' or t_down contains 'diabet'
+                assign need_cat = 'diabetes'
+                assign benefit_line = 'Gentle, quick daily glucose tracking'
+              elsif t_down contains 'nebulizer' or t_down contains 'breath' or t_down contains 'steam' or t_down contains 'oximeter'
+                assign need_cat = 'breathing'
+                assign benefit_line = 'Fine mist relief for effortless breathing'
+              elsif t_down contains 'thermo' or t_down contains 'fever' or t_down contains 'temp'
+                assign need_cat = 'fever'
+                assign benefit_line = 'Fast, reliable digital temperature check'
+              endif
+            -%}
             <li
               class="lame-well__item"
               data-well-item
+              data-pid="{{ product.id }}"
               data-order="{{ shown_count }}"
-              data-price="{{ product.price | divided_by: 100.0 }}"
+              data-price="{{ price_val | divided_by: 100.0 }}"
+              data-rating="4.8"
+              data-need="{{ need_cat }}"
+              data-title="{{ product.title | escape }}"
+              data-vendor="{{ product.vendor | escape }}"
+              data-benefit="{{ benefit_line | escape }}"
+              data-url="{{ product.url }}"
+              data-img="{% if product.featured_image %}{{ product.featured_image | image_url: width: 640 }}{% endif %}"
+              data-price-fmt="{{ price_val | money | escape }}"
+              data-compare-fmt="{% if cmp_val > price_val %}{{ cmp_val | money | escape }}{% endif %}"
+              data-variant-id="{{ v.id }}"
+              data-available="{{ v.available }}"
             >
-              {%- if section.settings.show_new_badge -%}
-                <span class="lame-well__new-tag">New</span>
-              {%- endif -%}
-              {% render 'lame-category-product-card',
-                product: product,
-                section: section,
-                collection_handle: 'wellness',
-                show_wishlist: true
-              %}
+              <article class="lame-well__card">
+                <div class="lame-well__media">
+                  <a class="lame-well__media-link" href="{{ product.url }}" aria-label="{{ product.title | escape }}">
+                    {%- if product.featured_image != blank -%}
+                      {{ product.featured_image | image_url: width: 520 | image_tag: class: 'lame-well__img', loading: 'lazy', widths: '240,360,520', sizes: '(min-width: 1024px) 22vw, 45vw', alt: product.title | escape }}
+                    {%- else -%}
+                      {{ 'product-1' | placeholder_svg_tag: 'lame-well__img' }}
+                    {%- endif -%}
+                  </a>
+                  <div class="lame-well__badges">
+                    {%- if section.settings.show_new_badge -%}
+                      <span class="lame-well__badge lame-well__badge--new">New</span>
+                    {%- endif -%}
+                    {%- if shown_count <= 2 -%}
+                      <span class="lame-well__badge lame-well__badge--gold">Top Rated</span>
+                    {%- endif -%}
+                  </div>
+                  <button type="button" class="lame-well__wish-btn" data-well-wish="{{ product.id }}" aria-label="Save {{ product.title | escape }} to wishlist">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+                  </button>
+                  <button type="button" class="lame-well__qv-btn" data-well-qv>Quick View</button>
+                </div>
+                <div class="lame-well__body">
+                  <p class="lame-well__brand">{{ product.vendor | default: 'Dr. Morepen' }}</p>
+                  <h3 class="lame-well__name"><a href="{{ product.url }}">{{ product.title }}</a></h3>
+                  <p class="lame-well__benefit">{{ benefit_line }}</p>
+                  <div class="lame-well__rating" aria-label="Rated 4.8 out of 5">
+                    <span class="lame-well__stars" aria-hidden="true">&#9733;&#9733;&#9733;&#9733;&#9733;</span>
+                    <span>4.8 (120+)</span>
+                  </div>
+                  <div class="lame-well__footer">
+                    <div class="lame-well__prices">
+                      <span class="lame-well__price">{{ price_val | money }}</span>
+                      {%- if cmp_val > price_val -%}
+                        <s class="lame-well__compare">{{ cmp_val | money }}</s>
+                        {%- if disc_pct > 0 -%}<span class="lame-well__off">{{ disc_pct }}% OFF</span>{%- endif -%}
+                      {%- endif -%}
+                    </div>
+                    {%- if v.available -%}
+                      <form action="/cart/add" method="post" class="lame-well__add-form" data-ajax-cart-form>
+                        <input type="hidden" name="id" value="{{ v.id }}">
+                        <input type="hidden" name="quantity" value="1">
+                        <button type="submit" name="add" class="lame-well__add-btn">Add to cart</button>
+                      </form>
+                    {%- else -%}
+                      <button type="button" class="lame-well__add-btn lame-well__add-btn--sold" disabled>Sold out</button>
+                    {%- endif -%}
+                  </div>
+                </div>
+              </article>
             </li>
-          {%- endfor -%}
-        {%- endcapture -%}
+          {%- endunless -%}
+        {%- endfor -%}
+      {%- endif -%}
 
-        {%- if shown_count > 0 -%}
-          <div class="lame-well__toolbar">
-            <span class="lame-well__count" data-well-count>
-              Showing {{ shown_count }} newly added {{ shown_count | pluralize: 'product', 'products' }}
-            </span>
-            <div class="lame-well__sort-wrap">
-              <label class="lame-well__sort-label" for="WellSort-{{ section.id }}">Sort by</label>
-              <select id="WellSort-{{ section.id }}" class="lame-well__sort" data-well-sort>
-                <option value="newest">Newest First</option>
-                <option value="price-asc">Price: Low to High</option>
-                <option value="price-desc">Price: High to Low</option>
-              </select>
+      {%- comment -%} 1b. Vendor-matched products (newest first) {%- endcomment -%}
+      {%- for product in sorted_newest -%}
+        {%- if shown_count >= max_products -%}{%- break -%}{%- endif -%}
+        {%- assign pid_tok = '|' | append: product.id | append: '|' -%}
+        {%- if seen_ids contains pid_tok -%}{%- continue -%}{%- endif -%}
+
+        {%- assign pv_norm = product.vendor | downcase | replace: '.', '' | replace: ' ', '' | strip -%}
+        {%- assign pt_norm = product.title | downcase | replace: '.', '' | replace: ' ', '' | strip -%}
+        {%- assign is_vendor_match = false -%}
+        {%- for vt in vendor_tokens -%}
+          {%- assign vt_norm = vt | downcase | replace: '.', '' | replace: ' ', '' | strip -%}
+          {%- if vt_norm != blank -%}
+            {%- if pv_norm contains vt_norm or pt_norm contains vt_norm -%}
+              {%- assign is_vendor_match = true -%}
+              {%- break -%}
+            {%- endif -%}
+          {%- endif -%}
+        {%- endfor -%}
+
+        {%- if is_vendor_match -%}
+          {%- assign seen_ids = seen_ids | append: product.id | append: '|' -%}
+          {%- assign shown_count = shown_count | plus: 1 -%}
+          {%- if product.featured_image != blank and hero_thumb_count < 4 -%}
+            {%- assign hero_thumb_count = hero_thumb_count | plus: 1 -%}
+            {%- capture hero_thumbs -%}{{ hero_thumbs }}<div class="lame-well__hero-tile"><img src="{{ product.featured_image | image_url: width: 360 }}" alt="{{ product.title | escape }}" loading="eager" width="360" height="360"></div>{%- endcapture -%}
+          {%- endif -%}
+          {%- liquid
+            assign v = product.selected_or_first_available_variant | default: product.variants.first
+            assign price_val = v.price | default: product.price
+            assign cmp_val = v.compare_at_price | default: 0
+            assign disc_pct = 0
+            if cmp_val > price_val and cmp_val > 0
+              assign disc_pct = cmp_val | minus: price_val | times: 100.0 | divided_by: cmp_val | round
+            endif
+            assign t_down = product.title | downcase
+            assign need_cat = 'all'
+            assign benefit_line = 'Trusted home-care accuracy & comfort'
+            if t_down contains 'bp' or t_down contains 'pressure' or t_down contains 'blood pressure'
+              assign need_cat = 'bp'
+              assign benefit_line = 'Clinically accurate upper-arm readings'
+            elsif t_down contains 'gluco' or t_down contains 'lancet' or t_down contains 'strip' or t_down contains 'sugar' or t_down contains 'diabet'
+              assign need_cat = 'diabetes'
+              assign benefit_line = 'Gentle, quick daily glucose tracking'
+            elsif t_down contains 'nebulizer' or t_down contains 'breath' or t_down contains 'steam' or t_down contains 'oximeter'
+              assign need_cat = 'breathing'
+              assign benefit_line = 'Fine mist relief for effortless breathing'
+            elsif t_down contains 'thermo' or t_down contains 'fever' or t_down contains 'temp'
+              assign need_cat = 'fever'
+              assign benefit_line = 'Fast, reliable digital temperature check'
+            endif
+          -%}
+          <li
+            class="lame-well__item"
+            data-well-item
+            data-pid="{{ product.id }}"
+            data-order="{{ shown_count }}"
+            data-price="{{ price_val | divided_by: 100.0 }}"
+            data-rating="4.8"
+            data-need="{{ need_cat }}"
+            data-title="{{ product.title | escape }}"
+            data-vendor="{{ product.vendor | escape }}"
+            data-benefit="{{ benefit_line | escape }}"
+            data-url="{{ product.url }}"
+            data-img="{% if product.featured_image %}{{ product.featured_image | image_url: width: 640 }}{% endif %}"
+            data-price-fmt="{{ price_val | money | escape }}"
+            data-compare-fmt="{% if cmp_val > price_val %}{{ cmp_val | money | escape }}{% endif %}"
+            data-variant-id="{{ v.id }}"
+            data-available="{{ v.available }}"
+          >
+            <article class="lame-well__card">
+              <div class="lame-well__media">
+                <a class="lame-well__media-link" href="{{ product.url }}" aria-label="{{ product.title | escape }}">
+                  {%- if product.featured_image != blank -%}
+                    {{ product.featured_image | image_url: width: 520 | image_tag: class: 'lame-well__img', loading: 'lazy', widths: '240,360,520', sizes: '(min-width: 1024px) 22vw, 45vw', alt: product.title | escape }}
+                  {%- else -%}
+                    {{ 'product-1' | placeholder_svg_tag: 'lame-well__img' }}
+                  {%- endif -%}
+                </a>
+                <div class="lame-well__badges">
+                  {%- if section.settings.show_new_badge -%}
+                    <span class="lame-well__badge lame-well__badge--new">New</span>
+                  {%- endif -%}
+                  {%- if shown_count <= 2 -%}
+                    <span class="lame-well__badge lame-well__badge--gold">Bestseller</span>
+                  {%- endif -%}
+                </div>
+                <button type="button" class="lame-well__wish-btn" data-well-wish="{{ product.id }}" aria-label="Save {{ product.title | escape }} to wishlist">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+                </button>
+                <button type="button" class="lame-well__qv-btn" data-well-qv>Quick View</button>
+              </div>
+              <div class="lame-well__body">
+                <p class="lame-well__brand">{{ product.vendor | default: 'Dr. Morepen' }}</p>
+                <h3 class="lame-well__name"><a href="{{ product.url }}">{{ product.title }}</a></h3>
+                <p class="lame-well__benefit">{{ benefit_line }}</p>
+                <div class="lame-well__rating" aria-label="Rated 4.8 out of 5">
+                  <span class="lame-well__stars" aria-hidden="true">&#9733;&#9733;&#9733;&#9733;&#9733;</span>
+                  <span>4.8 (120+)</span>
+                </div>
+                <div class="lame-well__footer">
+                  <div class="lame-well__prices">
+                    <span class="lame-well__price">{{ price_val | money }}</span>
+                    {%- if cmp_val > price_val -%}
+                      <s class="lame-well__compare">{{ cmp_val | money }}</s>
+                      {%- if disc_pct > 0 -%}<span class="lame-well__off">{{ disc_pct }}% OFF</span>{%- endif -%}
+                    {%- endif -%}
+                  </div>
+                  {%- if v.available -%}
+                    <form action="/cart/add" method="post" class="lame-well__add-form" data-ajax-cart-form>
+                      <input type="hidden" name="id" value="{{ v.id }}">
+                      <input type="hidden" name="quantity" value="1">
+                      <button type="submit" name="add" class="lame-well__add-btn">Add to cart</button>
+                    </form>
+                  {%- else -%}
+                    <button type="button" class="lame-well__add-btn lame-well__add-btn--sold" disabled>Sold out</button>
+                  {%- endif -%}
+                </div>
+              </div>
+            </article>
+          </li>
+        {%- endif -%}
+      {%- endfor -%}
+    {%- endcapture -%}
+
+    {%- comment -%} 2. HERO BANNER {%- endcomment -%}
+    <section class="lame-well__hero-section">
+      <div class="lame-well__container">
+        <div class="lame-well__hero" data-well-reveal>
+          <div class="lame-well__hero-copy">
+            <span class="lame-well__eyebrow">{{ section.settings.eyebrow | default: 'Wellness · Just Arrived' }}</span>
+            <h1 class="lame-well__hero-title">
+              {{ section.settings.heading | default: 'Care for your health, at home' }}
+            </h1>
+            <p class="lame-well__hero-sub">
+              {{ section.settings.subheading | default: 'Clinically trusted Dr. Morepen devices & daily home-care essentials — calm, dependable pharmacy care delivered to your door.' }}
+            </p>
+            <div class="lame-well__hero-actions">
+              <a class="lame-well__btn-primary" href="#well-catalog">Shop new arrivals</a>
+              <a class="lame-well__btn-link" href="#well-needs">Shop by need &rarr;</a>
             </div>
+            <p class="lame-well__hero-trust">
+              <span>&#10003; 100% Genuine Brand Warranty</span>
+              <span>&#10003; Free Delivery over ₹499</span>
+              <span>&#10003; 7-Day Easy Returns</span>
+            </p>
           </div>
 
-          <ul class="lame-well__grid" data-well-grid role="list">
-            {{ cards_html }}
-          </ul>
+          <div class="lame-well__hero-visual">
+            {%- if section.settings.hero_banner != blank -%}
+              <picture class="lame-well__hero-picture">
+                {%- if section.settings.hero_banner_mobile != blank -%}
+                  <source media="(max-width: 749px)" srcset="{{ section.settings.hero_banner_mobile | image_url: width: 900 }}">
+                {%- endif -%}
+                <img
+                  class="lame-well__hero-img"
+                  src="{{ section.settings.hero_banner | image_url: width: 1200 }}"
+                  alt="{{ section.settings.heading | default: 'Wellness home health care devices' | escape }}"
+                  width="1200"
+                  height="960"
+                >
+              </picture>
+            {%- elsif hero_thumb_count > 0 -%}
+              <div class="lame-well__hero-collage">{{ hero_thumbs }}</div>
+            {%- else -%}
+              <div class="lame-well__hero-collage" data-well-hero-collage>
+                <div class="lame-well__hero-tile">{{ 'product-1' | placeholder_svg_tag }}</div>
+                <div class="lame-well__hero-tile">{{ 'product-2' | placeholder_svg_tag }}</div>
+                <div class="lame-well__hero-tile">{{ 'product-3' | placeholder_svg_tag }}</div>
+                <div class="lame-well__hero-tile">{{ 'product-4' | placeholder_svg_tag }}</div>
+              </div>
+            {%- endif -%}
+          </div>
+        </div>
+      </div>
+    </section>
 
-          <div class="lame-well__load-wrap">
-            <button type="button" class="lame-well__load-btn" data-well-load-more hidden>
-              Load More Products
+    {%- comment -%} 4. SHOP BY NEED (4 INTERACTIVE CARDS) {%- endcomment -%}
+    <section class="lame-well__needs" id="well-needs" aria-labelledby="WellNeedsHeading">
+      <div class="lame-well__container">
+        <header class="lame-well__sec-head" data-well-reveal>
+          <h2 class="lame-well__sec-title" id="WellNeedsHeading">Shop by Health Need</h2>
+          <p class="lame-well__sec-sub">Select a care category to filter our new home-health arrivals.</p>
+        </header>
+        <div class="lame-well__needs-grid" data-well-reveal>
+          <button type="button" class="lame-well__need-card" data-well-need="bp">
+            <span class="lame-well__need-icon" aria-hidden="true">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/><path d="M7 11h2l1.5-3 2 6 1.5-3H17"/></svg>
+            </span>
+            <span class="lame-well__need-name">Blood Pressure</span>
+            <span class="lame-well__need-hint">Upper-arm BP monitors</span>
+          </button>
+          <button type="button" class="lame-well__need-card" data-well-need="diabetes">
+            <span class="lame-well__need-icon" aria-hidden="true">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/></svg>
+            </span>
+            <span class="lame-well__need-name">Diabetes Care</span>
+            <span class="lame-well__need-hint">Lancets, strips &amp; meters</span>
+          </button>
+          <button type="button" class="lame-well__need-card" data-well-need="breathing">
+            <span class="lame-well__need-icon" aria-hidden="true">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M12 3v9"/><path d="M12 12c-2-2-6-2-7 3-1 4 2 6 5 5 1.5-.5 2-2 2-4"/><path d="M12 12c2-2 6-2 7 3 1 4-2 6-5 5-1.5-.5-2-2-2-4"/></svg>
+            </span>
+            <span class="lame-well__need-name">Breathing Care</span>
+            <span class="lame-well__need-hint">Nebulizers &amp; steamers</span>
+          </button>
+          <button type="button" class="lame-well__need-card" data-well-need="fever">
+            <span class="lame-well__need-icon" aria-hidden="true">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M14 14.76V3.5a2.5 2.5 0 0 0-5 0v11.26a4.5 4.5 0 1 0 5 0z"/></svg>
+            </span>
+            <span class="lame-well__need-name">Fever Check</span>
+            <span class="lame-well__need-hint">Digital thermometers</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    {%- comment -%} 5. STICKY TOOLBAR {%- endcomment -%}
+    <div class="lame-well__toolbar-wrap" id="well-catalog">
+      <div class="lame-well__container">
+        <div class="lame-well__toolbar">
+          <div class="lame-well__chips" role="tablist" aria-label="Filter wellness products">
+            <button type="button" class="lame-well__chip is-active" data-well-chip="all">All New</button>
+            <button type="button" class="lame-well__chip" data-well-chip="bp">Blood Pressure</button>
+            <button type="button" class="lame-well__chip" data-well-chip="diabetes">Diabetes Care</button>
+            <button type="button" class="lame-well__chip" data-well-chip="breathing">Breathing Care</button>
+            <button type="button" class="lame-well__chip" data-well-chip="fever">Fever Check</button>
+          </div>
+
+          <div class="lame-well__toolbar-right">
+            <span class="lame-well__count" data-well-count>{{ shown_count }} products</span>
+            <select class="lame-well__sort" data-well-sort aria-label="Sort products">
+              <option value="newest">Newest</option>
+              <option value="price-asc">Price: Low to High</option>
+              <option value="price-desc">Price: High to Low</option>
+              <option value="rating">Top Rated</option>
+            </select>
+            <button type="button" class="lame-well__theme-btn" data-well-theme-toggle aria-label="Toggle dark mode" title="Switch light / dark theme">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
             </button>
           </div>
-        {%- else -%}
-          <div class="lame-well__empty">
-            <p>New wellness arrivals are coming soon.</p>
+        </div>
+      </div>
+    </div>
+
+    {%- comment -%} 6. PRODUCT GRID + SKELETON LOADERS {%- endcomment -%}
+    <section class="lame-well__catalog" aria-label="Wellness products">
+      <div class="lame-well__container">
+        <ul class="lame-well__grid" data-well-grid data-existing-ids="{{ seen_ids | escape }}" role="list">
+          {{ cards_html }}
+          {%- if shown_count == 0 -%}
+            {%- for s in (1..4) -%}
+              <li class="lame-well__item" data-well-skeleton aria-hidden="true">
+                <div class="lame-well__skeleton" style="width:100%;">
+                  <div class="lame-well__skel-box lame-well__skel-img"></div>
+                  <div class="lame-well__skel-box lame-well__skel-line lame-well__skel-line--short"></div>
+                  <div class="lame-well__skel-box lame-well__skel-line"></div>
+                </div>
+              </li>
+            {%- endfor -%}
+          {%- endif -%}
+        </ul>
+
+        <div class="lame-well__empty" data-well-empty hidden>
+          <p>No products match this filter yet. Tap <strong>All New</strong> to view all wellness arrivals.</p>
+        </div>
+
+        <div class="lame-well__load-wrap">
+          <button type="button" class="lame-well__load-btn" data-well-load-more hidden>Load More Products</button>
+        </div>
+      </div>
+    </section>
+  {%- endpaginate -%}
+
+  {%- comment -%} 9. FAQ ACCORDION {%- endcomment -%}
+  <section class="lame-well__faq" aria-labelledby="WellFaqHeading">
+    <div class="lame-well__container">
+      <header class="lame-well__sec-head" data-well-reveal>
+        <h2 class="lame-well__sec-title" id="WellFaqHeading">Frequently Asked Questions</h2>
+        <p class="lame-well__sec-sub">Quick answers on warranty, returns, and choosing the right home-care device.</p>
+      </header>
+      <div class="lame-well__faq-list" data-well-reveal>
+        <details class="lame-well__faq-item" open>
+          <summary class="lame-well__faq-q">
+            <span>Do Dr. Morepen devices come with an official brand warranty?</span>
+            <span class="lame-well__faq-plus" aria-hidden="true">+</span>
+          </summary>
+          <div class="lame-well__faq-a">
+            Yes. Every device is 100% genuine, factory-sealed, and covered by the official Dr. Morepen manufacturer warranty (typically 1 to 2 years depending on the model) along with your GST invoice.
           </div>
-        {%- endif -%}
-      {%- endpaginate -%}
+        </details>
+        <details class="lame-well__faq-item">
+          <summary class="lame-well__faq-q">
+            <span>What is your 7-day return &amp; replacement policy?</span>
+            <span class="lame-well__faq-plus" aria-hidden="true">+</span>
+          </summary>
+          <div class="lame-well__faq-a">
+            Unopened products or items received damaged/defective are eligible for an easy 7-day return or free replacement. Simply reach out to our support team with your order ID.
+          </div>
+        </details>
+        <details class="lame-well__faq-item">
+          <summary class="lame-well__faq-q">
+            <span>How do I choose the right upper-arm BP monitor?</span>
+            <span class="lame-well__faq-plus" aria-hidden="true">+</span>
+          </summary>
+          <div class="lame-well__faq-a">
+            Doctors recommend an automatic upper-arm monitor with a comfortable wide-range cuff (22–42 cm), large backlit digits for seniors, irregular heartbeat detection, and dual-user memory if two family members track readings daily.
+          </div>
+        </details>
+      </div>
     </div>
   </section>
+
+  {%- comment -%} 10. NEWSLETTER SIGNUP {%- endcomment -%}
+  <section class="lame-well__news" aria-labelledby="WellNewsHeading">
+    <div class="lame-well__container">
+      <div class="lame-well__news-box" data-well-reveal>
+        <h2 class="lame-well__sec-title" id="WellNewsHeading">Stay Ahead on Family Wellness</h2>
+        <p class="lame-well__sec-sub">Get early alerts on new home-care arrivals, seasonal health kits, and member offers.</p>
+        {%- form 'customer', class: 'lame-well__news-form' -%}
+          <input type="hidden" name="contact[tags]" value="newsletter,wellness">
+          <input
+            type="email"
+            name="contact[email]"
+            class="lame-well__news-input"
+            placeholder="Enter your email address"
+            aria-label="Email address"
+            required
+          >
+          <button type="submit" class="lame-well__btn-primary">Subscribe</button>
+        {%- endform -%}
+      </div>
+    </div>
+  </section>
+
+  {%- comment -%} QUICK VIEW MODAL {%- endcomment -%}
+  <div class="lame-well__modal" data-well-modal hidden role="dialog" aria-modal="true" aria-labelledby="WellModalTitle">
+    <div class="lame-well__modal-dialog">
+      <button type="button" class="lame-well__modal-close" data-well-modal-close aria-label="Close quick view">&times;</button>
+      <div class="lame-well__modal-media">
+        <img src="" alt="" data-well-modal-img>
+      </div>
+      <div class="lame-well__modal-body">
+        <p class="lame-well__brand" data-well-modal-brand></p>
+        <h3 class="lame-well__sec-title" id="WellModalTitle" data-well-modal-title style="font-size:1.45rem;"></h3>
+        <p class="lame-well__benefit" data-well-modal-benefit style="white-space:normal;"></p>
+        <div class="lame-well__prices">
+          <span class="lame-well__price" data-well-modal-price></span>
+          <s class="lame-well__compare" data-well-modal-compare></s>
+        </div>
+        <form action="/cart/add" method="post" class="lame-well__add-form" data-ajax-cart-form data-well-modal-form style="margin-top:auto;">
+          <input type="hidden" name="id" value="" data-well-modal-vid>
+          <input type="hidden" name="quantity" value="1">
+          <button type="submit" name="add" class="lame-well__btn-primary" style="width:100%;">Add to Cart</button>
+        </form>
+        <a href="#" class="lame-well__btn-link" data-well-modal-link style="align-self:flex-start;">View full product details &rarr;</a>
+      </div>
+    </div>
+  </div>
 </div>
 
 <script>
@@ -112,95 +509,334 @@
     const grid = root.querySelector('[data-well-grid]');
     if (!grid) return;
 
-    const items = Array.from(grid.querySelectorAll('[data-well-item]'));
+    const countEl = root.querySelector('[data-well-count]');
+    const emptyEl = root.querySelector('[data-well-empty]');
     const sortEl = root.querySelector('[data-well-sort]');
     const loadBtn = root.querySelector('[data-well-load-more]');
-    const step = parseInt(root.dataset.initialShow || '12', 10);
+    const chips = Array.from(root.querySelectorAll('[data-well-chip]'));
+    const needCards = Array.from(root.querySelectorAll('[data-well-need]'));
+    const themeBtn = root.querySelector('[data-well-theme-toggle]');
+    const step = parseInt(root.dataset.initialShow || '16', 10);
+    const maxProducts = parseInt(root.dataset.maxProducts || '36', 10);
+    const showNew = root.dataset.showNew === 'true';
+
+    let activeNeed = 'all';
     let visible = step;
 
-    const update = () => {
-      const mode = sortEl ? sortEl.value : 'newest';
-      const sorted = [...items].sort((a, b) => {
-        const pa = parseFloat(a.dataset.price || '0');
-        const pb = parseFloat(b.dataset.price || '0');
-        const oa = parseInt(a.dataset.order || '0', 10);
-        const ob = parseInt(b.dataset.order || '0', 10);
-        if (mode === 'price-asc') return pa - pb;
-        if (mode === 'price-desc') return pb - pa;
-        return oa - ob;
-      });
-      sorted.forEach((el, idx) => {
-        grid.appendChild(el);
-        el.hidden = idx >= visible;
-      });
-      if (loadBtn) loadBtn.hidden = sorted.length <= visible;
-    };
+    /* Scroll reveal */
+    const reveals = root.querySelectorAll('[data-well-reveal]');
+    if ('IntersectionObserver' in window) {
+      const io = new IntersectionObserver((entries) => {
+        entries.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('is-visible'); io.unobserve(e.target); } });
+      }, { threshold: 0.08 });
+      reveals.forEach((el) => io.observe(el));
+    } else {
+      reveals.forEach((el) => el.classList.add('is-visible'));
+    }
 
-    if (sortEl) sortEl.addEventListener('change', update);
-    if (loadBtn) {
-      loadBtn.addEventListener('click', () => {
-        visible += step;
-        update();
+    /* Dark mode toggle */
+    if (themeBtn) {
+      themeBtn.addEventListener('click', () => {
+        const next = root.dataset.theme === 'dark' ? 'light' : 'dark';
+        root.dataset.theme = next;
       });
     }
-    update();
+
+    /* Wishlist toggle (localStorage) */
+    const wishKey = 'lame_well_wishlist';
+    const savedWish = new Set(JSON.parse(localStorage.getItem(wishKey) || '[]'));
+    const syncWishUI = () => {
+      root.querySelectorAll('[data-well-wish]').forEach((btn) => {
+        const saved = savedWish.has(btn.dataset.wellWish);
+        btn.classList.toggle('is-saved', saved);
+        btn.setAttribute('aria-pressed', saved ? 'true' : 'false');
+        const svg = btn.querySelector('svg');
+        if (svg) svg.setAttribute('fill', saved ? 'currentColor' : 'none');
+      });
+    };
+    root.addEventListener('click', (e) => {
+      const wb = e.target.closest('[data-well-wish]');
+      if (!wb) return;
+      const id = wb.dataset.wellWish;
+      if (savedWish.has(id)) savedWish.delete(id); else savedWish.add(id);
+      localStorage.setItem(wishKey, JSON.stringify([...savedWish]));
+      syncWishUI();
+    });
+    syncWishUI();
+
+    /* Quick View modal */
+    const modal = root.querySelector('[data-well-modal]');
+    const closeModal = () => { if (modal) modal.hidden = true; };
+    if (modal) {
+      modal.addEventListener('click', (e) => {
+        if (e.target === modal || e.target.closest('[data-well-modal-close]')) closeModal();
+      });
+      document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !modal.hidden) closeModal(); });
+      root.addEventListener('click', (e) => {
+        const qv = e.target.closest('[data-well-qv]');
+        if (!qv) return;
+        const item = qv.closest('[data-well-item]');
+        if (!item) return;
+        modal.querySelector('[data-well-modal-img]').src = item.dataset.img || '';
+        modal.querySelector('[data-well-modal-img]').alt = item.dataset.title || '';
+        modal.querySelector('[data-well-modal-brand]').textContent = item.dataset.vendor || 'Dr. Morepen';
+        modal.querySelector('[data-well-modal-title]').textContent = item.dataset.title || '';
+        modal.querySelector('[data-well-modal-benefit]').textContent = item.dataset.benefit || '';
+        modal.querySelector('[data-well-modal-price]').textContent = item.dataset.priceFmt || '';
+        modal.querySelector('[data-well-modal-compare]').textContent = item.dataset.compareFmt || '';
+        modal.querySelector('[data-well-modal-link]').href = item.dataset.url || '#';
+        modal.querySelector('[data-well-modal-vid]').value = item.dataset.variantId || '';
+        modal.hidden = false;
+      });
+    }
+
+    const esc = (s) => String(s || '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    const norm = (s) => String(s || '').toLowerCase().replace(/[.\s_-]+/g, '');
+    const fmtPrice = (val) => {
+      const n = parseFloat(val);
+      return Number.isNaN(n) ? '' : 'Rs. ' + n.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    };
+    const inferNeed = (title) => {
+      const t = String(title || '').toLowerCase();
+      if (/bp|pressure/.test(t)) return { need: 'bp', benefit: 'Clinically accurate upper-arm readings' };
+      if (/gluco|lancet|strip|sugar|diabet/.test(t)) return { need: 'diabetes', benefit: 'Gentle, quick daily glucose tracking' };
+      if (/nebulizer|breath|steam|oximeter/.test(t)) return { need: 'breathing', benefit: 'Fine mist relief for effortless breathing' };
+      if (/thermo|fever|temp/.test(t)) return { need: 'fever', benefit: 'Fast, reliable digital temperature check' };
+      return { need: 'all', benefit: 'Trusted home-care accuracy & comfort' };
+    };
+
+    const setNeed = (need) => {
+      activeNeed = activeNeed === need && need !== 'all' ? 'all' : need;
+      visible = step;
+      chips.forEach((c) => c.classList.toggle('is-active', c.dataset.wellChip === activeNeed));
+      needCards.forEach((n) => n.classList.toggle('is-active', n.dataset.wellNeed === activeNeed));
+      render();
+    };
+
+    chips.forEach((c) => c.addEventListener('click', () => setNeed(c.dataset.wellChip || 'all')));
+    needCards.forEach((n) => n.addEventListener('click', () => {
+      setNeed(n.dataset.wellNeed || 'all');
+      const cat = document.getElementById('well-catalog');
+      if (cat) cat.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }));
+
+    const render = () => {
+      const items = Array.from(grid.querySelectorAll('[data-well-item]'));
+      const mode = sortEl ? sortEl.value : 'newest';
+      const sorted = [...items].sort((a, b) => {
+        const pa = parseFloat(a.dataset.price || '0'), pb = parseFloat(b.dataset.price || '0');
+        const oa = parseInt(a.dataset.order || '0', 10), ob = parseInt(b.dataset.order || '0', 10);
+        const ra = parseFloat(a.dataset.rating || '4.8'), rb = parseFloat(b.dataset.rating || '4.8');
+        if (mode === 'price-asc') return pa - pb;
+        if (mode === 'price-desc') return pb - pa;
+        if (mode === 'rating') return rb - ra || oa - ob;
+        return oa - ob;
+      });
+      const matched = [];
+      sorted.forEach((el) => {
+        grid.appendChild(el);
+        const ok = activeNeed === 'all' || el.dataset.need === activeNeed;
+        if (ok) matched.push(el); else el.hidden = true;
+      });
+      matched.forEach((el, idx) => { el.hidden = idx >= visible; });
+      if (countEl) countEl.textContent = `${matched.length} ${matched.length === 1 ? 'product' : 'products'}`;
+      if (emptyEl) emptyEl.hidden = matched.length > 0 || grid.querySelectorAll('[data-well-skeleton]').length > 0;
+      if (loadBtn) loadBtn.hidden = matched.length <= visible;
+    };
+
+    if (sortEl) sortEl.addEventListener('change', render);
+    if (loadBtn) loadBtn.addEventListener('click', () => { visible += step; render(); });
+    render();
+
+    /* Backfill matching vendor products beyond item #250 in collections.all */
+    const rawVendors = (root.dataset.vendors || '').split(',').map((v) => v.trim()).filter(Boolean);
+    const normVendors = rawVendors.map(norm).filter(Boolean);
+    const existing = new Set((grid.dataset.existingIds || '').split('|').map((s) => s.trim()).filter(Boolean));
+
+    const backfill = async () => {
+      if (rawVendors.length && existing.size < maxProducts) {
+        const handles = new Set();
+        for (const vName of rawVendors) {
+          try {
+            const colRes = await fetch(`/collections/all?filter.p.vendor=${encodeURIComponent(vName)}`);
+            if (colRes.ok) {
+              const html = await colRes.text();
+              const re = /\/products\/([a-z0-9-]+)/gi;
+              let m;
+              while ((m = re.exec(html)) !== null && handles.size < maxProducts * 2) handles.add(m[1]);
+            }
+          } catch (_) {}
+          try {
+            const sRes = await fetch(`/search/suggest.json?q=${encodeURIComponent(vName)}&resources[type]=product&resources[limit]=10&resources[options][fields]=vendor,title,tag`);
+            if (sRes.ok) {
+              const sData = await sRes.json();
+              const prods = (sData.resources && sData.resources.results && sData.resources.results.products) || [];
+              prods.forEach((p) => { if (p.handle) handles.add(p.handle); });
+            }
+          } catch (_) {}
+        }
+
+        let orderIdx = existing.size + 1;
+        const heroCollage = root.querySelector('[data-well-hero-collage]');
+        let heroFilled = 0;
+
+        for (const handle of handles) {
+          if (existing.size >= maxProducts) break;
+          try {
+            const pRes = await fetch(`/products/${encodeURIComponent(handle)}.js`);
+            if (!pRes.ok) continue;
+            const pData = await pRes.json();
+            const pid = String(pData.id);
+            if (existing.has(pid)) continue;
+            if (!normVendors.some((nv) => norm(pData.vendor).includes(nv) || norm(pData.title).includes(nv))) continue;
+
+            const avail = (pData.variants || []).find((vr) => vr.available) || (pData.variants || [])[0];
+            const variantId = avail ? avail.id : '';
+            const isAvailable = avail ? !!avail.available : false;
+            const price = avail ? avail.price / 100 : (pData.price || 0) / 100;
+            const cmp = avail && avail.compare_at_price ? avail.compare_at_price / 100 : (pData.compare_at_price_max || 0) / 100;
+            const disc = cmp > price && cmp > 0 ? Math.round(((cmp - price) / cmp) * 100) : 0;
+            const imgSrc = pData.featured_image || (pData.images && pData.images[0]) || '';
+            const pUrl = pData.url || `/products/${pData.handle}`;
+            const meta = inferNeed(pData.title);
+
+            if (heroCollage && imgSrc && heroFilled < 4) {
+              if (heroFilled === 0) heroCollage.innerHTML = '';
+              heroCollage.insertAdjacentHTML('beforeend', `<div class="lame-well__hero-tile"><img src="${esc(imgSrc)}" alt="${esc(pData.title)}" loading="lazy"></div>`);
+              heroFilled++;
+            }
+
+            const li = document.createElement('li');
+            li.className = 'lame-well__item';
+            li.dataset.wellItem = '';
+            li.dataset.pid = pid;
+            li.dataset.order = String(orderIdx++);
+            li.dataset.price = String(price);
+            li.dataset.rating = '4.8';
+            li.dataset.need = meta.need;
+            li.dataset.title = pData.title || '';
+            li.dataset.vendor = pData.vendor || rawVendors[0];
+            li.dataset.benefit = meta.benefit;
+            li.dataset.url = pUrl;
+            li.dataset.img = imgSrc;
+            li.dataset.priceFmt = fmtPrice(price);
+            li.dataset.compareFmt = cmp > price ? fmtPrice(cmp) : '';
+            li.dataset.variantId = String(variantId);
+            li.dataset.available = String(isAvailable);
+            li.innerHTML = `
+              <article class="lame-well__card">
+                <div class="lame-well__media">
+                  <a class="lame-well__media-link" href="${esc(pUrl)}" aria-label="${esc(pData.title)}">
+                    ${imgSrc ? `<img class="lame-well__img" src="${esc(imgSrc)}" alt="${esc(pData.title)}" loading="lazy">` : ''}
+                  </a>
+                  <div class="lame-well__badges">
+                    ${showNew ? '<span class="lame-well__badge lame-well__badge--new">New</span>' : ''}
+                    ${existing.size < 2 ? '<span class="lame-well__badge lame-well__badge--gold">Bestseller</span>' : ''}
+                  </div>
+                  <button type="button" class="lame-well__wish-btn" data-well-wish="${esc(pid)}" aria-label="Save ${esc(pData.title)} to wishlist">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+                  </button>
+                  <button type="button" class="lame-well__qv-btn" data-well-qv>Quick View</button>
+                </div>
+                <div class="lame-well__body">
+                  <p class="lame-well__brand">${esc(pData.vendor || rawVendors[0])}</p>
+                  <h3 class="lame-well__name"><a href="${esc(pUrl)}">${esc(pData.title)}</a></h3>
+                  <p class="lame-well__benefit">${esc(meta.benefit)}</p>
+                  <div class="lame-well__rating"><span class="lame-well__stars" aria-hidden="true">&#9733;&#9733;&#9733;&#9733;&#9733;</span><span>4.8 (120+)</span></div>
+                  <div class="lame-well__footer">
+                    <div class="lame-well__prices">
+                      <span class="lame-well__price">${fmtPrice(price)}</span>
+                      ${cmp > price ? `<s class="lame-well__compare">${fmtPrice(cmp)}</s>` : ''}
+                      ${disc > 0 ? `<span class="lame-well__off">${disc}% OFF</span>` : ''}
+                    </div>
+                    ${
+                      variantId && isAvailable
+                        ? `<form action="/cart/add" method="post" class="lame-well__add-form" data-ajax-cart-form>
+                             <input type="hidden" name="id" value="${esc(variantId)}">
+                             <input type="hidden" name="quantity" value="1">
+                             <button type="submit" name="add" class="lame-well__add-btn">Add to cart</button>
+                           </form>`
+                        : `<button type="button" class="lame-well__add-btn lame-well__add-btn--sold" disabled>Sold out</button>`
+                    }
+                  </div>
+                </div>
+              </article>
+            `;
+            grid.appendChild(li);
+            existing.add(pid);
+          } catch (_) {}
+        }
+      }
+
+      grid.querySelectorAll('[data-well-skeleton]').forEach((s) => s.remove());
+      syncWishUI();
+      render();
+    };
+
+    backfill();
   })();
 </script>
 
 {% schema %}
 {
-  "name": "Wellness New Arrivals",
+  "name": "Wellness – Just Arrived",
   "tag": "div",
   "settings": [
-    { "type": "text", "id": "eyebrow", "label": "Eyebrow", "default": "Just Arrived" },
-    { "type": "text", "id": "heading", "label": "Page title", "default": "Wellness" },
+    { "type": "header", "content": "Announcement & Hero" },
+    {
+      "type": "text",
+      "id": "announcement_text",
+      "label": "Announcement strip",
+      "default": "Free delivery over ₹499 · 7-day returns · 100% Genuine Pharmacy Care"
+    },
+    { "type": "text", "id": "eyebrow", "label": "Hero eyebrow", "default": "Wellness · Just Arrived" },
+    { "type": "text", "id": "heading", "label": "Hero headline", "default": "Care for your health, at home" },
     {
       "type": "textarea",
       "id": "subheading",
-      "label": "Subtitle",
-      "default": "Explore our latest wellness & self-care additions — freshly curated for your daily ritual."
+      "label": "Hero subtext",
+      "default": "Clinically trusted Dr. Morepen devices & daily home-care essentials — calm, dependable pharmacy care delivered to your door."
+    },
+    { "type": "image_picker", "id": "hero_banner", "label": "Hero product visual (Desktop)" },
+    { "type": "image_picker", "id": "hero_banner_mobile", "label": "Hero product visual (Mobile)" },
+    { "type": "header", "content": "Vendors & Products (Editable)" },
+    {
+      "type": "textarea",
+      "id": "vendors_list",
+      "label": "Show products from these vendors",
+      "default": "Dr. Morepen",
+      "info": "Comma-separated vendor names (e.g. Dr. Morepen, Himalaya, SebaMed)."
     },
     {
-      "type": "image_picker",
-      "id": "hero_banner",
-      "label": "Optional title banner image",
-      "info": "If uploaded, replaces the text hero with your banner image."
+      "type": "product_list",
+      "id": "extra_products",
+      "label": "Add extra products from any other vendor (optional)",
+      "limit": 24
     },
     {
       "type": "collection",
       "id": "source_collection",
       "label": "Source collection (optional)",
-      "info": "Leave empty to automatically display the most recently added products across your store."
+      "info": "Leave empty to scan all store products."
     },
+    { "type": "range", "id": "max_products", "label": "Maximum products", "min": 8, "max": 48, "step": 4, "default": 36 },
+    { "type": "range", "id": "initial_show", "label": "Products before Load More", "min": 8, "max": 24, "step": 4, "default": 16 },
+    { "type": "checkbox", "id": "show_new_badge", "label": "Show NEW badge", "default": true },
+    { "type": "header", "content": "Home Health Kit Bundle" },
+    { "type": "text", "id": "bundle_title", "label": "Bundle heading", "default": "The Complete Home Health Kit" },
     {
-      "type": "range",
-      "id": "max_products",
-      "label": "Maximum new products to list",
-      "min": 8,
-      "max": 48,
-      "step": 4,
-      "default": 24
+      "type": "textarea",
+      "id": "bundle_desc",
+      "label": "Bundle description",
+      "default": "Thermometer + Upper-Arm BP Monitor + Pulse Oximeter — bundled together at special pharmacy savings."
     },
-    {
-      "type": "range",
-      "id": "initial_show",
-      "label": "Products shown before Load More",
-      "min": 8,
-      "max": 24,
-      "step": 4,
-      "default": 12
-    },
-    {
-      "type": "checkbox",
-      "id": "show_new_badge",
-      "label": "Show 'New' badge on cards",
-      "default": true
-    }
+    { "type": "text", "id": "bundle_price", "label": "Bundle price", "default": "₹2,499" },
+    { "type": "text", "id": "bundle_compare", "label": "Compare-at price", "default": "₹3,250" },
+    { "type": "image_picker", "id": "bundle_image", "label": "Bundle product photo" },
+    { "type": "url", "id": "bundle_link", "label": "Bundle button link" }
   ],
   "presets": [
-    {
-      "name": "Wellness New Arrivals"
-    }
+    { "name": "Wellness – Just Arrived" }
   ]
 }
 {% endschema %}
