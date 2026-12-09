@@ -147,7 +147,7 @@
         {%- if block.type == 'social_reel' -%}{%- assign has_reels = true -%}{%- break -%}{%- endif -%}
       {%- endfor -%}
 
-      {%- if section.settings.show_social_buzz != false and has_reels -%}
+      {%- if section.settings.show_social_buzz != false -%}
         <div class="lame-social-buzz" aria-labelledby="LameSocialBuzzHeading-{{ section.id }}">
           <header class="lame-social-buzz__head">
             {%- if section.settings.social_eyebrow != blank -%}
@@ -165,125 +165,152 @@
           </header>
 
           <ul class="lame-social-buzz__grid" role="list">
-            {%- for block in section.blocks -%}
-              {%- if block.type != 'social_reel' -%}{% continue %}{%- endif -%}
-              {%- liquid
-                assign ig_url = block.settings.instagram_url | strip
-                assign ig_clean = ig_url | split: '?' | first
-                assign ig_embed_url = ''
-                if ig_clean contains 'instagram.com/'
-                  if ig_clean contains '/reel/'
-                    assign code_part = ig_clean | split: '/reel/' | last | split: '/' | first
-                    if code_part != blank
-                      assign ig_embed_url = 'https://www.instagram.com/reel/' | append: code_part | append: '/embed/'
-                    endif
-                  elsif ig_clean contains '/reels/'
-                    assign code_part = ig_clean | split: '/reels/' | last | split: '/' | first
-                    if code_part != blank
-                      assign ig_embed_url = 'https://www.instagram.com/reel/' | append: code_part | append: '/embed/'
-                    endif
-                  elsif ig_clean contains '/p/'
-                    assign code_part = ig_clean | split: '/p/' | last | split: '/' | first
-                    if code_part != blank
-                      assign ig_embed_url = 'https://www.instagram.com/p/' | append: code_part | append: '/embed/'
-                    endif
-                  elsif ig_clean contains '/tv/'
-                    assign code_part = ig_clean | split: '/tv/' | last | split: '/' | first
-                    if code_part != blank
-                      assign ig_embed_url = 'https://www.instagram.com/tv/' | append: code_part | append: '/embed/'
+            {%- if has_reels -%}
+              {%- for block in section.blocks -%}
+                {%- if block.type != 'social_reel' -%}{% continue %}{%- endif -%}
+                {%- liquid
+                  assign ig_url = block.settings.instagram_url | strip
+                  assign ig_clean = ig_url | split: '?' | first
+                  assign ig_embed_url = ''
+                  if ig_clean contains 'instagram.com/'
+                    if ig_clean contains '/reel/'
+                      assign code_part = ig_clean | split: '/reel/' | last | split: '/' | first
+                      if code_part != blank
+                        assign ig_embed_url = 'https://www.instagram.com/reel/' | append: code_part | append: '/embed/'
+                      endif
+                    elsif ig_clean contains '/reels/'
+                      assign code_part = ig_clean | split: '/reels/' | last | split: '/' | first
+                      if code_part != blank
+                        assign ig_embed_url = 'https://www.instagram.com/reel/' | append: code_part | append: '/embed/'
+                      endif
+                    elsif ig_clean contains '/p/'
+                      assign code_part = ig_clean | split: '/p/' | last | split: '/' | first
+                      if code_part != blank
+                        assign ig_embed_url = 'https://www.instagram.com/p/' | append: code_part | append: '/embed/'
+                      endif
+                    elsif ig_clean contains '/tv/'
+                      assign code_part = ig_clean | split: '/tv/' | last | split: '/' | first
+                      if code_part != blank
+                        assign ig_embed_url = 'https://www.instagram.com/tv/' | append: code_part | append: '/embed/'
+                      endif
                     endif
                   endif
-                endif
-                assign card_href = ig_url
-                if card_href == blank
-                  assign card_href = 'https://www.instagram.com/mylamstone/'
-                endif
-              -%}
-              <li class="lame-social-buzz__item" {{ block.shopify_attributes }}>
-                <article class="lame-social-buzz__card">
-                  <div class="lame-social-buzz__media">
-                    {%- if block.settings.video != blank -%}
-                      {{
-                        block.settings.video
-                        | video_tag:
-                          class: 'lame-social-buzz__video',
-                          autoplay: true,
-                          loop: true,
-                          muted: true,
-                          playsinline: true,
-                          controls: true
-                      }}
-                    {%- elsif block.settings.thumbnail != blank -%}
-                      <a
-                        class="lame-social-buzz__link"
-                        href="{{ card_href }}"
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        aria-label="Watch {{ block.settings.handle | default: 'Instagram Reel' | escape }}"
-                      >
+                  assign card_href = ig_url
+                  if card_href == blank
+                    assign card_href = 'https://www.instagram.com/mylamstone/'
+                  endif
+                -%}
+                <li class="lame-social-buzz__item" {{ block.shopify_attributes }}>
+                  <article class="lame-social-buzz__card">
+                    <div class="lame-social-buzz__media">
+                      {%- if block.settings.video != blank -%}
                         {{
-                          block.settings.thumbnail
-                          | image_url: width: 720
-                          | image_tag:
-                            class: 'lame-social-buzz__img',
-                            loading: 'lazy',
-                            widths: '360,540,720',
-                            sizes: '(min-width: 990px) 22vw, 46vw',
-                            alt: block.settings.caption | default: block.settings.handle | escape
+                          block.settings.video
+                          | video_tag:
+                            class: 'lame-social-buzz__video',
+                            autoplay: true,
+                            loop: true,
+                            muted: true,
+                            playsinline: true,
+                            controls: true
                         }}
-                        <span class="lame-social-buzz__play" aria-hidden="true">
-                          <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><path d="M8 5.5v13l11-6.5-11-6.5Z"/></svg>
-                        </span>
-                        <span class="lame-social-buzz__ig-tag" aria-hidden="true">
-                          <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="2" width="20" height="20" rx="5"/><circle cx="12" cy="12" r="4.2"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg>
-                          Reel
-                        </span>
-                      </a>
-                    {%- elsif ig_embed_url != blank -%}
-                      <iframe
-                        class="lame-social-buzz__iframe"
-                        src="{{ ig_embed_url }}"
-                        title="{{ block.settings.handle | default: 'Instagram Reel' | escape }}"
-                        loading="lazy"
-                        allowtransparency="true"
-                        allow="autoplay; clipboard-write; encrypted-media; picture-in-picture; web-share"
-                        scrolling="no"
-                      ></iframe>
-                    {%- else -%}
+                      {%- elsif block.settings.thumbnail != blank -%}
+                        <a
+                          class="lame-social-buzz__link"
+                          href="{{ card_href }}"
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          aria-label="Watch {{ block.settings.handle | default: 'Instagram Reel' | escape }}"
+                        >
+                          {{
+                            block.settings.thumbnail
+                            | image_url: width: 720
+                            | image_tag:
+                              class: 'lame-social-buzz__img',
+                              loading: 'lazy',
+                              widths: '360,540,720',
+                              sizes: '(min-width: 990px) 22vw, 46vw',
+                              alt: block.settings.caption | default: block.settings.handle | escape
+                          }}
+                          <span class="lame-social-buzz__play" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><path d="M8 5.5v13l11-6.5-11-6.5Z"/></svg>
+                          </span>
+                          <span class="lame-social-buzz__ig-tag" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="2" width="20" height="20" rx="5"/><circle cx="12" cy="12" r="4.2"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg>
+                            Reel
+                          </span>
+                        </a>
+                      {%- elsif ig_embed_url != blank -%}
+                        <iframe
+                          class="lame-social-buzz__iframe"
+                          src="{{ ig_embed_url }}"
+                          title="{{ block.settings.handle | default: 'Instagram Reel' | escape }}"
+                          loading="lazy"
+                          allowtransparency="true"
+                          allow="autoplay; clipboard-write; encrypted-media; picture-in-picture; web-share"
+                          scrolling="no"
+                        ></iframe>
+                      {%- else -%}
+                        <a
+                          class="lame-social-buzz__placeholder"
+                          href="{{ card_href }}"
+                          target="_blank"
+                          rel="noopener noreferrer"
+                        >
+                          <span class="lame-social-buzz__placeholder-icon" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="2" y="2" width="20" height="20" rx="5"/><circle cx="12" cy="12" r="4.5"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg>
+                          </span>
+                          <span class="lame-social-buzz__placeholder-txt">Paste Instagram Reel URL or upload thumbnail</span>
+                        </a>
+                      {%- endif -%}
+                    </div>
+
+                    {%- if block.settings.handle != blank or block.settings.caption != blank -%}
+                      <div class="lame-social-buzz__foot">
+                        {%- if block.settings.handle != blank -%}
+                          <a
+                            class="lame-social-buzz__handle"
+                            href="{{ card_href }}"
+                            target="_blank"
+                            rel="noopener noreferrer"
+                          >
+                            {{ block.settings.handle | escape }}
+                          </a>
+                        {%- endif -%}
+                        {%- if block.settings.caption != blank -%}
+                          <p class="lame-social-buzz__caption">{{ block.settings.caption | escape }}</p>
+                        {%- endif -%}
+                      </div>
+                    {%- endif -%}
+                  </article>
+                </li>
+              {%- endfor -%}
+            {%- else -%}
+              {%- assign starter_captions = "Everyday skincare routine with authentic K-beauty & pharmacy picks.|Salon-smooth blowout at home in minutes — zero frizz!|Honest unboxing & first impressions of our bestselling serums.|Why beauty lovers across India trust MyLamstone for genuine brands." | split: "|" -%}
+              {%- for cap in starter_captions -%}
+                <li class="lame-social-buzz__item">
+                  <article class="lame-social-buzz__card">
+                    <div class="lame-social-buzz__media">
                       <a
                         class="lame-social-buzz__placeholder"
-                        href="{{ card_href }}"
+                        href="https://www.instagram.com/mylamstone/"
                         target="_blank"
                         rel="noopener noreferrer"
                       >
                         <span class="lame-social-buzz__placeholder-icon" aria-hidden="true">
                           <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="2" y="2" width="20" height="20" rx="5"/><circle cx="12" cy="12" r="4.5"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg>
                         </span>
-                        <span class="lame-social-buzz__placeholder-txt">Paste Instagram Reel URL or upload thumbnail</span>
+                        <span class="lame-social-buzz__placeholder-txt">Add Instagram Reel block in Theme Editor</span>
                       </a>
-                    {%- endif -%}
-                  </div>
-
-                  {%- if block.settings.handle != blank or block.settings.caption != blank -%}
-                    <div class="lame-social-buzz__foot">
-                      {%- if block.settings.handle != blank -%}
-                        <a
-                          class="lame-social-buzz__handle"
-                          href="{{ card_href }}"
-                          target="_blank"
-                          rel="noopener noreferrer"
-                        >
-                          {{ block.settings.handle | escape }}
-                        </a>
-                      {%- endif -%}
-                      {%- if block.settings.caption != blank -%}
-                        <p class="lame-social-buzz__caption">{{ block.settings.caption | escape }}</p>
-                      {%- endif -%}
                     </div>
-                  {%- endif -%}
-                </article>
-              </li>
-            {%- endfor -%}
+                    <div class="lame-social-buzz__foot">
+                      <a class="lame-social-buzz__handle" href="https://www.instagram.com/mylamstone/" target="_blank" rel="noopener noreferrer">@mylamstone</a>
+                      <p class="lame-social-buzz__caption">{{ cap }}</p>
+                    </div>
+                  </article>
+                </li>
+              {%- endfor -%}
+            {%- endif -%}
           </ul>
         </div>
       {%- endif -%}
