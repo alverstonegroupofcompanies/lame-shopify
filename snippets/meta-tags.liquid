@@ -52,7 +52,38 @@
       assign og_description = meta_description
     endif
     if meta_description == blank
-      assign meta_description = 'Shop ' | append: collection.title | append: ' at ' | append: lame_brand_name | append: '. Premium skincare, cosmetics and beauty essentials delivered from Kerala.'
+      case collection.handle
+        when 'all', 'our-products', 'products'
+          assign meta_description = 'Shop 100% genuine skincare, makeup, haircare, fragrance & wellness products from top beauty brands at My Lamstone with fast Pan-India delivery.'
+        when 'skin-care'
+          assign meta_description = 'Explore authentic skincare essentials — cleansers, serums, moisturizers & sunscreens from Cetaphil, Beauty of Joseon, Dot & Key, Plum & more at My Lamstone.'
+        when 'hair-care'
+          assign meta_description = 'Shop genuine shampoos, conditioners, hair serums & styling tools for healthy, salon-smooth hair at My Lamstone with fast Pan-India delivery.'
+        when 'make-up'
+          assign meta_description = 'Discover authentic lipsticks, foundations, blushes & everyday makeup essentials from top beauty brands at My Lamstone. 100% genuine, fast India delivery.'
+        when 'fragrance'
+          assign meta_description = 'Shop long-lasting signature perfumes, mists & luxury fragrances for men and women at My Lamstone. 100% authentic scents with fast delivery across India.'
+        when 'bath-body'
+          assign meta_description = 'Shop nourishing body washes, lotions, scrubs & daily bath essentials from Dove, Nivea, Vaseline, Plum & more at My Lamstone.'
+        when 'baby-mom'
+          assign meta_description = 'Gentle, dermatologist-tested baby skincare, lotions & mom care essentials from trusted brands like Cetaphil Baby & Sebamed at My Lamstone.'
+        when 'wellness'
+          assign meta_description = 'Shop trusted home healthcare & wellness essentials — BP monitors, glucometers, nebulizers & thermometers from Dr. Morepen & OMRON at My Lamstone.'
+        else
+          assign meta_description = 'Shop ' | append: collection.title | append: ' at ' | append: lame_brand_name | append: '. 100% genuine beauty, skincare, haircare & wellness essentials with fast Pan-India delivery.'
+      endcase
+      assign og_description = meta_description
+    endif
+  elsif request.page_type == 'page'
+    if meta_description == blank
+      case page.handle
+        when 'wellness'
+          assign meta_description = 'Shop trusted home healthcare & wellness essentials — digital BP monitors, glucometers, nebulizers & thermometers from Dr. Morepen & OMRON at My Lamstone.'
+        when 'offer-zone'
+          assign meta_description = 'Explore exclusive beauty deals, brand offers, Elite Pro perks & curated picks under ₹299–₹899 at My Lamstone.'
+        else
+          assign meta_description = page.title | append: ' — ' | append: lame_brand_name | append: '. 100% genuine beauty, skincare, haircare & wellness essentials across India.'
+      endcase
       assign og_description = meta_description
     endif
   elsif request.page_type == 'password'
