@@ -1,23 +1,65 @@
 {% doc %}
-  Sitewide Organization + homepage WebSite JSON-LD for Google brand entity and search understanding.
+  Comprehensive sitewide JSON-LD structured data for all page types:
+  - Organization (with @id, logo, address, contactPoint, and dynamic social sameAs)
+  - WebSite + SearchAction (homepage)
+  - BreadcrumbList (product, collection, list-collections, page, blog, article)
+  - CollectionPage + ItemList (collection & list-collections)
+  - ContactPage / WebPage (CMS pages)
+  - Blog (blog index)
+  Note: Product and Article schemas are rendered by their respective section templates
+  to avoid duplicate structured data.
 {% enddoc %}
 
 {%- liquid
   assign lame_org_name = shop.name | default: 'My Lamstone'
   assign lame_org_url = request.origin
+  assign lame_org_id = lame_org_url | append: '/#organization'
+  assign lame_website_id = lame_org_url | append: '/#website'
   assign lame_logo = blank
   if settings.logo != blank
     assign lame_logo = settings.logo | image_url: width: 512 | prepend: 'https:'
   endif
   assign lame_search_placeholder = '{' | append: 'search_term_string' | append: '}'
   assign lame_search_template = lame_org_url | append: '/search?q=' | append: lame_search_placeholder
+
+  assign lame_same_as_str = ''
+  if settings.social_instagram_link != blank
+    assign lame_same_as_str = settings.social_instagram_link
+  endif
+  if settings.social_facebook_link != blank
+    if lame_same_as_str != blank
+      assign lame_same_as_str = lame_same_as_str | append: '||'
+    endif
+    assign lame_same_as_str = lame_same_as_str | append: settings.social_facebook_link
+  endif
+  if settings.social_youtube_link != blank
+    if lame_same_as_str != blank
+      assign lame_same_as_str = lame_same_as_str | append: '||'
+    endif
+    assign lame_same_as_str = lame_same_as_str | append: settings.social_youtube_link
+  endif
+  if settings.social_twitter_link != blank
+    if lame_same_as_str != blank
+      assign lame_same_as_str = lame_same_as_str | append: '||'
+    endif
+    assign lame_same_as_str = lame_same_as_str | append: settings.social_twitter_link
+  endif
+  if settings.social_pinterest_link != blank
+    if lame_same_as_str != blank
+      assign lame_same_as_str = lame_same_as_str | append: '||'
+    endif
+    assign lame_same_as_str = lame_same_as_str | append: settings.social_pinterest_link
+  endif
+  assign lame_same_as = lame_same_as_str | split: '||'
 -%}
 
 <script type="application/ld+json">
   {
     "@context": "https://schema.org",
     "@type": "Organization",
+    "@id": {{ lame_org_id | json }},
     "name": {{ lame_org_name | json }},
+    "alternateName": "MyLamstone",
     "url": {{ lame_org_url | json }},
     {%- if lame_logo != blank -%}
     "logo": {{ lame_logo | json }},
@@ -40,6 +82,15 @@
       "areaServed": "IN",
       "availableLanguage": ["en", "ml"]
     }
+    {%- if lame_same_as.size > 0 -%}
+    ,"sameAs": [
+      {%- for social_url in lame_same_as -%}
+        {%- if social_url != blank -%}
+          {{ social_url | json }}{%- unless forloop.last -%},{%- endunless -%}
+        {%- endif -%}
+      {%- endfor -%}
+    ]
+    {%- endif -%}
   }
 </script>
 
@@ -48,13 +99,12 @@
     {
       "@context": "https://schema.org",
       "@type": "WebSite",
+      "@id": {{ lame_website_id | json }},
       "name": {{ lame_org_name | json }},
       "alternateName": "MyLamstone",
       "url": {{ lame_org_url | json }},
       "publisher": {
-        "@type": "Organization",
-        "name": {{ lame_org_name | json }},
-        "url": {{ lame_org_url | json }}
+        "@id": {{ lame_org_id | json }}
       },
       "potentialAction": {
         "@type": "SearchAction",
@@ -68,9 +118,10 @@
   </script>
 {%- endif -%}
 
+{%- comment -%} Collection Page + Top Products ItemList {%- endcomment -%}
 {%- if request.page_type == 'collection' and collection != blank -%}
   {%- liquid
-    assign lame_collection_desc = collection.description | strip_html | truncate: 300
+    assign lame_collection_desc = collection.description | strip_html | strip_newlines | strip | truncate: 300
     if lame_collection_desc == blank
       assign lame_collection_desc = 'Shop ' | append: collection.title | append: ' at ' | append: lame_org_name
     endif
@@ -86,10 +137,267 @@
       "image": {{ collection.image | image_url: width: 1200 | prepend: 'https:' | json }},
       {%- endif -%}
       "isPartOf": {
-        "@type": "WebSite",
-        "name": {{ lame_org_name | json }},
-        "url": {{ lame_org_url | json }}
+        "@id": {{ lame_website_id | json }}
       }
+      {%- if collection.products_count > 0 -%}
+      ,"mainEntity": {
+        "@type": "ItemList",
+        "numberOfItems": {{ collection.products_count }},
+        "itemListElement": [
+          {%- for prod in collection.products limit: 12 -%}
+            {
+              "@type": "ListItem",
+              "position": {{ forloop.index }},
+              "url": {{ request.origin | append: prod.url | json }},
+              "name": {{ prod.title | json }}
+              {%- if prod.featured_image -%}
+              ,"image": {{ prod.featured_image | image_url: width: 800 | prepend: 'https:' | json }}
+              {%- endif -%}
+            }{%- unless forloop.last -%},{%- endunless -%}
+          {%- endfor -%}
+        ]
+      }
+      {%- endif -%}
+    }
+  </script>
+{%- endif -%}
+
+{%- comment -%} All Collections Directory Page {%- endcomment -%}
+{%- if request.page_type == 'list-collections' -%}
+  <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "CollectionPage",
+      "name": "All Collections",
+      "url": {{ request.origin | append: routes.collections_url | json }},
+      "isPartOf": {
+        "@id": {{ lame_website_id | json }}
+      },
+      "mainEntity": {
+        "@type": "ItemList",
+        "itemListElement": [
+          {%- for col in collections limit: 20 -%}
+            {
+              "@type": "ListItem",
+              "position": {{ forloop.index }},
+              "url": {{ request.origin | append: col.url | json }},
+              "name": {{ col.title | json }}
+            }{%- unless forloop.last -%},{%- endunless -%}
+          {%- endfor -%}
+        ]
+      }
+    }
+  </script>
+{%- endif -%}
+
+{%- comment -%} CMS Pages (WebPage / ContactPage) {%- endcomment -%}
+{%- if request.page_type == 'page' and page != blank -%}
+  {%- liquid
+    assign lame_webpage_type = 'WebPage'
+    if page.handle == 'contact' or page.handle == 'contact-us'
+      assign lame_webpage_type = 'ContactPage'
+    endif
+    assign lame_page_desc = page_description | default: page.content | strip_html | strip_newlines | strip | truncate: 280
+    if lame_page_desc == blank
+      assign lame_page_desc = page.title | append: ' — ' | append: lame_org_name
+    endif
+  -%}
+  <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": {{ lame_webpage_type | json }},
+      "name": {{ page.title | json }},
+      "description": {{ lame_page_desc | json }},
+      "url": {{ request.origin | append: page.url | json }},
+      "isPartOf": {
+        "@id": {{ lame_website_id | json }}
+      },
+      "publisher": {
+        "@id": {{ lame_org_id | json }}
+      }
+    }
+  </script>
+{%- endif -%}
+
+{%- comment -%} Blog Index Page {%- endcomment -%}
+{%- if request.page_type == 'blog' and blog != blank -%}
+  <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "Blog",
+      "name": {{ blog.title | json }},
+      "url": {{ request.origin | append: blog.url | json }},
+      "publisher": {
+        "@id": {{ lame_org_id | json }}
+      }
+      {%- if blog.articles_count > 0 -%}
+      ,"blogPost": [
+        {%- for art in blog.articles limit: 10 -%}
+          {
+            "@type": "BlogPosting",
+            "headline": {{ art.title | json }},
+            "url": {{ request.origin | append: art.url | json }},
+            "datePublished": {{ art.published_at | date: '%Y-%m-%dT%H:%M:%S%z' | json }}
+          }{%- unless forloop.last -%},{%- endunless -%}
+        {%- endfor -%}
+      ]
+      {%- endif -%}
+    }
+  </script>
+{%- endif -%}
+
+{%- comment -%} Universal BreadcrumbList JSON-LD for all indexable subpages {%- endcomment -%}
+{%- if request.page_type == 'product' and product != blank -%}
+  <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "Home",
+          "item": {{ lame_org_url | json }}
+        },
+        {%- if collection != blank -%}
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": {{ collection.title | json }},
+          "item": {{ request.origin | append: collection.url | json }}
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": {{ product.title | json }},
+          "item": {{ request.origin | append: product.url | json }}
+        }
+        {%- else -%}
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Products",
+          "item": {{ request.origin | append: '/collections/all' | json }}
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": {{ product.title | json }},
+          "item": {{ request.origin | append: product.url | json }}
+        }
+        {%- endif -%}
+      ]
+    }
+  </script>
+{%- elsif request.page_type == 'collection' and collection != blank -%}
+  <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "Home",
+          "item": {{ lame_org_url | json }}
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": {{ collection.title | json }},
+          "item": {{ request.origin | append: collection.url | json }}
+        }
+      ]
+    }
+  </script>
+{%- elsif request.page_type == 'list-collections' -%}
+  <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "Home",
+          "item": {{ lame_org_url | json }}
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Collections",
+          "item": {{ request.origin | append: routes.collections_url | json }}
+        }
+      ]
+    }
+  </script>
+{%- elsif request.page_type == 'page' and page != blank -%}
+  <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "Home",
+          "item": {{ lame_org_url | json }}
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": {{ page.title | json }},
+          "item": {{ request.origin | append: page.url | json }}
+        }
+      ]
+    }
+  </script>
+{%- elsif request.page_type == 'blog' and blog != blank -%}
+  <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "Home",
+          "item": {{ lame_org_url | json }}
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": {{ blog.title | json }},
+          "item": {{ request.origin | append: blog.url | json }}
+        }
+      ]
+    }
+  </script>
+{%- elsif request.page_type == 'article' and article != blank -%}
+  <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "Home",
+          "item": {{ lame_org_url | json }}
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": {{ blog.title | json }},
+          "item": {{ request.origin | append: blog.url | json }}
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": {{ article.title | json }},
+          "item": {{ request.origin | append: article.url | json }}
+        }
+      ]
     }
   </script>
 {%- endif -%}
