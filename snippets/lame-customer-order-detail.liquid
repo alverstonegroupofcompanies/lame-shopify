@@ -104,18 +104,28 @@
         <dl class="lame-order-detail__summary">
           <div class="lame-order-detail__summary-row">
             <dt>{{ 'lame_customer.order_subtotal' | t }}</dt>
-            <dd>{{ order.subtotal_price | money_with_currency }}</dd>
+            <dd>{{ order.line_items_subtotal_price | default: order.subtotal_price | money_with_currency }}</dd>
           </div>
-          {% if order.shipping_price > 0 %}
-            <div class="lame-order-detail__summary-row">
-              <dt>{{ 'lame_customer.order_shipping' | t }}</dt>
-              <dd>{{ order.shipping_price | money_with_currency }}</dd>
+          {% if order.total_discounts > 0 %}
+            <div class="lame-order-detail__summary-row lame-ord-summary__row--save">
+              <dt>Discounts / Savings</dt>
+              <dd>&minus;{{ order.total_discounts | money_with_currency }}</dd>
             </div>
           {% endif %}
+          <div class="lame-order-detail__summary-row">
+            <dt>{{ 'lame_customer.order_shipping' | t }}</dt>
+            <dd>{% if order.shipping_price > 0 %}{{ order.shipping_price | money_with_currency }}{% else %}Free{% endif %}</dd>
+          </div>
           {% if order.tax_price > 0 %}
             <div class="lame-order-detail__summary-row">
               <dt>{{ 'lame_customer.order_tax' | t }}</dt>
               <dd>{{ order.tax_price | money_with_currency }}</dd>
+            </div>
+          {% endif %}
+          {% if order.total_refunded_amount > 0 %}
+            <div class="lame-order-detail__summary-row">
+              <dt>Refunded</dt>
+              <dd>&minus;{{ order.total_refunded_amount | money_with_currency }}</dd>
             </div>
           {% endif %}
           <div class="lame-order-detail__summary-row lame-order-detail__summary-row--total">
@@ -134,6 +144,20 @@
             <span class="lame-order-detail__payment-label">{{ 'lame_customer.payment_status' | t }}</span>
             <span>{{ order.financial_status_label }}</span>
           </p>
+        {% endif %}
+        {% if order.transactions.size > 0 %}
+          <div class="lame-ord-meta-box" style="margin-top: 0.9rem;">
+            <h4 class="lame-ord-meta-box__title">Transaction History</h4>
+            <ul class="lame-ord-tx-list" role="list">
+              {%- for tx in order.transactions -%}
+                <li class="lame-ord-tx-item">
+                  <span class="lame-ord-tx-item__gw">{{ tx.gateway_display_name | default: tx.gateway | capitalize }}</span>
+                  <span class="lame-ord-tx-item__status">{{ tx.status_label | default: tx.status | capitalize }}</span>
+                  <strong class="lame-ord-tx-item__amt">{{ tx.amount | money }}</strong>
+                </li>
+              {%- endfor -%}
+            </ul>
+          </div>
         {% endif %}
       </section>
 

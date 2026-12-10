@@ -1,5 +1,7 @@
 {%- doc -%}
-  Premium order history cards for the customer account page.
+  Detailed, trustable order history cards for the customer orders page.
+  Shows ordered products, unit & line pricing, transaction totals, payment & fulfillment status,
+  and an expandable transaction & delivery breakdown.
 
   @param {number} [orders_per_page] - Orders per page (default 8)
   @param {string} [orders_url] - Themed orders page URL for on-site detail links
@@ -18,119 +20,213 @@
 <section class="lame-acct-card lame-acct-card--orders lame-profile__panel" aria-labelledby="ProfileOrdersHeading">
   {% unless show_heading == false %}
     <div class="lame-acct-card__head">
-      <h2 id="ProfileOrdersHeading" class="lame-acct-card__title">{{ 'customer.orders.title' | t }}</h2>
+      <div class="lame-acct-card__head-title-wrap">
+        <h2 id="ProfileOrdersHeading" class="lame-acct-card__title">{{ 'customer.orders.title' | t }}</h2>
+        <span class="lame-acct-card__count-badge">{{ customer.orders.size }}</span>
+      </div>
     </div>
   {% endunless %}
 
   <div class="lame-acct-card__body">
-  {% paginate customer.orders by per_page %}
-    {% if customer.orders.size > 0 %}
-      <ul class="lame-orders" role="list">
-        {%- for order in customer.orders -%}
-          {%- liquid
-            assign thumb = order.line_items.first.image
-            assign status_key = order.fulfillment_status | default: 'unfulfilled'
-            if order.cancelled
-              assign status_key = 'cancelled'
-            endif
-            assign status_label = order.fulfillment_status_label
-            if order.cancelled
-              assign status_label = 'lame_customer.order_cancelled' | t
-            endif
-          -%}
-          {%- capture order_detail_url -%}
-            {%- render 'lame-customer-order-detail-url', order: order -%}
-          {%- endcapture -%}
-          <li class="lame-orders__item">
-            <article class="lame-orders__card">
-              <a
-                href="{{ order_detail_url }}"
-                class="lame-orders__thumb"
-                data-order-link
-                data-order-id="{{ order.id }}"
-                tabindex="-1"
-                aria-hidden="true"
-              >
-                {% if thumb != blank %}
-                  {{
-                    thumb
-                    | image_url: width: 160
-                    | image_tag:
-                      widths: '80, 120, 160',
-                      sizes: '80px',
-                      class: 'lame-orders__thumb-img',
-                      loading: 'lazy',
-                      alt: ''
-                  }}
-                {% else %}
-                  <span class="lame-orders__thumb-fallback" aria-hidden="true"></span>
-                {% endif %}
-              </a>
+    {% paginate customer.orders by per_page %}
+      {% if customer.orders.size > 0 %}
+        <ul class="lame-ord-list" role="list">
+          {%- for order in customer.orders -%}
+            {%- liquid
+              assign status_key = order.fulfillment_status | default: 'unfulfilled'
+              if order.cancelled
+                assign status_key = 'cancelled'
+              endif
+              assign status_label = order.fulfillment_status_label
+              if order.cancelled
+                assign status_label = 'lame_customer.order_cancelled' | t
+              endif
+              assign pay_key = order.financial_status | default: 'pending'
+              assign pay_label = order.financial_status_label | default: 'Pending'
+              assign net_total = order.total_net_amount | default: order.total_price
+            -%}
+            {%- capture order_detail_url -%}
+              {%- render 'lame-customer-order-detail-url', order: order -%}
+            {%- endcapture -%}
+            <li class="lame-ord-list__item">
+              <article class="lame-ord-card">
+                <header class="lame-ord-card__head">
+                  <div class="lame-ord-card__meta">
+                    <a
+                      href="{{ order_detail_url }}"
+                      class="lame-ord-card__num"
+                      data-order-link
+                      data-order-id="{{ order.id }}"
+                    >
+                      Order {{ order.name }}
+                    </a>
+                    <time class="lame-ord-card__date" datetime="{{ order.created_at | date: '%Y-%m-%d' }}">
+                      {{ order.created_at | date: '%d %b %Y, %I:%M %p' }}
+                    </time>
+                  </div>
+                  <div class="lame-ord-card__badges">
+                    <span class="lame-ord-pill lame-ord-pill--pay-{{ pay_key }}">{{ pay_label }}</span>
+                    <span class="lame-ord-pill lame-ord-pill--ful-{{ status_key }}">{{ status_label }}</span>
+                  </div>
+                  <div class="lame-ord-card__amount">
+                    <span class="lame-ord-card__amount-label">Transaction Total</span>
+                    <strong class="lame-ord-card__amount-val">{{ net_total | money_with_currency }}</strong>
+                  </div>
+                </header>
 
-              <div class="lame-orders__body">
-                <div class="lame-orders__meta">
-                  <p class="lame-orders__number">{{ 'lame_customer.order_number' | t: number: order.name }}</p>
-                  <time class="lame-orders__date" datetime="{{ order.created_at | date: '%Y-%m-%d' }}">
-                    {{ order.created_at | time_tag: format: 'date' }}
-                  </time>
-                </div>
+                <ul class="lame-ord-items" role="list">
+                  {%- for line_item in order.line_items -%}
+                    <li class="lame-ord-item">
+                      <a
+                        href="{{ line_item.url | default: order_detail_url }}"
+                        class="lame-ord-item__thumb"
+                      >
+                        {%- if line_item.image != blank -%}
+                          {{
+                            line_item.image
+                            | image_url: width: 140
+                            | image_tag:
+                              widths: '70, 140',
+                              sizes: '56px',
+                              class: 'lame-ord-item__img',
+                              loading: 'lazy',
+                              alt: line_item.title | escape
+                          }}
+                        {%- else -%}
+                          <span class="lame-ord-item__thumb-fallback" aria-hidden="true"></span>
+                        {%- endif -%}
+                      </a>
+                      <div class="lame-ord-item__info">
+                        <p class="lame-ord-item__title">
+                          {%- if line_item.url != blank -%}
+                            <a href="{{ line_item.url }}">{{ line_item.title }}</a>
+                          {%- else -%}
+                            {{ line_item.title }}
+                          {%- endif -%}
+                        </p>
+                        {%- if line_item.variant_title != blank and line_item.variant_title != 'Default Title' -%}
+                          <p class="lame-ord-item__variant">{{ line_item.variant_title }}</p>
+                        {%- endif -%}
+                        <p class="lame-ord-item__calc">
+                          {{ line_item.final_price | default: line_item.original_price | money }} &times; {{ line_item.quantity }}
+                        </p>
+                      </div>
+                      <div class="lame-ord-item__price">
+                        {{ line_item.final_line_price | default: line_item.line_price | money }}
+                      </div>
+                    </li>
+                  {%- endfor -%}
+                </ul>
 
-                <p class="lame-orders__items">
-                  {{ 'lame_customer.order_items_count' | t: count: order.line_items.size }}
-                </p>
+                <details class="lame-ord-breakdown">
+                  <summary class="lame-ord-breakdown__toggle">
+                    <span>Transaction &amp; Order Details</span>
+                    <span class="lame-ord-breakdown__chev" aria-hidden="true">&#9662;</span>
+                  </summary>
+                  <div class="lame-ord-breakdown__body">
+                    <dl class="lame-ord-summary">
+                      <div class="lame-ord-summary__row">
+                        <dt>Items Subtotal</dt>
+                        <dd>{{ order.line_items_subtotal_price | default: order.subtotal_price | money }}</dd>
+                      </div>
+                      {%- if order.total_discounts > 0 -%}
+                        <div class="lame-ord-summary__row lame-ord-summary__row--save">
+                          <dt>Discounts / Savings</dt>
+                          <dd>&minus;{{ order.total_discounts | money }}</dd>
+                        </div>
+                      {%- endif -%}
+                      <div class="lame-ord-summary__row">
+                        <dt>Shipping</dt>
+                        <dd>{% if order.shipping_price > 0 %}{{ order.shipping_price | money }}{% else %}Free{% endif %}</dd>
+                      </div>
+                      {%- if order.tax_price > 0 -%}
+                        <div class="lame-ord-summary__row">
+                          <dt>Taxes</dt>
+                          <dd>{{ order.tax_price | money }}</dd>
+                        </div>
+                      {%- endif -%}
+                      {%- if order.total_refunded_amount > 0 -%}
+                        <div class="lame-ord-summary__row">
+                          <dt>Refunded</dt>
+                          <dd>&minus;{{ order.total_refunded_amount | money }}</dd>
+                        </div>
+                      {%- endif -%}
+                      <div class="lame-ord-summary__row lame-ord-summary__row--total">
+                        <dt>Net Paid Amount</dt>
+                        <dd>{{ net_total | money_with_currency }}</dd>
+                      </div>
+                    </dl>
 
-                <div class="lame-orders__footer">
-                  <span class="lame-orders__badge lame-orders__badge--{{ status_key }}">
-                    {{ status_label }}
+                    <div class="lame-ord-meta-cols">
+                      {%- if order.transactions.size > 0 -%}
+                        <div class="lame-ord-meta-box">
+                          <h4 class="lame-ord-meta-box__title">Payment &amp; Transactions</h4>
+                          <ul class="lame-ord-tx-list" role="list">
+                            {%- for tx in order.transactions -%}
+                              <li class="lame-ord-tx-item">
+                                <span class="lame-ord-tx-item__gw">{{ tx.gateway_display_name | default: tx.gateway | capitalize }}</span>
+                                <span class="lame-ord-tx-item__status">{{ tx.status_label | default: tx.status | capitalize }}</span>
+                                <strong class="lame-ord-tx-item__amt">{{ tx.amount | money }}</strong>
+                              </li>
+                            {%- endfor -%}
+                          </ul>
+                        </div>
+                      {%- endif -%}
+
+                      {%- if order.shipping_address != blank -%}
+                        <div class="lame-ord-meta-box">
+                          <h4 class="lame-ord-meta-box__title">Delivery Address</h4>
+                          <address class="lame-ord-meta-box__addr">{{ order.shipping_address | format_address }}</address>
+                        </div>
+                      {%- endif -%}
+                    </div>
+                  </div>
+                </details>
+
+                <footer class="lame-ord-card__foot">
+                  <span class="lame-ord-card__items-count">
+                    {{ order.item_count | default: order.line_items.size }} {% if order.item_count == 1 %}item{% else %}items{% endif %}
                   </span>
-                  <p class="lame-orders__total">
-                    {%- if order.total_net_amount != blank -%}
-                      {{ order.total_net_amount | money_with_currency }}
-                    {%- else -%}
-                      {{ order.total_price | money_with_currency }}
-                    {%- endif -%}
-                  </p>
-                </div>
+                  <a
+                    href="{{ order_detail_url }}"
+                    class="lame-ord-card__cta"
+                    data-order-link
+                    data-order-id="{{ order.id }}"
+                  >
+                    <span>{{ 'lame_customer.track_order' | t | default: 'Track & View Details' }}</span>
+                    <span aria-hidden="true">&rarr;</span>
+                  </a>
+                </footer>
+              </article>
+            </li>
+          {%- endfor -%}
+        </ul>
 
-                <a
-                  href="{{ order_detail_url }}"
-                  class="lame-orders__cta button button-secondary"
-                  data-order-link
-                  data-order-id="{{ order.id }}"
-                >
-                  {{ 'lame_customer.track_order' | t }}
-                </a>
-              </div>
-            </article>
-          </li>
-        {%- endfor -%}
-      </ul>
-
-      {% if paginate.pages > 1 %}
-        <nav class="lame-orders__pagination" aria-label="{{ 'lame_customer.orders_pagination' | t }}">
-          {% if paginate.previous %}
-            <a class="lame-orders__page-btn" href="{{ paginate.previous.url }}">{{ 'lame_our_products.previous' | t }}</a>
-          {% endif %}
-          <span class="lame-orders__page-status">
-            {{ 'lame_customer.orders_page' | t: current: paginate.current_page, total: paginate.pages }}
+        {% if paginate.pages > 1 %}
+          <nav class="lame-orders__pagination" aria-label="{{ 'lame_customer.orders_pagination' | t }}">
+            {% if paginate.previous %}
+              <a class="lame-orders__page-btn" href="{{ paginate.previous.url }}">{{ 'lame_our_products.previous' | t }}</a>
+            {% endif %}
+            <span class="lame-orders__page-status">
+              {{ 'lame_customer.orders_page' | t: current: paginate.current_page, total: paginate.pages }}
+            </span>
+            {% if paginate.next %}
+              <a class="lame-orders__page-btn" href="{{ paginate.next.url }}">{{ 'lame_our_products.next' | t }}</a>
+            {% endif %}
+          </nav>
+        {% endif %}
+      {% else %}
+        <div class="lame-profile__empty-state">
+          <span class="lame-profile__empty-icon" aria-hidden="true">
+            <svg width="32" height="32" viewBox="0 0 24 24" fill="none"><path d="M4 7.5h16l-1.4 10.2a1.5 1.5 0 0 1-1.48 1.3H6.88a1.5 1.5 0 0 1-1.48-1.3L4 7.5Z" stroke="currentColor" stroke-width="1.1" stroke-linejoin="round"/></svg>
           </span>
-          {% if paginate.next %}
-            <a class="lame-orders__page-btn" href="{{ paginate.next.url }}">{{ 'lame_our_products.next' | t }}</a>
-          {% endif %}
-        </nav>
+          <p class="lame-profile__empty-title">{{ 'lame_customer.orders_empty_title' | t }}</p>
+          <p class="lame-profile__empty-desc">{{ 'lame_customer.orders_empty' | t }}</p>
+          <a href="{{ routes.all_products_collection_url }}" class="button lame-profile__btn-primary">
+            {{ 'lame_customer.shop_now' | t }}
+          </a>
+        </div>
       {% endif %}
-    {% else %}
-      <div class="lame-profile__empty-state">
-        <span class="lame-profile__empty-icon" aria-hidden="true">
-          <svg width="32" height="32" viewBox="0 0 24 24" fill="none"><path d="M4 7.5h16l-1.4 10.2a1.5 1.5 0 0 1-1.48 1.3H6.88a1.5 1.5 0 0 1-1.48-1.3L4 7.5Z" stroke="currentColor" stroke-width="1.1" stroke-linejoin="round"/></svg>
-        </span>
-        <p class="lame-profile__empty-title">{{ 'lame_customer.orders_empty_title' | t }}</p>
-        <p class="lame-profile__empty-desc">{{ 'lame_customer.orders_empty' | t }}</p>
-        <a href="{{ routes.all_products_collection_url }}" class="button lame-profile__btn-primary">
-          {{ 'lame_customer.shop_now' | t }}
-        </a>
-      </div>
-    {% endif %}
-  {% endpaginate %}
+    {% endpaginate %}
   </div>
 </section>
