@@ -136,7 +136,7 @@
     z-index: 3;
   }
 
-  /* Festive Snowfall Animation (Behind Text - Gentle continuous snowfall) */
+  /* Festive Snowfall Animation (Behind Text - Plays for 10s then fades out) */
   .lame-santa-stage {
     position: absolute;
     inset: 0;
@@ -145,6 +145,14 @@
     pointer-events: none;
     z-index: 1;
     overflow: hidden;
+    animation: lameSnowStageLife 10s ease-in-out forwards;
+  }
+
+  @keyframes lameSnowStageLife {
+    0% { opacity: 0; }
+    6% { opacity: 1; }
+    88% { opacity: 1; }
+    100% { opacity: 0; }
   }
 
   .lame-santa-snow-wrap {
@@ -385,6 +393,13 @@
       const topBar = document.getElementById('LamePromoTopBar-{{ section.id }}');
       if (!topBar || topBar.dataset.initialized) return;
       topBar.dataset.initialized = 'true';
+
+      const snowStage = document.getElementById('LameSantaStage-{{ section.id }}');
+      if (snowStage) {
+        setTimeout(() => {
+          snowStage.remove();
+        }, 10200);
+      }
 
       const track = topBar.querySelector('[data-topbar-track]');
       const prevBtn = topBar.querySelector('[data-topbar-prev]');
