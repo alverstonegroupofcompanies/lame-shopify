@@ -35,14 +35,15 @@
   {{ section.shopify_attributes }}
 >
   <div class="lame-budget__wrap spacing-style" style="{% render 'spacing-padding', settings: section.settings %}">
-    {%- if section.settings.heading != blank -%}
+    {%- if section.settings.heading != blank or section.settings.subheading != blank -%}
       <header class="lame-budget__header">
-        {% render 'lame-section-heading',
-          title: section.settings.heading,
-          subtitle: section.settings.subheading,
-          alignment: 'center',
-          size: 'large'
-        %}
+        {%- if section.settings.heading != blank -%}
+          <h2 class="lame-budget__title">{{ section.settings.heading }}</h2>
+        {%- endif -%}
+        <span class="lame-budget__orn" aria-hidden="true"></span>
+        {%- if section.settings.subheading != blank -%}
+          <p class="lame-budget__subtitle">{{ section.settings.subheading }}</p>
+        {%- endif -%}
       </header>
     {%- endif -%}
 
@@ -142,6 +143,39 @@
 
 {% stylesheet %}
   .lame-budget__wrap { max-width: 1240px; margin-inline: auto; }
+
+  .lame-budget__header {
+    text-align: center;
+    margin: 0 auto clamp(1.5rem, 3.5vw, 2.5rem);
+    max-width: 640px;
+  }
+
+  .lame-budget__title {
+    margin: 0;
+    font-family: 'Cormorant Garamond', Georgia, serif;
+    font-weight: 600;
+    font-size: clamp(1.75rem, 3.8vw, 2.55rem);
+    line-height: 1.15;
+    letter-spacing: 0.01em;
+    text-transform: none;
+    color: #3c362a;
+  }
+
+  .lame-budget__orn {
+    display: block;
+    width: 96px;
+    height: 1.5px;
+    margin: 0.75rem auto 0.65rem;
+    background: linear-gradient(90deg, transparent, #c69c53, transparent);
+  }
+
+  .lame-budget__subtitle {
+    margin: 0;
+    font-family: 'Cormorant Garamond', Georgia, serif;
+    font-style: italic;
+    font-size: clamp(1rem, 1.9vw, 1.2rem);
+    color: #7c7464;
+  }
 
   .lame-budget__grid {
     list-style: none;
@@ -264,6 +298,10 @@
   }
 
   @media screen and (max-width: 749px) {
+    .lame-budget__header { margin-bottom: 1.1rem; padding-inline: 0.35rem; }
+    .lame-budget__title { font-size: 1.45rem; line-height: 1.18; }
+    .lame-budget__orn { width: 68px; margin: 0.5rem auto 0.45rem; }
+    .lame-budget__subtitle { font-size: 0.92rem; line-height: 1.35; }
     .lame-budget__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.6rem; }
     .lame-budget__item--premium { grid-column: 1 / -1; }
     .lame-budget__tile { min-height: 120px; border-radius: 14px; padding: 0.85rem 0.5rem; }
