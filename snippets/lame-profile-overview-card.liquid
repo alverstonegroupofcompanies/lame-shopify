@@ -1,32 +1,24 @@
 {%- doc -%}
-  Profile overview hero card with avatar, member badge, email, quick stats, and optional decor image.
+  Premium MyLamstone Profile Welcome Hero + 4 Account Statistic Cards.
+  Uses live Shopify customer data, tags, metafields, and wishlist count.
 
-  @param {object} section - Section settings (header_decor_image)
+  @param {object} section - Section settings
   @param {string} avatar_letter - Avatar initial
 {%- enddoc -%}
 
 {%- liquid
   assign member_since = customer.created_at | date: '%B %Y'
+  assign tags_down = customer.tags | join: ',' | downcase
+  assign is_elite = false
+  if tags_down contains 'elite'
+    assign is_elite = true
+  endif
+  assign reward_pts = customer.metafields.lame.reward_points.value | default: customer.metafields.custom.reward_points.value | default: ''
 -%}
 
 <section id="profile-overview" class="lame-acct-card lame-acct-card--hero lame-profile__panel" aria-labelledby="ProfileOverviewHeading">
-  {% if section.settings.header_decor_image != blank %}
-    <div class="lame-acct-card__decor" aria-hidden="true">
-      {{
-        section.settings.header_decor_image
-        | image_url: width: 800
-        | image_tag:
-          class: 'lame-acct-card__decor-img',
-          loading: 'lazy',
-          widths: '400, 600, 800',
-          sizes: '(min-width: 990px) 320px, 50vw',
-          alt: ''
-      }}
-    </div>
-  {% endif %}
-
-  <div class="lame-acct-card__inner lame-acct-hero">
-    <div class="lame-acct-hero__primary">
+  <div class="lame-prof-hero">
+    <div class="lame-prof-hero__left">
       <div class="lame-acct-hero__avatar-wrap">
         <span class="lame-acct-hero__avatar" aria-hidden="true">{{ avatar_letter }}</span>
         <button
@@ -35,57 +27,74 @@
           data-edit-toggle
           aria-expanded="false"
           aria-controls="AccountEditForm"
-          aria-label="{{ 'customer.addresses.edit' | t }}"
-          title="{{ 'customer.addresses.edit' | t }}"
+          aria-label="Edit profile"
+          title="Edit profile"
         >
           {% render 'icon-edit', class: 'lame-acct-hero__avatar-edit-icon' %}
         </button>
       </div>
 
-      <div class="lame-acct-hero__content">
-        <h1 id="ProfileOverviewHeading" class="visually-hidden">{{ 'content.account_profile' | t }}</h1>
-        <span class="lame-acct-hero__eyebrow">Welcome back</span>
-        <div class="lame-acct-hero__name-row">
-          <span class="lame-acct-hero__name">{{ customer.name }}</span>
-          <span class="lame-acct-hero__badge">
+      <div class="lame-prof-hero__copy">
+        <div class="lame-prof-hero__top-row">
+          <span class="lame-prof-hero__badge{% if is_elite %} is-elite{% endif %}">
             <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
-            {{ 'lame_customer.member_since' | t: date: member_since }}
+            {% if is_elite %}Elite Pro Member{% else %}Member since {{ member_since }}{% endif %}
           </span>
         </div>
-        <div class="lame-acct-hero__meta-row">
-          <span class="lame-acct-hero__meta-item">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
-            <span>{{ customer.email }}</span>
-          </span>
-          {% if customer.phone != blank %}
-            <span class="lame-acct-hero__meta-item">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
-              <span>{{ customer.phone }}</span>
-            </span>
-          {% endif %}
-        </div>
+        <h1 id="ProfileOverviewHeading" class="lame-prof-hero__heading">
+          Welcome back, {{ customer.first_name | default: customer.name }}
+        </h1>
+        <p class="lame-prof-hero__greeting">
+          Manage your orders, wishlist, saved addresses, and MyLamstone rewards in one place.
+        </p>
       </div>
     </div>
 
-    <div class="lame-acct-hero__stats">
-      <div class="lame-acct-hero__stat-pill">
-        <span class="lame-acct-hero__stat-num">{{ customer.orders_count }}</span>
-        <span class="lame-acct-hero__stat-label">{{ 'customer.orders.title' | t }}</span>
-      </div>
-      <div class="lame-acct-hero__stat-pill">
-        <span class="lame-acct-hero__stat-num">{{ customer.addresses.size }}</span>
-        <span class="lame-acct-hero__stat-label">{{ 'customer.addresses.title' | t }}</span>
-      </div>
+    <div class="lame-prof-hero__actions">
       <button
         type="button"
-        class="lame-acct-btn lame-acct-btn--outline lame-acct-hero__edit-btn"
+        class="lame-prof-btn lame-prof-btn--navy"
         data-edit-toggle
         aria-expanded="false"
         aria-controls="AccountEditForm"
       >
         {% render 'icon-edit', class: 'lame-acct-btn-icon' %}
-        <span>{{ 'customer.addresses.edit' | t }}</span>
+        <span>Edit Profile</span>
       </button>
     </div>
   </div>
 </section>
+
+<div class="lame-prof-stats" aria-label="Account summary statistics">
+  <a href="#recent-orders" class="lame-prof-stat" data-profile-nav>
+    <span class="lame-prof-stat__icon lame-prof-stat__icon--blush" aria-hidden="true">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7.5h16l-1.4 10.2a1.5 1.5 0 0 1-1.48 1.3H6.88a1.5 1.5 0 0 1-1.48-1.3L4 7.5Z"/><path d="M9 11V8a3 3 0 0 1 6 0v3"/></svg>
+    </span>
+    <span class="lame-prof-stat__val">{{ customer.orders_count }}</span>
+    <span class="lame-prof-stat__label">Total Orders</span>
+  </a>
+
+  <a href="#wishlist" class="lame-prof-stat" data-profile-nav>
+    <span class="lame-prof-stat__icon lame-prof-stat__icon--blush" aria-hidden="true">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78Z"/></svg>
+    </span>
+    <span class="lame-prof-stat__val" data-account-wishlist-stat>0</span>
+    <span class="lame-prof-stat__label">Wishlist Items</span>
+  </a>
+
+  <a href="#elite-rewards" class="lame-prof-stat" data-profile-nav>
+    <span class="lame-prof-stat__icon lame-prof-stat__icon--beige" aria-hidden="true">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12v10H4V12"/><path d="M2 7h20v5H2z"/><path d="M12 22V7"/><path d="M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7Z"/><path d="M12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7Z"/></svg>
+    </span>
+    <span class="lame-prof-stat__val">{% if reward_pts != blank %}{{ reward_pts }}{% else %}Perks{% endif %}</span>
+    <span class="lame-prof-stat__label">Available Rewards</span>
+  </a>
+
+  <a href="#elite-rewards" class="lame-prof-stat lame-prof-stat--elite" data-profile-nav>
+    <span class="lame-prof-stat__icon lame-prof-stat__icon--navy" aria-hidden="true">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+    </span>
+    <span class="lame-prof-stat__val">{% if is_elite %}Active{% else %}Join{% endif %}</span>
+    <span class="lame-prof-stat__label">Elite Pro Status</span>
+  </a>
+</div>

@@ -177,10 +177,17 @@
                 <span class="lame-ord-card__items-count">
                   {{ order.item_count | default: order.line_items.size }} {% if order.item_count == 1 %}item{% else %}items{% endif %}
                 </span>
-                <a href="{{ order_detail_url }}" class="lame-ord-card__cta">
-                  <span>{{ 'lame_customer.track_order' | t | default: 'Track & View Details' }}</span>
-                  <span aria-hidden="true">&rarr;</span>
-                </a>
+                <div class="lame-ord-card__actions">
+                  <a href="{{ order_detail_url }}" class="lame-ord-card__cta lame-ord-card__cta--ghost">
+                    View Order
+                  </a>
+                  {%- unless order.cancelled -%}
+                    <a href="{{ order_detail_url }}" class="lame-ord-card__cta">
+                      <span>Track Order</span>
+                      <span aria-hidden="true">&rarr;</span>
+                    </a>
+                  {%- endunless -%}
+                </div>
               </footer>
             </article>
           </li>

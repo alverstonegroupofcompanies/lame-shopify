@@ -211,7 +211,8 @@ class LameCustomerProfile {
 function syncAccountWishlistCount(root) {
   const STORAGE_KEY = 'lame:wishlist:v1';
   const badges = root.querySelectorAll('[data-account-wishlist-count]');
-  if (!badges.length) return;
+  const stats = root.querySelectorAll('[data-account-wishlist-stat]');
+  if (!badges.length && !stats.length) return;
 
   let count = 0;
   try {
@@ -228,6 +229,9 @@ function syncAccountWishlistCount(root) {
     badge.textContent = String(count);
     badge.hidden = count < 1;
   });
+  stats.forEach((stat) => {
+    stat.textContent = String(count);
+  });
 }
 
 function syncAccountWishlistPreview(root) {
@@ -240,7 +244,6 @@ function syncAccountWishlistPreview(root) {
   const list = preview.querySelector('[data-account-wishlist-list]');
   if (!(list instanceof HTMLElement) || !(filled instanceof HTMLElement) || !(empty instanceof HTMLElement)) return;
 
-  /** @type {Array<{id:number|string,handle?:string,url?:string,title?:string,image?:string,price?:string}>} */
   let items = [];
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
@@ -262,34 +265,154 @@ function syncAccountWishlistPreview(root) {
   empty.hidden = true;
   filled.hidden = false;
 
-  const max = 4;
-  const slice = items.slice(0, max);
+  const safe = (s) =>
+    String(s || '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+
+  const fmtInr = (cents) =>
+    'Rs. ' + (Number(cents || 0) / 100).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+  const slice = items.slice(0, 8);
+  list.className = 'lame-prof-hgrid';
   list.innerHTML = slice
     .map((item) => {
-      const url = item.url || (item.handle ? `/products/${item.handle}` : '#');
+      const handle = item.handle || (item.url && item.url.includes('/products/') ? item.url.split('/products/')[1].split(/[?#]/)[0] : '');
+      const url = item.url || (handle ? `/products/${handle}` : '#');
       const title = item.title || '';
       const img = item.image || '';
       const price = item.price || '';
-      const safe = (s) =>
-        String(s)
-          .replace(/&/g, '&amp;')
-          .replace(/</g, '&lt;')
-          .replace(/>/g, '&gt;')
-          .replace(/"/g, '&quot;')
-          .replace(/'/g, '&#39;');
-
+      const id = item.id != null ? String(item.id) : '';
       return `
-        <li class="lame-profile__wishlist-item">
-          <a class="lame-profile__wishlist-thumb" href="${safe(url)}">
-            ${img ? `<img class="lame-profile__wishlist-img" src="${safe(img)}" alt="" loading="lazy" width="64" height="64">` : `<span class="lame-profile__wishlist-fallback" aria-hidden="true"></span>`}
-          </a>
-          <div class="lame-profile__wishlist-meta">
-            <a class="lame-profile__wishlist-title" href="${safe(url)}">${safe(title)}</a>
-            ${price ? `<div class="lame-profile__wishlist-price">${safe(price)}</div>` : ''}
+        <li class="lame-prof-wcard" data-wish-handle="${safe(handle)}" data-wish-id="${safe(id)}">
+          <div class="lame-prof-wcard__media">
+            <a href="${safe(url)}" class="lame-prof-wcard__img-link">
+              ${img ? `<img class="lame-prof-wcard__img" src="${safe(img)}" alt="${safe(title)}" loading="lazy" width="180" height="180">` : `<span class="lame-profile__wishlist-fallback" aria-hidden="true"></span>`}
+            </a>
+            <button type="button" class="lame-prof-wcard__remove" data-wish-remove="${safe(id)}" data-wish-remove-handle="${safe(handle)}" aria-label="Remove ${safe(title)} from wishlist" title="Remove from wishlist">&times;</button>
+            <span class="lame-prof-wcard__stock" data-wish-stock>In Stock</span>
+          </div>
+          <div class="lame-prof-wcard__body">
+            <a class="lame-prof-wcard__title" href="${safe(url)}">${safe(title)}</a>
+            <div class="lame-prof-wcard__prices">
+              <span class="lame-prof-wcard__price" data-wish-price>${safe(price)}</span>
+              <s class="lame-prof-wcard__compare" data-wish-compare hidden></s>
+            </div>
+            <button type="button" class="lame-prof-wcard__atc" data-wish-atc data-variant-id="">Add to Cart</button>
           </div>
         </li>`;
     })
     .join('');
+
+  /* Hydrate live compare-at discount price, stock availability, and variant ID for Add to Cart */
+  list.querySelectorAll('.lame-prof-wcard[data-wish-handle]').forEach(async (card) => {
+    const handle = card.getAttribute('data-wish-handle');
+    if (!handle) return;
+    try {
+      const res = await fetch(`/products/${encodeURIComponent(handle)}.js`);
+      if (!res.ok) return;
+      const p = await res.json();
+      const v = (p.variants || []).find((x) => x.available) || (p.variants || [])[0];
+      const stockEl = card.querySelector('[data-wish-stock]');
+      const priceEl = card.querySelector('[data-wish-price]');
+      const cmpEl = card.querySelector('[data-wish-compare]');
+      const atcBtn = card.querySelector('[data-wish-atc]');
+      if (v) {
+        if (priceEl) priceEl.textContent = fmtInr(v.price);
+        if (cmpEl && v.compare_at_price && v.compare_at_price > v.price) {
+          cmpEl.textContent = fmtInr(v.compare_at_price);
+          cmpEl.hidden = false;
+        }
+        if (stockEl) {
+          stockEl.textContent = v.available ? 'In Stock' : 'Out of Stock';
+          stockEl.classList.toggle('is-oos', !v.available);
+        }
+        if (atcBtn) {
+          atcBtn.setAttribute('data-variant-id', String(v.id));
+          if (!v.available) {
+            atcBtn.disabled = true;
+            atcBtn.textContent = 'Out of Stock';
+          }
+        }
+      }
+    } catch (_e) {}
+  });
+
+  if (!list.dataset.wishBound) {
+    list.dataset.wishBound = 'true';
+    list.addEventListener('click', async (e) => {
+      const rem = e.target.closest('[data-wish-remove]');
+      if (rem) {
+        const rid = rem.getAttribute('data-wish-remove');
+        const rHandle = rem.getAttribute('data-wish-remove-handle');
+        try {
+          const cur = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+          const next = Array.isArray(cur)
+            ? cur.filter((x) => String(x.id || '') !== rid && (!rHandle || x.handle !== rHandle))
+            : [];
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
+          document.dispatchEvent(new CustomEvent('lame:wishlistchange'));
+        } catch (_e) {}
+        return;
+      }
+
+      const atc = e.target.closest('[data-wish-atc]');
+      if (atc && !atc.disabled) {
+        const vid = atc.getAttribute('data-variant-id');
+        if (!vid) {
+          const link = atc.closest('.lame-prof-wcard')?.querySelector('.lame-prof-wcard__title');
+          if (link) window.location.href = link.getAttribute('href') || '#';
+          return;
+        }
+        const orig = atc.textContent;
+        atc.disabled = true;
+        atc.textContent = 'Adding…';
+        try {
+          const r = await fetch('/cart/add.js', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+            body: JSON.stringify({ id: Number(vid), quantity: 1 }),
+          });
+          if (r.ok) {
+            atc.textContent = 'Added ✓';
+            document.dispatchEvent(new CustomEvent('cart:refresh'));
+            setTimeout(() => { atc.disabled = false; atc.textContent = orig; }, 1600);
+          } else {
+            atc.disabled = false;
+            atc.textContent = orig;
+          }
+        } catch (_e) {
+          atc.disabled = false;
+          atc.textContent = orig;
+        }
+      }
+    });
+  }
+}
+
+function syncRecentlyViewed(root) {
+  const list = root.querySelector('[data-recently-viewed-list]');
+  const empty = root.querySelector('[data-recently-viewed-empty]');
+  if (!(list instanceof HTMLElement) || !(empty instanceof HTMLElement)) return;
+  let items = [];
+  try {
+    const raw = localStorage.getItem('lame:recently_viewed:v1') || localStorage.getItem('recently_viewed');
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (Array.isArray(parsed)) items = parsed;
+    }
+  } catch (_e) {}
+  if (!items.length) return;
+  const safe = (s) => String(s || '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  empty.hidden = true;
+  list.hidden = false;
+  list.innerHTML = items.slice(0, 6).map((it) => {
+    const url = it.url || (it.handle ? `/products/${it.handle}` : '#');
+    return `<li class="lame-prof-wcard"><div class="lame-prof-wcard__media"><a href="${safe(url)}" class="lame-prof-wcard__img-link">${it.image ? `<img class="lame-prof-wcard__img" src="${safe(it.image)}" alt="${safe(it.title)}" loading="lazy">` : ''}</a></div><div class="lame-prof-wcard__body"><a class="lame-prof-wcard__title" href="${safe(url)}">${safe(it.title)}</a>${it.price ? `<div class="lame-prof-wcard__prices"><span class="lame-prof-wcard__price">${safe(it.price)}</span></div>` : ''}</div></li>`;
+  }).join('');
 }
 
 function setupAccountAnchorScroll(root) {
@@ -313,6 +436,7 @@ function initLameCustomerProfile() {
     new LameCustomerProfile(root);
     syncAccountWishlistCount(root);
     syncAccountWishlistPreview(root);
+    syncRecentlyViewed(root);
     setupAccountAnchorScroll(root);
   });
 }

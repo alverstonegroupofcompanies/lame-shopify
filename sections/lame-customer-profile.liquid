@@ -112,6 +112,24 @@
                       {% endif %}
                     </span>
                   </div>
+                  {%- assign cust_dob = customer.metafields.facts.birth_date.value | default: customer.metafields.custom.date_of_birth.value -%}
+                  <div class="lame-profile__info-item">
+                    <span class="lame-profile__info-label">Date of Birth</span>
+                    <span class="lame-profile__info-value">
+                      {% if cust_dob != blank %}
+                        {{ cust_dob | date: '%d %B %Y' }}
+                      {% else %}
+                        <span class="lame-profile__info-empty">Not provided</span>
+                      {% endif %}
+                    </span>
+                  </div>
+                  {%- assign cust_gender = customer.metafields.custom.gender.value | default: customer.metafields.lame.gender.value -%}
+                  {% if cust_gender != blank %}
+                    <div class="lame-profile__info-item">
+                      <span class="lame-profile__info-label">Gender</span>
+                      <span class="lame-profile__info-value">{{ cust_gender }}</span>
+                    </div>
+                  {% endif %}
                   <div class="lame-profile__info-item">
                     <span class="lame-profile__info-label">{{ 'lame_customer.member_since' | t: date: '' | replace: 'since', '' | strip | default: 'Member Since' }}</span>
                     <span class="lame-profile__info-value">{{ customer.created_at | date: '%B %Y' }}</span>
@@ -470,6 +488,84 @@
           {% if section.settings.show_wishlist %}
             {% render 'lame-customer-wishlist-panel' %}
           {% endif %}
+
+          {%- liquid
+            assign tags_down = customer.tags | join: ',' | downcase
+            assign is_elite_member = false
+            if tags_down contains 'elite'
+              assign is_elite_member = true
+            endif
+            assign elite_valid = customer.metafields.lame.elite_valid_until.value | default: customer.metafields.custom.elite_valid_until.value
+            assign reward_pts = customer.metafields.lame.reward_points.value | default: customer.metafields.custom.reward_points.value
+          -%}
+          <section id="elite-rewards" class="lame-acct-card lame-elite-card lame-profile__panel" aria-labelledby="EliteProHeading">
+            <div class="lame-elite-card__inner">
+              <div class="lame-elite-card__top">
+                <span class="lame-elite-card__eyebrow">MYLAMSTONE VIP · REWARDS &amp; PERKS</span>
+                <span class="lame-elite-card__status{% if is_elite_member %} is-active{% endif %}">
+                  {% if is_elite_member %}Active Member{% else %}₹199 / 6 Months{% endif %}
+                </span>
+              </div>
+              <h2 id="EliteProHeading" class="lame-elite-card__title">MyLamstone Elite Pro</h2>
+              <p class="lame-elite-card__desc">
+                {% if is_elite_member %}
+                  You are enjoying full Elite Pro privileges{% if elite_valid != blank %} valid until <strong>{{ elite_valid | date: '%d %b %Y' }}</strong>{% endif %}.
+                {% else %}
+                  Unlock complimentary beauty gifts on orders above ₹899, hidden member-only price drops, 24-hour early access to mega sales, and birthday treats.
+                {% endif %}
+              </p>
+              {% if reward_pts != blank %}
+                <p class="lame-elite-card__rewards">Available Rewards Balance: <strong>{{ reward_pts }}</strong></p>
+              {% endif %}
+              <ul class="lame-elite-card__perks" role="list">
+                <li>Free gifts on orders above ₹899 &amp; Welcome Gift</li>
+                <li>Exclusive member-only price drops &amp; combo savings</li>
+                <li>24-hour early access to seasonal sales &amp; restocks</li>
+                <li>Birthday beauty treats &amp; priority support</li>
+              </ul>
+              <div class="lame-elite-card__actions">
+                <a href="/products/elite-pro-6-months" class="lame-elite-card__btn">
+                  {% if is_elite_member %}Manage Membership{% else %}Join Elite Pro{% endif %} &rarr;
+                </a>
+                <a href="/pages/offer-zone" class="lame-elite-card__btn-ghost">Explore Member Offers</a>
+              </div>
+            </div>
+          </section>
+
+          <section id="recently-viewed" class="lame-acct-card lame-profile__panel" aria-labelledby="RecentlyViewedHeading">
+            <div class="lame-acct-card__head">
+              <h2 id="RecentlyViewedHeading" class="lame-acct-card__title">Recently Viewed</h2>
+              <a href="{{ routes.all_products_collection_url }}" class="lame-acct-card__action-link">Explore Store &rarr;</a>
+            </div>
+            <div class="lame-acct-card__body" data-recently-viewed-wrap>
+              <p class="lame-acct-empty" data-recently-viewed-empty>
+                Products you browse on MyLamstone will appear here for quick access.
+              </p>
+              <ul class="lame-prof-hgrid" data-recently-viewed-list role="list" hidden></ul>
+            </div>
+          </section>
+
+          <section id="help-support" class="lame-acct-card lame-profile__panel" aria-labelledby="HelpSupportHeading">
+            <div class="lame-acct-card__head">
+              <h2 id="HelpSupportHeading" class="lame-acct-card__title">Help &amp; Support</h2>
+            </div>
+            <div class="lame-acct-card__body">
+              <div class="lame-prof-support-grid">
+                <a href="{{ lame_orders_url }}" class="lame-prof-support-item">
+                  <strong>Order &amp; Delivery Help</strong>
+                  <span>Track shipments, check status, or review invoices.</span>
+                </a>
+                <a href="mailto:mail@mylamstone.com" class="lame-prof-support-item">
+                  <strong>Email Customer Care</strong>
+                  <span>mail@mylamstone.com · Dedicated assistance</span>
+                </a>
+                <a href="/pages/contact" class="lame-prof-support-item">
+                  <strong>Contact Us</strong>
+                  <span>Reach our beauty &amp; wellness concierge team.</span>
+                </a>
+              </div>
+            </div>
+          </section>
         </div>
       </div>
 
