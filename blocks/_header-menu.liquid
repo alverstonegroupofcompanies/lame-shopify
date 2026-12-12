@@ -42,8 +42,11 @@
               {% liquid
                 assign menu_link_title = link.title
                 assign menu_link_title_down = link.title | downcase
-                if menu_link_title_down == 'our products' or menu_link_title_down == 'shop'
-                  assign menu_link_title = 'Beauty'
+                if menu_link_title_down == 'our products' or menu_link_title_down == 'shop' or menu_link_title_down == 'beauty'
+                  assign menu_link_title = 'Skincare'
+                endif
+                if menu_link_title_down == 'wellness' or link.url contains '/pages/wellness'
+                  assign menu_link_title = 'Healthcare'
                 endif
                 assign is_brands_link = false
                 if menu_link_title_down == 'home' or menu_link_title_down == 'homepage' or menu_link_title_down == 'brand' or menu_link_title_down == 'brands'
@@ -103,8 +106,11 @@
         {% liquid
           assign menu_link_title = link.title
           assign menu_link_title_down = link.title | downcase
-          if menu_link_title_down == 'our products' or menu_link_title_down == 'shop'
-            assign menu_link_title = 'Beauty'
+          if menu_link_title_down == 'our products' or menu_link_title_down == 'shop' or menu_link_title_down == 'beauty'
+            assign menu_link_title = 'Skincare'
+          endif
+          if menu_link_title_down == 'wellness' or link.url contains '/pages/wellness'
+            assign menu_link_title = 'Healthcare'
           endif
 
           assign is_brands_menu = false
@@ -210,7 +216,7 @@
         assign has_wellness_in_menu = false
         for link in block_settings.menu.links
           assign check_t = link.title | downcase | strip
-          if check_t == 'wellness' or link.url contains '/pages/wellness'
+          if check_t == 'wellness' or check_t == 'healthcare' or link.url contains '/pages/wellness'
             assign has_wellness_in_menu = true
             break
           endif
@@ -227,7 +233,7 @@
             class="menu-list__link{% if is_wellness_page %} menu-list__link--active{% endif %}"
             {% if is_wellness_page %}aria-current="page"{% endif %}
           >
-            <span class="menu-list__link-title">Wellness</span>
+            <span class="menu-list__link-title">Healthcare</span>
           </a>
         </li>
       {%- endunless -%}

@@ -207,8 +207,11 @@
               {% liquid
                 assign menu_link_title = link.title
                 assign menu_link_title_down = link.title | downcase
-                if menu_link_title_down == 'our products' or menu_link_title_down == 'shop'
-                  assign menu_link_title = 'Beauty'
+                if menu_link_title_down == 'our products' or menu_link_title_down == 'shop' or menu_link_title_down == 'beauty'
+                  assign menu_link_title = 'Skincare'
+                endif
+                if menu_link_title_down == 'wellness' or link.url contains '/pages/wellness'
+                  assign menu_link_title = 'Healthcare'
                 endif
               %}
               {% assign animation_index = animation_index | plus: 1 %}
@@ -531,7 +534,7 @@
               assign drawer_has_wellness = false
               for link in linklist.links
                 assign d_check = link.title | downcase | strip
-                if d_check == 'wellness' or link.url contains '/pages/wellness'
+                if d_check == 'wellness' or d_check == 'healthcare' or link.url contains '/pages/wellness'
                   assign drawer_has_wellness = true
                   break
                 endif
@@ -547,7 +550,7 @@
                     aria-current="page"
                   {% endif %}
                 >
-                  <span class="menu-drawer__menu-item-text wrap-text">Wellness</span>
+                  <span class="menu-drawer__menu-item-text wrap-text">Healthcare</span>
                 </a>
               </li>
             {%- endunless -%}
