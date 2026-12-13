@@ -69,13 +69,17 @@
     endif
   elsif request.page_type == 'collection'
     assign og_type = 'website'
+    if collection.handle == 'all' and document_title == 'Products'
+      assign document_title = 'All Beauty, Skincare & Healthcare Products'
+      assign og_title = document_title
+    endif
     if meta_description == blank and collection.description != blank
       assign meta_description = collection.description | strip_html | strip_newlines | strip | truncate: 158
     endif
     if meta_description == blank
       case collection.handle
         when 'all', 'our-products', 'products'
-          assign meta_description = 'Shop 100% genuine skincare, makeup, haircare, fragrance & wellness products from top beauty brands at My Lamstone with fast Pan-India delivery.'
+          assign meta_description = 'Shop 100% genuine skincare, makeup, haircare, fragrance & healthcare products from top beauty brands at My Lamstone with fast Pan-India delivery.'
         when 'skin-care'
           assign meta_description = 'Explore authentic skincare essentials — cleansers, serums, moisturizers & sunscreens from Cetaphil, Beauty of Joseon, Dot & Key, Plum & more at My Lamstone.'
         when 'hair-care'
