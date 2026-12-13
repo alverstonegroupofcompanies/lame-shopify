@@ -162,6 +162,51 @@
     </section>
   {%- endif -%}
 
+  {%- comment -%} 1.5 FEATURED WINTER SKINCARE COMBOS SECTION (AT TOP OF OFFER ZONE) {%- endcomment -%}
+  {%- if section.settings.show_combos_section != false -%}
+    {%- liquid
+      assign oz_combo_handles = 'winter-skincare-combo-1-simple-facewash-50ml-vaseline-lip-care-10g-ponds-super-light-gel-25g-lakme-sunscreen-18ml,winter-skincare-combo-2-himalaya-neem-face-wash-15ml-dr-rashel-aloe-vera-moisturizing-gel-30ml-lakme-sunscreen-30ml-himalaya-lip-balm,winter-skincare-combo-3-banj-multani-matti-100g-banj-rose-water-30ml' | split: ','
+      assign oz_has_custom_combos = false
+      if section.settings.combo_products != blank and section.settings.combo_products.count > 0
+        assign oz_has_custom_combos = true
+      endif
+    -%}
+    <section class="lame-oz__block lame-oz__block--combos" id="oz-winter-combos">
+      <div class="lame-oz__container">
+        {%- if section.settings.combos_banner != blank -%}
+          <a class="lame-oz__title-banner" href="{{ section.settings.combos_link | default: '/search?q=combo&type=product' }}" aria-label="{{ section.settings.combos_heading | default: 'Winter Skincare Combos' | escape }}">
+            <span class="lame-oz__banner-badge">{{ section.settings.combos_badge | default: 'Combo Offers' }}</span>
+            {{ section.settings.combos_banner | image_url: width: 1920 | image_tag: class: 'lame-oz__title-banner-img', loading: 'eager', widths: '480,750,1100,1400,1920', sizes: '(min-width: 1320px) 1280px, 100vw', alt: section.settings.combos_heading | default: 'Winter Skincare Combos' }}
+          </a>
+        {%- else -%}
+          <a class="lame-oz__title-banner" href="{{ section.settings.combos_link | default: '/search?q=combo&type=product' }}" aria-label="{{ section.settings.combos_heading | default: 'Winter Skincare Combos' | escape }}">
+            <span class="lame-oz__banner-badge">{{ section.settings.combos_badge | default: 'Combo Offers' }}</span>
+            <img class="lame-oz__title-banner-img" src="{{ 'lame-oz-banner-winter-combos.jpg' | asset_url }}" alt="{{ section.settings.combos_heading | default: 'Winter Skincare Combos' | escape }}" loading="eager" width="1920" height="238">
+          </a>
+        {%- endif -%}
+
+        <ul class="lame-oz__grid lame-oz__grid--combos" role="list">
+          {%- if oz_has_custom_combos -%}
+            {%- for product in section.settings.combo_products -%}
+              <li class="lame-oz__item lame-oz__item--combo">
+                {% render 'lame-category-product-card', product: product, section: section, collection_handle: 'offer-zone', show_wishlist: true %}
+              </li>
+            {%- endfor -%}
+          {%- else -%}
+            {%- for ch in oz_combo_handles -%}
+              {%- assign c_prod = all_products[ch] -%}
+              {%- if c_prod != blank and c_prod.title != blank -%}
+                <li class="lame-oz__item lame-oz__item--combo">
+                  {% render 'lame-category-product-card', product: c_prod, section: section, collection_handle: 'offer-zone', show_wishlist: true %}
+                </li>
+              {%- endif -%}
+            {%- endfor -%}
+          {%- endif -%}
+        </ul>
+      </div>
+    </section>
+  {%- endif -%}
+
   {%- comment -%} 3. PRICE-WISE PRODUCT ROWS (6 IN A ROW) {%- endcomment -%}
   {%- if c1 > 0 -%}
     {%- assign t1_url = base_url | append: '?filter.v.price.gte=0&filter.v.price.lte=' | append: p1 | append: sort_q -%}
@@ -580,6 +625,13 @@
     },
     { "type": "text", "id": "elite_cta", "label": "Button label", "default": "Join Elite Pro" },
     { "type": "url", "id": "elite_link", "label": "Button link" },
+    { "type": "header", "content": "Winter Skincare Combos" },
+    { "type": "checkbox", "id": "show_combos_section", "label": "Show Winter Combos at top", "default": true },
+    { "type": "text", "id": "combos_heading", "label": "Combos title", "default": "Winter Skincare Combos" },
+    { "type": "text", "id": "combos_badge", "label": "Corner ribbon badge", "default": "Combo Offers" },
+    { "type": "image_picker", "id": "combos_banner", "label": "Custom Combos title banner (optional)" },
+    { "type": "url", "id": "combos_link", "label": "Combos banner link (optional)" },
+    { "type": "product_list", "id": "combo_products", "label": "Combo products (optional override)", "info": "Leave empty to automatically show Winter Skincare Combo 1, 2 & 3." },
     { "type": "header", "content": "Brand-Wise Product Rows" },
     {
       "type": "range",
