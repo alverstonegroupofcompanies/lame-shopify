@@ -228,9 +228,24 @@
     {%- comment -%} 1.5 Winter Combos Banner Carousel (Directly Above Winter Care Essentials) {%- endcomment -%}
     {%- if section.settings.show_combo_carousel != false -%}
       {%- liquid
-        assign wc_link_1 = section.settings.combo_c1_link | default: '/products/winter-skincare-combo-1-simple-facewash-50ml-vaseline-lip-care-10g-ponds-super-light-gel-25g-lakme-sunscreen-18ml'
-        assign wc_link_2 = section.settings.combo_c2_link | default: '/products/winter-skincare-combo-3-banj-multani-matti-100g-banj-rose-water-30ml'
-        assign wc_link_3 = section.settings.combo_c3_link | default: '/products/winter-skincare-combo-2-himalaya-neem-face-wash-15ml-dr-rashel-aloe-vera-moisturizing-gel-30ml-lakme-sunscreen-30ml-himalaya-lip-balm'
+        assign wc_h1 = 'winter-skincare-combo-1-simple-facewash-50ml-vaseline-lip-care-10g-ponds-super-light-gel-25g-lakme-sunscreen-18ml'
+        assign wc_h2 = 'winter-skincare-combo-3-banj-multani-matti-100g-banj-rose-water-30ml'
+        assign wc_h3 = 'winter-skincare-combo-2-himalaya-neem-face-wash-15ml-dr-rashel-aloe-vera-moisturizing-gel-30ml-lakme-sunscreen-30ml-himalaya-lip-balm'
+        assign wc_p1 = all_products[wc_h1]
+        assign wc_p2 = all_products[wc_h2]
+        assign wc_p3 = all_products[wc_h3]
+        assign wc_link_1 = section.settings.combo_c1_link | default: '/products/' | append: ''
+        if section.settings.combo_c1_link == blank
+          assign wc_link_1 = '/products/' | append: wc_h1
+        endif
+        assign wc_link_2 = section.settings.combo_c2_link
+        if wc_link_2 == blank
+          assign wc_link_2 = '/products/' | append: wc_h2
+        endif
+        assign wc_link_3 = section.settings.combo_c3_link
+        if wc_link_3 == blank
+          assign wc_link_3 = '/products/' | append: wc_h3
+        endif
       -%}
       <div class="lame-wc-carousel" id="LameWinterComboCarousel-{{ section.id }}" data-wc-carousel role="region" aria-roledescription="carousel" aria-label="Winter Skincare Combos">
         <div class="lame-wc-carousel__viewport" data-wc-viewport>
@@ -246,6 +261,20 @@
                 <div class="lame-wc-slide-card__content">
                   <h2 class="lame-wc-slide-card__title">{{ section.settings.combo_c1_title | default: 'Festive Glow Winter Kit' }}</h2>
                   <p class="lame-wc-slide-card__desc">{{ section.settings.combo_c1_desc | default: 'Simple Face Wash · Vaseline Lip Care · Pond’s Gel · Lakmé SPF 50' }}</p>
+                  <div class="lame-wc-slide-card__pricing">
+                    {%- if wc_p1 != blank and wc_p1.price > 0 -%}
+                      <span class="lame-wc-slide-card__price">{{ wc_p1.price | money_without_trailing_zeros }}</span>
+                      {%- if wc_p1.compare_at_price > wc_p1.price -%}
+                        <s class="lame-wc-slide-card__compare">{{ wc_p1.compare_at_price | money_without_trailing_zeros }}</s>
+                        {%- assign save_1 = wc_p1.compare_at_price | minus: wc_p1.price | times: 100 | divided_by: wc_p1.compare_at_price -%}
+                        <span class="lame-wc-slide-card__off">{{ save_1 }}% OFF</span>
+                      {%- endif -%}
+                    {%- else -%}
+                      <span class="lame-wc-slide-card__price">Rs. 299</span>
+                      <s class="lame-wc-slide-card__compare">Rs. 343</s>
+                      <span class="lame-wc-slide-card__off">13% OFF</span>
+                    {%- endif -%}
+                  </div>
                   <span class="lame-wc-slide-card__btn">{{ section.settings.combo_c1_cta | default: 'Shop Combo' }} <span aria-hidden="true">&rarr;</span></span>
                 </div>
               </a>
@@ -262,6 +291,20 @@
                 <div class="lame-wc-slide-card__content">
                   <h2 class="lame-wc-slide-card__title">{{ section.settings.combo_c2_title | default: "Banjara's Winter Radiance Duo" }}</h2>
                   <p class="lame-wc-slide-card__desc">{{ section.settings.combo_c2_desc | default: 'Multani Mitti Face Pack 100g · Premium Rose Water 30ml' }}</p>
+                  <div class="lame-wc-slide-card__pricing">
+                    {%- if wc_p2 != blank and wc_p2.price > 0 -%}
+                      <span class="lame-wc-slide-card__price">{{ wc_p2.price | money_without_trailing_zeros }}</span>
+                      {%- if wc_p2.compare_at_price > wc_p2.price -%}
+                        <s class="lame-wc-slide-card__compare">{{ wc_p2.compare_at_price | money_without_trailing_zeros }}</s>
+                        {%- assign save_2 = wc_p2.compare_at_price | minus: wc_p2.price | times: 100 | divided_by: wc_p2.compare_at_price -%}
+                        <span class="lame-wc-slide-card__off">{{ save_2 }}% OFF</span>
+                      {%- endif -%}
+                    {%- else -%}
+                      <span class="lame-wc-slide-card__price">Rs. 59</span>
+                      <s class="lame-wc-slide-card__compare">Rs. 62</s>
+                      <span class="lame-wc-slide-card__off">5% OFF</span>
+                    {%- endif -%}
+                  </div>
                   <span class="lame-wc-slide-card__btn">{{ section.settings.combo_c2_cta | default: 'Shop Combo' }} <span aria-hidden="true">&rarr;</span></span>
                 </div>
               </a>
@@ -278,6 +321,20 @@
                 <div class="lame-wc-slide-card__content">
                   <h2 class="lame-wc-slide-card__title">{{ section.settings.combo_c3_title | default: 'Winter Sleigh Skincare Kit' }}</h2>
                   <p class="lame-wc-slide-card__desc">{{ section.settings.combo_c3_desc | default: 'Himalaya Neem Face Wash · Dr. Rashel Aloe Gel · Lakmé SPF 50 · Himalaya Lip Balm' }}</p>
+                  <div class="lame-wc-slide-card__pricing">
+                    {%- if wc_p3 != blank and wc_p3.price > 0 -%}
+                      <span class="lame-wc-slide-card__price">{{ wc_p3.price | money_without_trailing_zeros }}</span>
+                      {%- if wc_p3.compare_at_price > wc_p3.price -%}
+                        <s class="lame-wc-slide-card__compare">{{ wc_p3.compare_at_price | money_without_trailing_zeros }}</s>
+                        {%- assign save_3 = wc_p3.compare_at_price | minus: wc_p3.price | times: 100 | divided_by: wc_p3.compare_at_price -%}
+                        <span class="lame-wc-slide-card__off">{{ save_3 }}% OFF</span>
+                      {%- endif -%}
+                    {%- else -%}
+                      <span class="lame-wc-slide-card__price">Rs. 199</span>
+                      <s class="lame-wc-slide-card__compare">Rs. 213</s>
+                      <span class="lame-wc-slide-card__off">7% OFF</span>
+                    {%- endif -%}
+                  </div>
                   <span class="lame-wc-slide-card__btn">{{ section.settings.combo_c3_cta | default: 'Shop Combo' }} <span aria-hidden="true">&rarr;</span></span>
                 </div>
               </a>
