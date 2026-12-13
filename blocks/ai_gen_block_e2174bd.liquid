@@ -100,6 +100,27 @@
     assign img_6 = blank
   endif
 
+  assign show_combo_1 = false
+  if block.settings.enable_combo_banner_1 != false
+    assign show_combo_1 = true
+    assign valid_slides_count = valid_slides_count | plus: 1
+  endif
+  assign combo_link_1 = block.settings.combo_banner_1_link | default: '/pages/offer-zone'
+
+  assign show_combo_2 = false
+  if block.settings.enable_combo_banner_2 != false
+    assign show_combo_2 = true
+    assign valid_slides_count = valid_slides_count | plus: 1
+  endif
+  assign combo_link_2 = block.settings.combo_banner_2_link | default: '/pages/offer-zone'
+
+  assign show_combo_3 = false
+  if block.settings.enable_combo_banner_3 != false
+    assign show_combo_3 = true
+    assign valid_slides_count = valid_slides_count | plus: 1
+  endif
+  assign combo_link_3 = block.settings.combo_banner_3_link | default: '/pages/offer-zone'
+
   assign slide_interval_s = block.settings.slide_duration | default: 3
   assign banner_h_desktop = block.settings.banner_height | default: 480
   assign banner_h_mobile = block.settings.mobile_banner_height | default: 260
@@ -321,12 +342,86 @@
             </div>
             {%- assign cur_idx = cur_idx | plus: 1 -%}
           {%- endif -%}
+
+          {%- if show_combo_1 -%}
+            <div class="lame-oy-slide" data-oy-slide data-index="{{ cur_idx }}" role="group" aria-roledescription="slide" aria-label="{{ cur_idx | plus: 1 }} of {{ valid_slides_count }}">
+              <div class="lame-oy-card">
+                <a href="{{ combo_link_1 }}" class="lame-oy-card__link lame-hero-combo lame-hero-combo--crimson" aria-label="{{ block.settings.combo_banner_1_title | default: 'Festive Glow Winter Kit' | escape }}">
+                  <div class="lame-oy-card__graphic-fill">
+                    {%- if block.settings.combo_banner_1_image != blank -%}
+                      <img src="{{ block.settings.combo_banner_1_image | image_url: width: 2400 }}" alt="{{ block.settings.combo_banner_1_title | default: 'Festive Glow Winter Kit' | escape }}" class="lame-oy-card__graphic-img lame-hero-combo__img" loading="lazy" decoding="async" width="1600" height="640">
+                    {%- else -%}
+                      <img src="{{ 'lame-hero-combo-1.png' | asset_url }}" alt="{{ block.settings.combo_banner_1_title | default: 'Festive Glow Winter Kit' | escape }}" class="lame-oy-card__graphic-img lame-hero-combo__img" loading="lazy" decoding="async" width="1600" height="640">
+                    {%- endif -%}
+                    <div class="lame-hero-combo__scrim lame-hero-combo__scrim--dark" aria-hidden="true"></div>
+                    <div class="lame-hero-combo__content">
+                      <h2 class="lame-hero-combo__title">{{ block.settings.combo_banner_1_title | default: 'Festive Glow Winter Kit' }}</h2>
+                      <p class="lame-hero-combo__desc">{{ block.settings.combo_banner_1_desc | default: 'Simple Face Wash · Vaseline Lip Care · Pond’s Gel · Lakmé SPF 50' }}</p>
+                      <span class="lame-hero-combo__btn">{{ block.settings.combo_banner_1_cta | default: 'Shop Combo' }} <span aria-hidden="true">&rarr;</span></span>
+                    </div>
+                  </div>
+                </a>
+              </div>
+            </div>
+            {%- assign cur_idx = cur_idx | plus: 1 -%}
+          {%- endif -%}
+
+          {%- if show_combo_2 -%}
+            <div class="lame-oy-slide" data-oy-slide data-index="{{ cur_idx }}" role="group" aria-roledescription="slide" aria-label="{{ cur_idx | plus: 1 }} of {{ valid_slides_count }}">
+              <div class="lame-oy-card">
+                <a href="{{ combo_link_2 }}" class="lame-oy-card__link lame-hero-combo lame-hero-combo--crimson" aria-label="{{ block.settings.combo_banner_2_title | default: "Banjara's Winter Radiance Duo" | escape }}">
+                  <div class="lame-oy-card__graphic-fill">
+                    {%- if block.settings.combo_banner_2_image != blank -%}
+                      <img src="{{ block.settings.combo_banner_2_image | image_url: width: 2400 }}" alt="{{ block.settings.combo_banner_2_title | default: "Banjara's Winter Radiance Duo" | escape }}" class="lame-oy-card__graphic-img lame-hero-combo__img" loading="lazy" decoding="async" width="1600" height="640">
+                    {%- else -%}
+                      <img src="{{ 'lame-hero-combo-2.png' | asset_url }}" alt="{{ block.settings.combo_banner_2_title | default: "Banjara's Winter Radiance Duo" | escape }}" class="lame-oy-card__graphic-img lame-hero-combo__img" loading="lazy" decoding="async" width="1600" height="640">
+                    {%- endif -%}
+                    <div class="lame-hero-combo__scrim lame-hero-combo__scrim--dark" aria-hidden="true"></div>
+                    <div class="lame-hero-combo__content">
+                      <h2 class="lame-hero-combo__title">{{ block.settings.combo_banner_2_title | default: "Banjara's Winter Radiance Duo" }}</h2>
+                      <p class="lame-hero-combo__desc">{{ block.settings.combo_banner_2_desc | default: 'Multani Mitti Face Pack 100g · Premium Rose Water 30ml' }}</p>
+                      <span class="lame-hero-combo__btn">{{ block.settings.combo_banner_2_cta | default: 'Shop Combo' }} <span aria-hidden="true">&rarr;</span></span>
+                    </div>
+                  </div>
+                </a>
+              </div>
+            </div>
+            {%- assign cur_idx = cur_idx | plus: 1 -%}
+          {%- endif -%}
+
+          {%- if show_combo_3 -%}
+            <div class="lame-oy-slide" data-oy-slide data-index="{{ cur_idx }}" role="group" aria-roledescription="slide" aria-label="{{ cur_idx | plus: 1 }} of {{ valid_slides_count }}">
+              <div class="lame-oy-card">
+                <a href="{{ combo_link_3 }}" class="lame-oy-card__link lame-hero-combo lame-hero-combo--frost" aria-label="{{ block.settings.combo_banner_3_title | default: 'Winter Sleigh Skincare Kit' | escape }}">
+                  <div class="lame-oy-card__graphic-fill">
+                    {%- if block.settings.combo_banner_3_image != blank -%}
+                      <img src="{{ block.settings.combo_banner_3_image | image_url: width: 2400 }}" alt="{{ block.settings.combo_banner_3_title | default: 'Winter Sleigh Skincare Kit' | escape }}" class="lame-oy-card__graphic-img lame-hero-combo__img" loading="lazy" decoding="async" width="1600" height="640">
+                    {%- else -%}
+                      <img src="{{ 'lame-hero-combo-3.jpg' | asset_url }}" alt="{{ block.settings.combo_banner_3_title | default: 'Winter Sleigh Skincare Kit' | escape }}" class="lame-oy-card__graphic-img lame-hero-combo__img" loading="lazy" decoding="async" width="1600" height="640">
+                    {%- endif -%}
+                    <div class="lame-hero-combo__scrim lame-hero-combo__scrim--light" aria-hidden="true"></div>
+                    <div class="lame-hero-combo__content">
+                      <h2 class="lame-hero-combo__title">{{ block.settings.combo_banner_3_title | default: 'Winter Sleigh Skincare Kit' }}</h2>
+                      <p class="lame-hero-combo__desc">{{ block.settings.combo_banner_3_desc | default: 'Simple Face Wash · Vaseline Lip Care · Pond’s Gel · Lakmé SPF 50' }}</p>
+                      <span class="lame-hero-combo__btn">{{ block.settings.combo_banner_3_cta | default: 'Shop Combo' }} <span aria-hidden="true">&rarr;</span></span>
+                    </div>
+                  </div>
+                </a>
+              </div>
+            </div>
+            {%- assign cur_idx = cur_idx | plus: 1 -%}
+          {%- endif -%}
         </div>
       </div>
 
       {%- if valid_slides_count > 1 -%}
-        <!-- Bottom Controls (Pill Dots Pagination - Counter & Arrows removed per request) -->
+        <!-- Bottom Controls: Neat Prev/Next Arrows + Progress Dots -->
         <div class="lame-oy-controls">
+          <button type="button" class="lame-oy-nav-btn" data-oy-nav="prev" aria-label="Previous slide">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="15 18 9 12 15 6"></polyline>
+            </svg>
+          </button>
           <div class="lame-oy-dots" role="tablist" aria-label="Carousel pagination">
             {%- for i in (1..valid_slides_count) -%}
               {%- assign dot_idx = i | minus: 1 -%}
@@ -335,6 +430,11 @@
               </button>
             {%- endfor -%}
           </div>
+          <button type="button" class="lame-oy-nav-btn" data-oy-nav="next" aria-label="Next slide">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="9 18 15 12 9 6"></polyline>
+            </svg>
+          </button>
         </div>
       {%- endif -%}
     </div>
@@ -396,7 +496,7 @@
     gap: 0px !important;
     width: 100%;
     will-change: transform;
-    transition: transform 0.85s cubic-bezier(0.22, 1, 0.36, 1);
+    transition: transform 0.38s cubic-bezier(0.22, 1, 0.36, 1);
   }
 
   .lame-oy-slide {
@@ -585,16 +685,62 @@
     display: none !important;
   }
 
-  /* Bottom Controls: Centered Pagination Indicator with running time progress */
+  /* Bottom Controls: Centered Prev/Next Arrows + Pagination Progress Indicator */
   .lame-oy-controls {
     position: relative;
     display: flex;
     align-items: center;
     justify-content: center;
-    margin-top: 15px;
+    gap: 14px;
+    margin-top: 14px;
     padding: 0 10px;
     width: 100%;
     z-index: 5;
+  }
+
+  .lame-oy-nav-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 34px;
+    height: 34px;
+    border-radius: 999px;
+    border: 1px solid #d5e2db;
+    background: #ffffff;
+    color: #154230;
+    padding: 0;
+    cursor: pointer;
+    box-shadow: 0 2px 8px rgba(21, 66, 48, 0.08);
+    transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
+  }
+
+  .lame-oy-nav-btn:hover {
+    background: #154230;
+    border-color: #154230;
+    color: #f2d28b;
+    transform: translateY(-1px);
+    box-shadow: 0 4px 12px rgba(21, 66, 48, 0.22);
+  }
+
+  .lame-oy-nav-btn:active {
+    transform: scale(0.95);
+  }
+
+  @media screen and (max-width: 749px) {
+    .lame-oy-controls {
+      gap: 10px;
+      margin-top: 10px;
+    }
+
+    .lame-oy-nav-btn {
+      width: 30px;
+      height: 30px;
+    }
+
+    .lame-oy-nav-btn svg {
+      width: 14px;
+      height: 14px;
+    }
   }
 
   .lame-oy-dots {
@@ -636,7 +782,7 @@
     height: 100%;
     width: 0%;
     border-radius: 0 !important;
-    background: #0f172a;
+    background: #154230;
     pointer-events: none;
     will-change: width;
   }
@@ -1058,6 +1204,144 @@
       transition: opacity 0.3s ease !important;
     }
   }
+
+  /* ==========================================================================
+     WINTER COMBO HERO BANNER SLIDES (Responsive Left Overlay + Neat CTA Button)
+     ========================================================================== */
+  .lame-hero-combo {
+    position: relative;
+    display: block;
+    text-decoration: none !important;
+  }
+
+  .lame-hero-combo__img {
+    object-position: right center !important;
+  }
+
+  .lame-hero-combo__scrim {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    pointer-events: none;
+  }
+
+  .lame-hero-combo__scrim--dark,
+  .lame-hero-combo__scrim--light {
+    background: linear-gradient(90deg, rgba(255, 255, 255, 0.94) 0%, rgba(255, 255, 255, 0.82) 36%, rgba(255, 255, 255, 0.28) 54%, rgba(255, 255, 255, 0) 68%);
+  }
+
+  .lame-hero-combo__content {
+    position: absolute;
+    inset-block: 0;
+    left: 0;
+    z-index: 2;
+    width: 48%;
+    max-width: 560px;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
+    padding: clamp(1rem, 3vw, 2.75rem) clamp(1rem, 3.6vw, 3.5rem);
+    box-sizing: border-box;
+    text-align: left;
+  }
+
+  .lame-hero-combo__title {
+    margin: 0;
+    font-family: 'Cormorant Garamond', Georgia, serif;
+    font-weight: 700;
+    font-size: clamp(1.35rem, 3.3vw, 3rem);
+    line-height: 1.08;
+    letter-spacing: 0.01em;
+  }
+
+  .lame-hero-combo--crimson .lame-hero-combo__title,
+  .lame-hero-combo--frost .lame-hero-combo__title {
+    color: #154230;
+    text-shadow: 0 1px 10px rgba(255, 255, 255, 0.65);
+  }
+
+  .lame-hero-combo__desc {
+    margin: clamp(0.35rem, 0.8vw, 0.7rem) 0 clamp(0.75rem, 1.5vw, 1.35rem);
+    font-family: 'DM Sans', system-ui, sans-serif;
+    font-size: clamp(0.72rem, 1.05vw, 0.98rem);
+    line-height: 1.45;
+    max-width: 40ch;
+  }
+
+  .lame-hero-combo--crimson .lame-hero-combo__desc,
+  .lame-hero-combo--frost .lame-hero-combo__desc {
+    color: #2f423a;
+    font-weight: 500;
+  }
+
+  .lame-hero-combo__btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.45rem;
+    min-height: clamp(32px, 3.2vw, 44px);
+    padding: clamp(0.4rem, 0.7vw, 0.65rem) clamp(1rem, 1.8vw, 1.75rem);
+    border-radius: 999px;
+    font-family: 'DM Sans', system-ui, sans-serif;
+    font-size: clamp(0.68rem, 0.9vw, 0.86rem);
+    font-weight: 700;
+    letter-spacing: 0.07em;
+    text-transform: uppercase;
+    transition: transform 0.2s ease, box-shadow 0.2s ease, background 0.2s ease, color 0.2s ease;
+  }
+
+  .lame-hero-combo--crimson .lame-hero-combo__btn,
+  .lame-hero-combo--frost .lame-hero-combo__btn {
+    background: linear-gradient(135deg, #154230 0%, #1e5c43 100%);
+    color: #f2d28b;
+    border: 1px solid rgba(242, 210, 139, 0.5);
+    box-shadow: 0 8px 20px rgba(21, 66, 48, 0.22);
+  }
+
+  .lame-hero-combo:hover .lame-hero-combo__btn {
+    background: linear-gradient(135deg, #f6dd9c 0%, #d4a446 100%);
+    color: #154230;
+    transform: translateY(-2px);
+  }
+
+  @media screen and (max-width: 1023px) {
+    .lame-hero-combo__content {
+      width: 52%;
+      padding: 1rem 1.4rem;
+    }
+  }
+
+  @media screen and (max-width: 749px) {
+    .lame-hero-combo__content {
+      width: 56%;
+      padding: 0.65rem 0.85rem;
+    }
+
+    .lame-hero-combo__badge {
+      font-size: 0.5rem;
+      padding: 0.16rem 0.48rem;
+      letter-spacing: 0.06em;
+      margin-bottom: 0.28rem;
+    }
+
+    .lame-hero-combo__title {
+      font-size: clamp(0.95rem, 4.2vw, 1.3rem);
+      line-height: 1.1;
+    }
+
+    .lame-hero-combo__desc {
+      display: none;
+    }
+
+    .lame-hero-combo__btn {
+      margin-top: 0.45rem;
+      min-height: 26px;
+      padding: 0.28rem 0.78rem;
+      font-size: 0.58rem;
+      letter-spacing: 0.05em;
+    }
+  }
 </style>
 
 <script>
@@ -1178,6 +1462,9 @@
         currentDomIndex = domIdx;
         updatePosition(animate);
         restartAutoplay();
+        if (isTransitioning) {
+          setTimeout(function() { isTransitioning = false; }, 440);
+        }
       }
 
       function next() {
@@ -1500,14 +1787,146 @@
     },
     {
       "type": "header",
+      "content": "Winter Combo Slide 1"
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_combo_banner_1",
+      "label": "Enable Winter Combo slide 1",
+      "default": true
+    },
+    {
+      "type": "image_picker",
+      "id": "combo_banner_1_image",
+      "label": "Combo 1 image (optional override)"
+    },
+    {
+      "type": "url",
+      "id": "combo_banner_1_link",
+      "label": "Combo 1 URL link"
+    },
+    {
+      "type": "text",
+      "id": "combo_banner_1_badge",
+      "label": "Combo 1 badge",
+      "default": "❄ WINTER SALE · 4-IN-1 COMBO"
+    },
+    {
+      "type": "text",
+      "id": "combo_banner_1_title",
+      "label": "Combo 1 title",
+      "default": "Festive Glow Winter Kit"
+    },
+    {
+      "type": "text",
+      "id": "combo_banner_1_desc",
+      "label": "Combo 1 description",
+      "default": "Simple Face Wash · Vaseline Lip Care · Pond’s Gel · Lakmé SPF 50"
+    },
+    {
+      "type": "text",
+      "id": "combo_banner_1_cta",
+      "label": "Combo 1 button text",
+      "default": "Shop Combo"
+    },
+    {
+      "type": "header",
+      "content": "Winter Combo Slide 2"
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_combo_banner_2",
+      "label": "Enable Winter Combo slide 2",
+      "default": true
+    },
+    {
+      "type": "image_picker",
+      "id": "combo_banner_2_image",
+      "label": "Combo 2 image (optional override)"
+    },
+    {
+      "type": "url",
+      "id": "combo_banner_2_link",
+      "label": "Combo 2 URL link"
+    },
+    {
+      "type": "text",
+      "id": "combo_banner_2_badge",
+      "label": "Combo 2 badge",
+      "default": "❄ FESTIVE DUO · HERBAL GLOW"
+    },
+    {
+      "type": "text",
+      "id": "combo_banner_2_title",
+      "label": "Combo 2 title",
+      "default": "Banjara's Winter Radiance Duo"
+    },
+    {
+      "type": "text",
+      "id": "combo_banner_2_desc",
+      "label": "Combo 2 description",
+      "default": "Multani Mitti Face Pack 100g · Premium Rose Water 30ml"
+    },
+    {
+      "type": "text",
+      "id": "combo_banner_2_cta",
+      "label": "Combo 2 button text",
+      "default": "Shop Combo"
+    },
+    {
+      "type": "header",
+      "content": "Winter Combo Slide 3"
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_combo_banner_3",
+      "label": "Enable Winter Combo slide 3",
+      "default": true
+    },
+    {
+      "type": "image_picker",
+      "id": "combo_banner_3_image",
+      "label": "Combo 3 image (optional override)"
+    },
+    {
+      "type": "url",
+      "id": "combo_banner_3_link",
+      "label": "Combo 3 URL link"
+    },
+    {
+      "type": "text",
+      "id": "combo_banner_3_badge",
+      "label": "Combo 3 badge",
+      "default": "❄ WINTER WONDERLAND · 4-IN-1"
+    },
+    {
+      "type": "text",
+      "id": "combo_banner_3_title",
+      "label": "Combo 3 title",
+      "default": "Winter Sleigh Skincare Kit"
+    },
+    {
+      "type": "text",
+      "id": "combo_banner_3_desc",
+      "label": "Combo 3 description",
+      "default": "Simple Face Wash · Vaseline Lip Care · Pond’s Gel · Lakmé SPF 50"
+    },
+    {
+      "type": "text",
+      "id": "combo_banner_3_cta",
+      "label": "Combo 3 button text",
+      "default": "Shop Combo"
+    },
+    {
+      "type": "header",
       "content": "Carousel Layout"
     },
     {
       "type": "range",
       "id": "slide_duration",
       "label": "Slide transition interval",
-      "min": 3,
-      "max": 20,
+      "min": 2,
+      "max": 15,
       "step": 1,
       "unit": "s",
       "default": 3
