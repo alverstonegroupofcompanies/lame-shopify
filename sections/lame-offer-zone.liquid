@@ -38,7 +38,108 @@
   assign c4 = 0
   assign c5 = 0
   assign seen_ids = '|'
+
+  assign d1_c = 0
+  assign d2_c = 0
+  assign d3_c = 0
+  assign d4_c = 0
+  assign seen_d1 = '|'
+  assign seen_d2 = '|'
+  assign seen_d3 = '|'
+  assign seen_d4 = '|'
 -%}
+
+{%- capture disc_0_20_html -%}
+  {%- for h in scan_handles -%}
+    {%- if d1_c >= per_row -%}{%- break -%}{%- endif -%}
+    {%- assign col = collections[h] -%}
+    {%- if col == blank -%}{%- continue -%}{%- endif -%}
+    {%- for product in col.products limit: 50 -%}
+      {%- if d1_c >= per_row -%}{%- break -%}{%- endif -%}
+      {%- assign pid_tok = '|' | append: product.id | append: '|' -%}
+      {%- if seen_d1 contains pid_tok -%}{%- continue -%}{%- endif -%}
+      {%- if product.compare_at_price > product.price -%}
+        {%- assign dp = product.compare_at_price | minus: product.price | times: 100 | divided_by: product.compare_at_price -%}
+        {%- if dp > 0 and dp <= 20 -%}
+          {%- assign seen_d1 = seen_d1 | append: product.id | append: '|' -%}
+          {%- assign d1_c = d1_c | plus: 1 -%}
+          <li class="lame-oz__item">
+            {% render 'lame-category-product-card', product: product, section: section, collection_handle: 'offer-zone', show_wishlist: true %}
+          </li>
+        {%- endif -%}
+      {%- endif -%}
+    {%- endfor -%}
+  {%- endfor -%}
+{%- endcapture -%}
+
+{%- capture disc_20_30_html -%}
+  {%- for h in scan_handles -%}
+    {%- if d2_c >= per_row -%}{%- break -%}{%- endif -%}
+    {%- assign col = collections[h] -%}
+    {%- if col == blank -%}{%- continue -%}{%- endif -%}
+    {%- for product in col.products limit: 50 -%}
+      {%- if d2_c >= per_row -%}{%- break -%}{%- endif -%}
+      {%- assign pid_tok = '|' | append: product.id | append: '|' -%}
+      {%- if seen_d2 contains pid_tok -%}{%- continue -%}{%- endif -%}
+      {%- if product.compare_at_price > product.price -%}
+        {%- assign dp = product.compare_at_price | minus: product.price | times: 100 | divided_by: product.compare_at_price -%}
+        {%- if dp > 20 and dp <= 30 -%}
+          {%- assign seen_d2 = seen_d2 | append: product.id | append: '|' -%}
+          {%- assign d2_c = d2_c | plus: 1 -%}
+          <li class="lame-oz__item">
+            {% render 'lame-category-product-card', product: product, section: section, collection_handle: 'offer-zone', show_wishlist: true %}
+          </li>
+        {%- endif -%}
+      {%- endif -%}
+    {%- endfor -%}
+  {%- endfor -%}
+{%- endcapture -%}
+
+{%- capture disc_30_50_html -%}
+  {%- for h in scan_handles -%}
+    {%- if d3_c >= per_row -%}{%- break -%}{%- endif -%}
+    {%- assign col = collections[h] -%}
+    {%- if col == blank -%}{%- continue -%}{%- endif -%}
+    {%- for product in col.products limit: 50 -%}
+      {%- if d3_c >= per_row -%}{%- break -%}{%- endif -%}
+      {%- assign pid_tok = '|' | append: product.id | append: '|' -%}
+      {%- if seen_d3 contains pid_tok -%}{%- continue -%}{%- endif -%}
+      {%- if product.compare_at_price > product.price -%}
+        {%- assign dp = product.compare_at_price | minus: product.price | times: 100 | divided_by: product.compare_at_price -%}
+        {%- if dp > 30 and dp <= 50 -%}
+          {%- assign seen_d3 = seen_d3 | append: product.id | append: '|' -%}
+          {%- assign d3_c = d3_c | plus: 1 -%}
+          <li class="lame-oz__item">
+            {% render 'lame-category-product-card', product: product, section: section, collection_handle: 'offer-zone', show_wishlist: true %}
+          </li>
+        {%- endif -%}
+      {%- endif -%}
+    {%- endfor -%}
+  {%- endfor -%}
+{%- endcapture -%}
+
+{%- capture disc_50_plus_html -%}
+  {%- for h in scan_handles -%}
+    {%- if d4_c >= per_row -%}{%- break -%}{%- endif -%}
+    {%- assign col = collections[h] -%}
+    {%- if col == blank -%}{%- continue -%}{%- endif -%}
+    {%- for product in col.products limit: 50 -%}
+      {%- if d4_c >= per_row -%}{%- break -%}{%- endif -%}
+      {%- assign pid_tok = '|' | append: product.id | append: '|' -%}
+      {%- if seen_d4 contains pid_tok -%}{%- continue -%}{%- endif -%}
+      {%- if product.compare_at_price > product.price -%}
+        {%- assign dp = product.compare_at_price | minus: product.price | times: 100 | divided_by: product.compare_at_price -%}
+        {%- if dp > 50 -%}
+          {%- assign seen_d4 = seen_d4 | append: product.id | append: '|' -%}
+          {%- assign d4_c = d4_c | plus: 1 -%}
+          <li class="lame-oz__item">
+            {% render 'lame-category-product-card', product: product, section: section, collection_handle: 'offer-zone', show_wishlist: true %}
+          </li>
+        {%- endif -%}
+      {%- endif -%}
+    {%- endfor -%}
+  {%- endfor -%}
+{%- endcapture -%}
 
 {%- capture tier1_html -%}
   {%- for h in scan_handles -%}
@@ -205,6 +306,73 @@
         </ul>
       </div>
     </section>
+  {%- endif -%}
+
+  {%- comment -%} 2. DISCOUNT PERCENTAGE-WISE PRODUCT ROWS (AUTO-HIDES IF EMPTY) {%- endcomment -%}
+  {%- if section.settings.show_discount_tiers != false -%}
+    {%- if d1_c > 0 -%}
+      <section class="lame-oz__block" id="oz-disc-0-20">
+        <div class="lame-oz__container">
+          <a class="lame-oz__title-banner" href="{{ base_url }}?discount=0-20" aria-label="Up to 20% OFF">
+            <span class="lame-oz__banner-badge">Up to 20% OFF</span>
+            {%- if section.settings.disc_1_banner != blank -%}
+              {{ section.settings.disc_1_banner | image_url: width: 1920 | image_tag: class: 'lame-oz__title-banner-img', loading: 'lazy', widths: '480,750,1100,1400,1920', sizes: '(min-width: 1320px) 1280px, 100vw', alt: 'Up to 20% OFF' }}
+            {%- else -%}
+              <img class="lame-oz__title-banner-img" src="{{ 'lame-oz-banner-disc-0-20.jpg' | asset_url }}" alt="Up to 20% OFF" loading="lazy" width="1920" height="238">
+            {%- endif -%}
+          </a>
+          <ul class="lame-oz__grid lame-oz__grid--6" role="list">{{ disc_0_20_html }}</ul>
+        </div>
+      </section>
+    {%- endif -%}
+
+    {%- if d2_c > 0 -%}
+      <section class="lame-oz__block" id="oz-disc-20-30">
+        <div class="lame-oz__container">
+          <a class="lame-oz__title-banner" href="{{ base_url }}?discount=20-30" aria-label="20% to 30% OFF">
+            <span class="lame-oz__banner-badge">20% – 30% OFF</span>
+            {%- if section.settings.disc_2_banner != blank -%}
+              {{ section.settings.disc_2_banner | image_url: width: 1920 | image_tag: class: 'lame-oz__title-banner-img', loading: 'lazy', widths: '480,750,1100,1400,1920', sizes: '(min-width: 1320px) 1280px, 100vw', alt: '20% to 30% OFF' }}
+            {%- else -%}
+              <img class="lame-oz__title-banner-img" src="{{ 'lame-oz-banner-disc-20-30.jpg' | asset_url }}" alt="20% to 30% OFF" loading="lazy" width="1920" height="238">
+            {%- endif -%}
+          </a>
+          <ul class="lame-oz__grid lame-oz__grid--6" role="list">{{ disc_20_30_html }}</ul>
+        </div>
+      </section>
+    {%- endif -%}
+
+    {%- if d3_c > 0 -%}
+      <section class="lame-oz__block" id="oz-disc-30-50">
+        <div class="lame-oz__container">
+          <a class="lame-oz__title-banner" href="{{ base_url }}?discount=30-50" aria-label="30% to 50% OFF">
+            <span class="lame-oz__banner-badge">30% – 50% OFF</span>
+            {%- if section.settings.disc_3_banner != blank -%}
+              {{ section.settings.disc_3_banner | image_url: width: 1920 | image_tag: class: 'lame-oz__title-banner-img', loading: 'lazy', widths: '480,750,1100,1400,1920', sizes: '(min-width: 1320px) 1280px, 100vw', alt: '30% to 50% OFF' }}
+            {%- else -%}
+              <img class="lame-oz__title-banner-img" src="{{ 'lame-oz-banner-disc-30-50.jpg' | asset_url }}" alt="30% to 50% OFF" loading="lazy" width="1920" height="238">
+            {%- endif -%}
+          </a>
+          <ul class="lame-oz__grid lame-oz__grid--6" role="list">{{ disc_30_50_html }}</ul>
+        </div>
+      </section>
+    {%- endif -%}
+
+    {%- if d4_c > 0 -%}
+      <section class="lame-oz__block" id="oz-disc-50-plus">
+        <div class="lame-oz__container">
+          <a class="lame-oz__title-banner" href="{{ base_url }}?discount=50-plus" aria-label="50% OFF and Above">
+            <span class="lame-oz__banner-badge">50%+ OFF</span>
+            {%- if section.settings.disc_4_banner != blank -%}
+              {{ section.settings.disc_4_banner | image_url: width: 1920 | image_tag: class: 'lame-oz__title-banner-img', loading: 'lazy', widths: '480,750,1100,1400,1920', sizes: '(min-width: 1320px) 1280px, 100vw', alt: '50% OFF and Above' }}
+            {%- else -%}
+              <img class="lame-oz__title-banner-img" src="{{ 'lame-oz-banner-disc-50-plus.jpg' | asset_url }}" alt="50% OFF and Above" loading="lazy" width="1920" height="238">
+            {%- endif -%}
+          </a>
+          <ul class="lame-oz__grid lame-oz__grid--6" role="list">{{ disc_50_plus_html }}</ul>
+        </div>
+      </section>
+    {%- endif -%}
   {%- endif -%}
 
   {%- comment -%} 3. PRICE-WISE PRODUCT ROWS (6 IN A ROW) {%- endcomment -%}
@@ -632,6 +800,12 @@
     { "type": "image_picker", "id": "combos_banner", "label": "Custom Combos title banner (optional)" },
     { "type": "url", "id": "combos_link", "label": "Combos banner link (optional)" },
     { "type": "product_list", "id": "combo_products", "label": "Combo products (optional override)", "info": "Leave empty to automatically show Winter Skincare Combo 1, 2 & 3." },
+    { "type": "header", "content": "Discount Percentage Rows" },
+    { "type": "checkbox", "id": "show_discount_tiers", "label": "Show discount percentage rows (auto-hides if empty)", "default": true },
+    { "type": "image_picker", "id": "disc_1_banner", "label": "0–20% OFF title banner (replace anytime)" },
+    { "type": "image_picker", "id": "disc_2_banner", "label": "20–30% OFF title banner (replace anytime)" },
+    { "type": "image_picker", "id": "disc_3_banner", "label": "30–50% OFF title banner (replace anytime)" },
+    { "type": "image_picker", "id": "disc_4_banner", "label": "50%+ OFF title banner (replace anytime)" },
     { "type": "header", "content": "Brand-Wise Product Rows" },
     {
       "type": "range",

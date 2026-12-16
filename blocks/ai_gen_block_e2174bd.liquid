@@ -17,6 +17,16 @@
     assign plum_hero_link = '/collections/all?filter.p.vendor=Plum'
   endif
 
+  assign has_nivea_hero = false
+  if block.settings.enable_nivea_hero_banner != false
+    assign has_nivea_hero = true
+    assign valid_slides_count = valid_slides_count | plus: 1
+  endif
+  assign nivea_hero_link = block.settings.nivea_hero_banner_link
+  if nivea_hero_link == blank
+    assign nivea_hero_link = '/collections/all?filter.p.vendor=Nivea'
+  endif
+
   assign img_1 = block.settings.banner_image
   assign link_1 = block.settings.banner_link
   if link_1 == blank
@@ -168,6 +178,39 @@
                         decoding="async"
                         width="1024"
                         height="402"
+                      >
+                    {%- endif -%}
+                  </div>
+                </a>
+              </div>
+            </div>
+            {%- assign cur_idx = cur_idx | plus: 1 -%}
+          {%- endif -%}
+
+          {%- if has_nivea_hero -%}
+            <div class="lame-oy-slide" data-oy-slide data-index="{{ cur_idx }}" role="group" aria-roledescription="slide" aria-label="{{ cur_idx | plus: 1 }} of {{ valid_slides_count }}">
+              <div class="lame-oy-card">
+                <a href="{{ nivea_hero_link }}" class="lame-oy-card__link" aria-label="Up to 15% OFF on NIVEA Products">
+                  <div class="lame-oy-card__graphic-fill">
+                    {%- if block.settings.nivea_hero_banner_image != blank -%}
+                      <img
+                        src="{{ block.settings.nivea_hero_banner_image | image_url: width: 2400 }}"
+                        alt="{{ block.settings.nivea_hero_banner_image.alt | default: 'Up to 15% OFF on NIVEA Products' | escape }}"
+                        class="lame-oy-card__graphic-img"
+                        loading="lazy"
+                        decoding="async"
+                        width="{{ block.settings.nivea_hero_banner_image.width | default: 1600 }}"
+                        height="{{ block.settings.nivea_hero_banner_image.height | default: 620 }}"
+                      >
+                    {%- else -%}
+                      <img
+                        src="{{ 'lame-hero-nivea-15-off.jpg' | asset_url }}"
+                        alt="Up to 15% OFF on NIVEA Products"
+                        class="lame-oy-card__graphic-img"
+                        loading="lazy"
+                        decoding="async"
+                        width="1024"
+                        height="386"
                       >
                     {%- endif -%}
                   </div>
@@ -1680,6 +1723,26 @@
       "type": "url",
       "id": "plum_hero_banner_link",
       "label": "Slide 1 link (defaults to Plum products)"
+    },
+    {
+      "type": "header",
+      "content": "Featured NIVEA Banner (Slide 2)"
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_nivea_hero_banner",
+      "label": "Enable NIVEA 15% OFF banner (Slide 2)",
+      "default": true
+    },
+    {
+      "type": "image_picker",
+      "id": "nivea_hero_banner_image",
+      "label": "Slide 2 image (replace anytime)"
+    },
+    {
+      "type": "url",
+      "id": "nivea_hero_banner_link",
+      "label": "Slide 2 link (defaults to NIVEA products)"
     },
     {
       "type": "header",
