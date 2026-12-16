@@ -49,97 +49,103 @@
   assign seen_d4 = '|'
 -%}
 
-{%- capture disc_0_20_html -%}
-  {%- for h in scan_handles -%}
-    {%- if d1_c >= per_row -%}{%- break -%}{%- endif -%}
-    {%- assign col = collections[h] -%}
-    {%- if col == blank -%}{%- continue -%}{%- endif -%}
-    {%- for product in col.products limit: 50 -%}
-      {%- if d1_c >= per_row -%}{%- break -%}{%- endif -%}
+{%- paginate collections.all.products by 250 -%}
+  {%- capture disc_0_20_html -%}
+    {%- for product in collections.all.products -%}
       {%- assign pid_tok = '|' | append: product.id | append: '|' -%}
       {%- if seen_d1 contains pid_tok -%}{%- continue -%}{%- endif -%}
-      {%- if product.compare_at_price > product.price -%}
-        {%- assign dp = product.compare_at_price | minus: product.price | times: 100 | divided_by: product.compare_at_price -%}
+      {%- assign v0 = product.selected_or_first_available_variant -%}
+      {%- assign cmp = product.compare_at_price -%}
+      {%- assign pr = product.price -%}
+      {%- if cmp <= pr and v0.compare_at_price > v0.price -%}
+        {%- assign cmp = v0.compare_at_price -%}
+        {%- assign pr = v0.price -%}
+      {%- endif -%}
+      {%- if cmp > pr and cmp > 0 -%}
+        {%- assign dp = cmp | minus: pr | times: 100 | divided_by: cmp -%}
         {%- if dp > 0 and dp <= 20 -%}
           {%- assign seen_d1 = seen_d1 | append: product.id | append: '|' -%}
           {%- assign d1_c = d1_c | plus: 1 -%}
-          <li class="lame-oz__item">
+          <li class="lame-oz__item" data-oz-pid="{{ product.id }}">
             {% render 'lame-category-product-card', product: product, section: section, collection_handle: 'offer-zone', show_wishlist: true %}
           </li>
         {%- endif -%}
       {%- endif -%}
     {%- endfor -%}
-  {%- endfor -%}
-{%- endcapture -%}
+  {%- endcapture -%}
 
-{%- capture disc_20_30_html -%}
-  {%- for h in scan_handles -%}
-    {%- if d2_c >= per_row -%}{%- break -%}{%- endif -%}
-    {%- assign col = collections[h] -%}
-    {%- if col == blank -%}{%- continue -%}{%- endif -%}
-    {%- for product in col.products limit: 50 -%}
-      {%- if d2_c >= per_row -%}{%- break -%}{%- endif -%}
+  {%- capture disc_20_30_html -%}
+    {%- for product in collections.all.products -%}
       {%- assign pid_tok = '|' | append: product.id | append: '|' -%}
       {%- if seen_d2 contains pid_tok -%}{%- continue -%}{%- endif -%}
-      {%- if product.compare_at_price > product.price -%}
-        {%- assign dp = product.compare_at_price | minus: product.price | times: 100 | divided_by: product.compare_at_price -%}
-        {%- if dp > 20 and dp <= 30 -%}
+      {%- assign v0 = product.selected_or_first_available_variant -%}
+      {%- assign cmp = product.compare_at_price -%}
+      {%- assign pr = product.price -%}
+      {%- if cmp <= pr and v0.compare_at_price > v0.price -%}
+        {%- assign cmp = v0.compare_at_price -%}
+        {%- assign pr = v0.price -%}
+      {%- endif -%}
+      {%- if cmp > pr and cmp > 0 -%}
+        {%- assign dp = cmp | minus: pr | times: 100 | divided_by: cmp -%}
+        {%- if dp > 20 and dp < 30 -%}
           {%- assign seen_d2 = seen_d2 | append: product.id | append: '|' -%}
           {%- assign d2_c = d2_c | plus: 1 -%}
-          <li class="lame-oz__item">
+          <li class="lame-oz__item" data-oz-pid="{{ product.id }}">
             {% render 'lame-category-product-card', product: product, section: section, collection_handle: 'offer-zone', show_wishlist: true %}
           </li>
         {%- endif -%}
       {%- endif -%}
     {%- endfor -%}
-  {%- endfor -%}
-{%- endcapture -%}
+  {%- endcapture -%}
 
-{%- capture disc_30_50_html -%}
-  {%- for h in scan_handles -%}
-    {%- if d3_c >= per_row -%}{%- break -%}{%- endif -%}
-    {%- assign col = collections[h] -%}
-    {%- if col == blank -%}{%- continue -%}{%- endif -%}
-    {%- for product in col.products limit: 50 -%}
-      {%- if d3_c >= per_row -%}{%- break -%}{%- endif -%}
+  {%- capture disc_30_50_html -%}
+    {%- for product in collections.all.products -%}
       {%- assign pid_tok = '|' | append: product.id | append: '|' -%}
       {%- if seen_d3 contains pid_tok -%}{%- continue -%}{%- endif -%}
-      {%- if product.compare_at_price > product.price -%}
-        {%- assign dp = product.compare_at_price | minus: product.price | times: 100 | divided_by: product.compare_at_price -%}
-        {%- if dp > 30 and dp <= 50 -%}
+      {%- assign v0 = product.selected_or_first_available_variant -%}
+      {%- assign cmp = product.compare_at_price -%}
+      {%- assign pr = product.price -%}
+      {%- if cmp <= pr and v0.compare_at_price > v0.price -%}
+        {%- assign cmp = v0.compare_at_price -%}
+        {%- assign pr = v0.price -%}
+      {%- endif -%}
+      {%- if cmp > pr and cmp > 0 -%}
+        {%- assign dp = cmp | minus: pr | times: 100 | divided_by: cmp -%}
+        {%- if dp >= 30 and dp <= 50 -%}
           {%- assign seen_d3 = seen_d3 | append: product.id | append: '|' -%}
           {%- assign d3_c = d3_c | plus: 1 -%}
-          <li class="lame-oz__item">
+          <li class="lame-oz__item" data-oz-pid="{{ product.id }}">
             {% render 'lame-category-product-card', product: product, section: section, collection_handle: 'offer-zone', show_wishlist: true %}
           </li>
         {%- endif -%}
       {%- endif -%}
     {%- endfor -%}
-  {%- endfor -%}
-{%- endcapture -%}
+  {%- endcapture -%}
 
-{%- capture disc_50_plus_html -%}
-  {%- for h in scan_handles -%}
-    {%- if d4_c >= per_row -%}{%- break -%}{%- endif -%}
-    {%- assign col = collections[h] -%}
-    {%- if col == blank -%}{%- continue -%}{%- endif -%}
-    {%- for product in col.products limit: 50 -%}
-      {%- if d4_c >= per_row -%}{%- break -%}{%- endif -%}
+  {%- capture disc_50_plus_html -%}
+    {%- for product in collections.all.products -%}
       {%- assign pid_tok = '|' | append: product.id | append: '|' -%}
       {%- if seen_d4 contains pid_tok -%}{%- continue -%}{%- endif -%}
-      {%- if product.compare_at_price > product.price -%}
-        {%- assign dp = product.compare_at_price | minus: product.price | times: 100 | divided_by: product.compare_at_price -%}
+      {%- assign v0 = product.selected_or_first_available_variant -%}
+      {%- assign cmp = product.compare_at_price -%}
+      {%- assign pr = product.price -%}
+      {%- if cmp <= pr and v0.compare_at_price > v0.price -%}
+        {%- assign cmp = v0.compare_at_price -%}
+        {%- assign pr = v0.price -%}
+      {%- endif -%}
+      {%- if cmp > pr and cmp > 0 -%}
+        {%- assign dp = cmp | minus: pr | times: 100 | divided_by: cmp -%}
         {%- if dp > 50 -%}
           {%- assign seen_d4 = seen_d4 | append: product.id | append: '|' -%}
           {%- assign d4_c = d4_c | plus: 1 -%}
-          <li class="lame-oz__item">
+          <li class="lame-oz__item" data-oz-pid="{{ product.id }}">
             {% render 'lame-category-product-card', product: product, section: section, collection_handle: 'offer-zone', show_wishlist: true %}
           </li>
         {%- endif -%}
       {%- endif -%}
     {%- endfor -%}
-  {%- endfor -%}
-{%- endcapture -%}
+  {%- endcapture -%}
+{%- endpaginate -%}
 
 {%- capture tier1_html -%}
   {%- for h in scan_handles -%}
@@ -311,7 +317,7 @@
   {%- comment -%} 2. DISCOUNT PERCENTAGE-WISE PRODUCT ROWS (AUTO-HIDES IF EMPTY) {%- endcomment -%}
   {%- if section.settings.show_discount_tiers != false -%}
     {%- if d1_c > 0 -%}
-      <section class="lame-oz__block" id="oz-disc-0-20">
+      <section class="lame-oz__block" id="oz-disc-0-20" data-oz-disc-section="0-20">
         <div class="lame-oz__container">
           <a class="lame-oz__title-banner" href="{{ base_url }}?discount=0-20" aria-label="Up to 20% OFF">
             <span class="lame-oz__banner-badge">Up to 20% OFF</span>
@@ -321,13 +327,13 @@
               <img class="lame-oz__title-banner-img" src="{{ 'lame-oz-banner-disc-0-20.jpg' | asset_url }}" alt="Up to 20% OFF" loading="lazy" width="1920" height="238">
             {%- endif -%}
           </a>
-          <ul class="lame-oz__grid lame-oz__grid--6" role="list">{{ disc_0_20_html }}</ul>
+          <ul class="lame-oz__grid lame-oz__grid--6" role="list" data-oz-disc-grid="0-20" data-disc-min="1" data-disc-max="20" data-existing-ids="{{ seen_d1 | escape }}">{{ disc_0_20_html }}</ul>
         </div>
       </section>
     {%- endif -%}
 
     {%- if d2_c > 0 -%}
-      <section class="lame-oz__block" id="oz-disc-20-30">
+      <section class="lame-oz__block" id="oz-disc-20-30" data-oz-disc-section="20-30">
         <div class="lame-oz__container">
           <a class="lame-oz__title-banner" href="{{ base_url }}?discount=20-30" aria-label="20% to 30% OFF">
             <span class="lame-oz__banner-badge">20% – 30% OFF</span>
@@ -337,42 +343,38 @@
               <img class="lame-oz__title-banner-img" src="{{ 'lame-oz-banner-disc-20-30.jpg' | asset_url }}" alt="20% to 30% OFF" loading="lazy" width="1920" height="238">
             {%- endif -%}
           </a>
-          <ul class="lame-oz__grid lame-oz__grid--6" role="list">{{ disc_20_30_html }}</ul>
+          <ul class="lame-oz__grid lame-oz__grid--6" role="list" data-oz-disc-grid="20-30" data-disc-min="21" data-disc-max="29" data-existing-ids="{{ seen_d2 | escape }}">{{ disc_20_30_html }}</ul>
         </div>
       </section>
     {%- endif -%}
 
-    {%- if d3_c > 0 -%}
-      <section class="lame-oz__block" id="oz-disc-30-50">
-        <div class="lame-oz__container">
-          <a class="lame-oz__title-banner" href="{{ base_url }}?discount=30-50" aria-label="30% to 50% OFF">
-            <span class="lame-oz__banner-badge">30% – 50% OFF</span>
-            {%- if section.settings.disc_3_banner != blank -%}
-              {{ section.settings.disc_3_banner | image_url: width: 1920 | image_tag: class: 'lame-oz__title-banner-img', loading: 'lazy', widths: '480,750,1100,1400,1920', sizes: '(min-width: 1320px) 1280px, 100vw', alt: '30% to 50% OFF' }}
-            {%- else -%}
-              <img class="lame-oz__title-banner-img" src="{{ 'lame-oz-banner-disc-30-50.jpg' | asset_url }}" alt="30% to 50% OFF" loading="lazy" width="1920" height="238">
-            {%- endif -%}
-          </a>
-          <ul class="lame-oz__grid lame-oz__grid--6" role="list">{{ disc_30_50_html }}</ul>
-        </div>
-      </section>
-    {%- endif -%}
+    <section class="lame-oz__block" id="oz-disc-30-50" data-oz-disc-section="30-50" {% if d3_c == 0 %}hidden{% endif %}>
+      <div class="lame-oz__container">
+        <a class="lame-oz__title-banner" href="{{ base_url }}?discount=30-50" aria-label="Up to 50% OFF">
+          <span class="lame-oz__banner-badge">Up to 50% OFF</span>
+          {%- if section.settings.disc_3_banner != blank -%}
+            {{ section.settings.disc_3_banner | image_url: width: 1920 | image_tag: class: 'lame-oz__title-banner-img', loading: 'lazy', widths: '480,750,1100,1400,1920', sizes: '(min-width: 1320px) 1280px, 100vw', alt: 'Up to 50% OFF' }}
+          {%- else -%}
+            <img class="lame-oz__title-banner-img" src="{{ 'lame-oz-banner-disc-30-50.jpg' | asset_url }}" alt="Up to 50% OFF" loading="lazy" width="1920" height="238">
+          {%- endif -%}
+        </a>
+        <ul class="lame-oz__grid lame-oz__grid--6" role="list" data-oz-disc-grid="30-50" data-disc-min="30" data-disc-max="50" data-existing-ids="{{ seen_d3 | escape }}">{{ disc_30_50_html }}</ul>
+      </div>
+    </section>
 
-    {%- if d4_c > 0 -%}
-      <section class="lame-oz__block" id="oz-disc-50-plus">
-        <div class="lame-oz__container">
-          <a class="lame-oz__title-banner" href="{{ base_url }}?discount=50-plus" aria-label="50% OFF and Above">
-            <span class="lame-oz__banner-badge">50%+ OFF</span>
-            {%- if section.settings.disc_4_banner != blank -%}
-              {{ section.settings.disc_4_banner | image_url: width: 1920 | image_tag: class: 'lame-oz__title-banner-img', loading: 'lazy', widths: '480,750,1100,1400,1920', sizes: '(min-width: 1320px) 1280px, 100vw', alt: '50% OFF and Above' }}
-            {%- else -%}
-              <img class="lame-oz__title-banner-img" src="{{ 'lame-oz-banner-disc-50-plus.jpg' | asset_url }}" alt="50% OFF and Above" loading="lazy" width="1920" height="238">
-            {%- endif -%}
-          </a>
-          <ul class="lame-oz__grid lame-oz__grid--6" role="list">{{ disc_50_plus_html }}</ul>
-        </div>
-      </section>
-    {%- endif -%}
+    <section class="lame-oz__block" id="oz-disc-50-plus" data-oz-disc-section="50-plus" {% if d4_c == 0 %}hidden{% endif %}>
+      <div class="lame-oz__container">
+        <a class="lame-oz__title-banner" href="{{ base_url }}?discount=50-plus" aria-label="50% OFF and Above">
+          <span class="lame-oz__banner-badge">50%+ OFF</span>
+          {%- if section.settings.disc_4_banner != blank -%}
+            {{ section.settings.disc_4_banner | image_url: width: 1920 | image_tag: class: 'lame-oz__title-banner-img', loading: 'lazy', widths: '480,750,1100,1400,1920', sizes: '(min-width: 1320px) 1280px, 100vw', alt: '50% OFF and Above' }}
+          {%- else -%}
+            <img class="lame-oz__title-banner-img" src="{{ 'lame-oz-banner-disc-50-plus.jpg' | asset_url }}" alt="50% OFF and Above" loading="lazy" width="1920" height="238">
+          {%- endif -%}
+        </a>
+        <ul class="lame-oz__grid lame-oz__grid--6" role="list" data-oz-disc-grid="50-plus" data-disc-min="51" data-disc-max="100" data-existing-ids="{{ seen_d4 | escape }}">{{ disc_50_plus_html }}</ul>
+      </div>
+    </section>
   {%- endif -%}
 
   {%- comment -%} 3. PRICE-WISE PRODUCT ROWS (6 IN A ROW) {%- endcomment -%}
@@ -774,6 +776,103 @@
         } catch (_) {}
       }
     });
+  })();
+</script>
+
+<script>
+  /* Sweep remaining catalog pages (>250 products) so ALL 30–50% & other discounted products appear */
+  (() => {
+    const discGrids = Array.from(document.querySelectorAll('[data-oz-disc-grid]'));
+    if (!discGrids.length) return;
+    const esc = (s) => String(s || '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    const fmtPrice = (val) => {
+      const n = parseFloat(val);
+      return Number.isNaN(n) ? '' : 'Rs. ' + n.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    };
+    const seenByGrid = new Map();
+    discGrids.forEach((g) => {
+      seenByGrid.set(g, new Set((g.dataset.existingIds || '').split('|').map((s) => s.trim()).filter(Boolean)));
+    });
+
+    (async () => {
+      for (let page = 2; page <= 6; page++) {
+        try {
+          const res = await fetch(`/collections/all/products.json?limit=250&page=${page}`);
+          if (!res.ok) break;
+          const data = await res.json();
+          const prods = data && Array.isArray(data.products) ? data.products : [];
+          if (!prods.length) break;
+
+          for (const p of prods) {
+            const avail = (p.variants || []).find((v) => v.available) || (p.variants || [])[0];
+            if (!avail) continue;
+            const pr = parseFloat(avail.price);
+            const cmp = parseFloat(avail.compare_at_price);
+            if (!(cmp > pr && cmp > 0)) continue;
+            const disc = Math.round(((cmp - pr) / cmp) * 100);
+            if (disc <= 0) continue;
+
+            for (const g of discGrids) {
+              const mn = parseInt(g.dataset.discMin || '1', 10);
+              const mx = parseInt(g.dataset.discMax || '100', 10);
+              if (disc < mn || disc > mx) continue;
+              const seen = seenByGrid.get(g);
+              const pid = String(p.id);
+              if (seen.has(pid)) continue;
+              seen.add(pid);
+
+              const imgSrc = (p.images && p.images[0] && p.images[0].src) || '';
+              const pUrl = `/products/${p.handle}`;
+              const li = document.createElement('li');
+              li.className = 'lame-oz__item';
+              li.dataset.ozPid = pid;
+              li.innerHTML = `
+                <article class="lame-cat-card lame-cat-card--offer-zone">
+                  <div class="lame-cat-card__media">
+                    <a href="${esc(pUrl)}" class="lame-cat-card__media-link" aria-label="${esc(p.title)}">
+                      ${imgSrc ? `<img src="${esc(imgSrc)}" alt="${esc(p.title)}" class="lame-cat-card__image" loading="lazy">` : '<div class="lame-cat-card__image lame-cat-card__image--placeholder"></div>'}
+                    </a>
+                    <div class="lame-cat-card__badges"><span class="lame-cat-card__badge lame-cat-card__badge--discount lame-discount-badge"><span class="lame-discount-badge__val">${disc}%</span><span class="lame-discount-badge__off"> OFF</span></span></div>
+                  </div>
+                  <div class="lame-cat-card__body">
+                    <p class="lame-cat-card__label">${esc(p.vendor || '')}</p>
+                    <h3 class="lame-cat-card__title"><a href="${esc(pUrl)}">${esc(p.title)}</a></h3>
+                    <div class="lame-cat-card__footer">
+                      <div class="lame-cat-card__price-row">
+                        <span class="lame-cat-card__price">${fmtPrice(pr)}</span>
+                        <s class="lame-cat-card__compare">${fmtPrice(cmp)}</s>
+                      </div>
+                      <div class="lame-cat-card__action-row">
+                        ${
+                          avail.available
+                            ? `<form action="/cart/add" method="post" class="lame-cat-card__form" data-ajax-cart-form>
+                                 <input type="hidden" name="id" value="${esc(avail.id)}">
+                                 <input type="hidden" name="quantity" value="1">
+                                 <button type="submit" name="add" class="lame-cat-card__btn">
+                                   <span class="lame-cat-card__btn-label">
+                                     <span class="lame-cat-card__btn-label-full">Add to cart</span>
+                                     <span class="lame-cat-card__btn-label-short">Add</span>
+                                   </span>
+                                 </button>
+                               </form>`
+                            : `<a href="${esc(pUrl)}" class="lame-cat-card__btn" style="text-decoration:none;"><span class="lame-cat-card__btn-label">View</span></a>`
+                        }
+                      </div>
+                    </div>
+                  </div>
+                </article>
+              `;
+              g.appendChild(li);
+              const sec = g.closest('[data-oz-disc-section]');
+              if (sec) sec.hidden = false;
+            }
+          }
+          if (prods.length < 250) break;
+        } catch (_) {
+          break;
+        }
+      }
+    })();
   })();
 </script>
 
