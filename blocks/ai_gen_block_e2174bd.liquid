@@ -7,6 +7,16 @@
 {%- liquid
   assign valid_slides_count = 0
 
+  assign has_plum_hero = false
+  if block.settings.enable_plum_hero_banner != false
+    assign has_plum_hero = true
+    assign valid_slides_count = valid_slides_count | plus: 1
+  endif
+  assign plum_hero_link = block.settings.plum_hero_banner_link
+  if plum_hero_link == blank
+    assign plum_hero_link = '/collections/all?filter.p.vendor=Plum'
+  endif
+
   assign img_1 = block.settings.banner_image
   assign link_1 = block.settings.banner_link
   if link_1 == blank
@@ -133,6 +143,39 @@
       <div class="lame-oy-viewport" data-oy-viewport>
         <div class="lame-oy-track" data-oy-track>
           {%- assign cur_idx = 0 -%}
+
+          {%- if has_plum_hero -%}
+            <div class="lame-oy-slide" data-oy-slide data-index="{{ cur_idx }}" role="group" aria-roledescription="slide" aria-label="{{ cur_idx | plus: 1 }} of {{ valid_slides_count }}">
+              <div class="lame-oy-card">
+                <a href="{{ plum_hero_link }}" class="lame-oy-card__link" aria-label="Up to 35% OFF on Plum Products">
+                  <div class="lame-oy-card__graphic-fill">
+                    {%- if block.settings.plum_hero_banner_image != blank -%}
+                      <img
+                        src="{{ block.settings.plum_hero_banner_image | image_url: width: 2400 }}"
+                        alt="{{ block.settings.plum_hero_banner_image.alt | default: 'Up to 35% OFF on Plum Products' | escape }}"
+                        class="lame-oy-card__graphic-img"
+                        loading="eager"
+                        decoding="async"
+                        width="{{ block.settings.plum_hero_banner_image.width | default: 1600 }}"
+                        height="{{ block.settings.plum_hero_banner_image.height | default: 620 }}"
+                      >
+                    {%- else -%}
+                      <img
+                        src="{{ 'lame-hero-plum-35-off.jpg' | asset_url }}"
+                        alt="Up to 35% OFF on Plum Products"
+                        class="lame-oy-card__graphic-img"
+                        loading="eager"
+                        decoding="async"
+                        width="1024"
+                        height="402"
+                      >
+                    {%- endif -%}
+                  </div>
+                </a>
+              </div>
+            </div>
+            {%- assign cur_idx = cur_idx | plus: 1 -%}
+          {%- endif -%}
 
           {%- if img_1 != blank -%}
             <div class="lame-oy-slide" data-oy-slide data-index="{{ cur_idx }}" role="group" aria-roledescription="slide" aria-label="{{ cur_idx | plus: 1 }} of {{ valid_slides_count }}">
@@ -1732,6 +1775,26 @@
       "id": "enable_sixth_banner",
       "label": "Enable sixth banner",
       "default": true
+    },
+    {
+      "type": "header",
+      "content": "Featured Plum Banner"
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_plum_hero_banner",
+      "label": "Enable Plum 35% OFF banner (Slide 1)",
+      "default": true
+    },
+    {
+      "type": "image_picker",
+      "id": "plum_hero_banner_image",
+      "label": "Custom image override (optional)"
+    },
+    {
+      "type": "url",
+      "id": "plum_hero_banner_link",
+      "label": "Plum banner link (defaults to Plum products)"
     },
     {
       "type": "header",
