@@ -7,6 +7,26 @@
 {%- liquid
   assign valid_slides_count = 0
 
+  assign has_santa_sleigh_hero = false
+  if block.settings.enable_santa_sleigh_hero != false
+    assign has_santa_sleigh_hero = true
+    assign valid_slides_count = valid_slides_count | plus: 1
+  endif
+  assign santa_sleigh_hero_link = block.settings.santa_sleigh_hero_link
+  if santa_sleigh_hero_link == blank
+    assign santa_sleigh_hero_link = '/pages/offer-zone#oz-winter-combos'
+  endif
+
+  assign has_winter_combo_hero = false
+  if block.settings.enable_winter_combo_hero != false
+    assign has_winter_combo_hero = true
+    assign valid_slides_count = valid_slides_count | plus: 1
+  endif
+  assign winter_combo_hero_link = block.settings.winter_combo_hero_link
+  if winter_combo_hero_link == blank
+    assign winter_combo_hero_link = '/pages/offer-zone#oz-winter-combos'
+  endif
+
   assign has_plum_hero = false
   if block.settings.enable_plum_hero_banner != false
     assign has_plum_hero = true
@@ -153,6 +173,72 @@
       <div class="lame-oy-viewport" data-oy-viewport>
         <div class="lame-oy-track" data-oy-track>
           {%- assign cur_idx = 0 -%}
+
+          {%- if has_santa_sleigh_hero -%}
+            <div class="lame-oy-slide" data-oy-slide data-index="{{ cur_idx }}" role="group" aria-roledescription="slide" aria-label="{{ cur_idx | plus: 1 }} of {{ valid_slides_count }}">
+              <div class="lame-oy-card">
+                <a href="{{ santa_sleigh_hero_link }}" class="lame-oy-card__link" aria-label="Festive Santa Combo Offers">
+                  <div class="lame-oy-card__graphic-fill">
+                    {%- if block.settings.santa_sleigh_hero_image != blank -%}
+                      <img
+                        src="{{ block.settings.santa_sleigh_hero_image | image_url: width: 2400 }}"
+                        alt="{{ block.settings.santa_sleigh_hero_image.alt | default: 'Festive Santa Combo Offers' | escape }}"
+                        class="lame-oy-card__graphic-img"
+                        loading="eager"
+                        decoding="async"
+                        width="{{ block.settings.santa_sleigh_hero_image.width | default: 1600 }}"
+                        height="{{ block.settings.santa_sleigh_hero_image.height | default: 620 }}"
+                      >
+                    {%- else -%}
+                      <img
+                        src="{{ 'lame-hero-santa-combo-sleigh.jpg' | asset_url }}"
+                        alt="Festive Santa Combo Offers"
+                        class="lame-oy-card__graphic-img"
+                        loading="eager"
+                        decoding="async"
+                        width="1024"
+                        height="402"
+                      >
+                    {%- endif -%}
+                  </div>
+                </a>
+              </div>
+            </div>
+            {%- assign cur_idx = cur_idx | plus: 1 -%}
+          {%- endif -%}
+
+          {%- if has_winter_combo_hero -%}
+            <div class="lame-oy-slide" data-oy-slide data-index="{{ cur_idx }}" role="group" aria-roledescription="slide" aria-label="{{ cur_idx | plus: 1 }} of {{ valid_slides_count }}">
+              <div class="lame-oy-card">
+                <a href="{{ winter_combo_hero_link }}" class="lame-oy-card__link" aria-label="Winter Combo Sales">
+                  <div class="lame-oy-card__graphic-fill">
+                    {%- if block.settings.winter_combo_hero_image != blank -%}
+                      <img
+                        src="{{ block.settings.winter_combo_hero_image | image_url: width: 2400 }}"
+                        alt="{{ block.settings.winter_combo_hero_image.alt | default: 'Winter Combo Sales' | escape }}"
+                        class="lame-oy-card__graphic-img"
+                        loading="eager"
+                        decoding="async"
+                        width="{{ block.settings.winter_combo_hero_image.width | default: 1600 }}"
+                        height="{{ block.settings.winter_combo_hero_image.height | default: 620 }}"
+                      >
+                    {%- else -%}
+                      <img
+                        src="{{ 'lame-hero-winter-combo-sales.jpg' | asset_url }}"
+                        alt="Winter Combo Sales"
+                        class="lame-oy-card__graphic-img"
+                        loading="eager"
+                        decoding="async"
+                        width="1024"
+                        height="402"
+                      >
+                    {%- endif -%}
+                  </div>
+                </a>
+              </div>
+            </div>
+            {%- assign cur_idx = cur_idx | plus: 1 -%}
+          {%- endif -%}
 
           {%- if has_plum_hero -%}
             <div class="lame-oy-slide" data-oy-slide data-index="{{ cur_idx }}" role="group" aria-roledescription="slide" aria-label="{{ cur_idx | plus: 1 }} of {{ valid_slides_count }}">
@@ -1706,7 +1792,47 @@
   "settings": [
     {
       "type": "header",
-      "content": "Featured Plum Banner (Slide 1)"
+      "content": "Santa Combo Sleigh Banner (Slide 1)"
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_santa_sleigh_hero",
+      "label": "Enable Santa Combo Sleigh banner (Slide 1)",
+      "default": true
+    },
+    {
+      "type": "image_picker",
+      "id": "santa_sleigh_hero_image",
+      "label": "Slide 1 image (replace anytime)"
+    },
+    {
+      "type": "url",
+      "id": "santa_sleigh_hero_link",
+      "label": "Slide 1 link (defaults to Offer Zone Combos)"
+    },
+    {
+      "type": "header",
+      "content": "Winter Combo Sales Banner (Slide 2)"
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_winter_combo_hero",
+      "label": "Enable Winter Combo Sales banner (Slide 1)",
+      "default": true
+    },
+    {
+      "type": "image_picker",
+      "id": "winter_combo_hero_image",
+      "label": "Slide 1 image (replace anytime)"
+    },
+    {
+      "type": "url",
+      "id": "winter_combo_hero_link",
+      "label": "Slide 1 link (defaults to Offer Zone Combos)"
+    },
+    {
+      "type": "header",
+      "content": "Featured Plum Banner (Slide 2)"
     },
     {
       "type": "checkbox",

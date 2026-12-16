@@ -316,37 +316,33 @@
 
   {%- comment -%} 2. DISCOUNT PERCENTAGE-WISE PRODUCT ROWS (AUTO-HIDES IF EMPTY) {%- endcomment -%}
   {%- if section.settings.show_discount_tiers != false -%}
-    {%- if d1_c > 0 -%}
-      <section class="lame-oz__block" id="oz-disc-0-20" data-oz-disc-section="0-20">
-        <div class="lame-oz__container">
-          <a class="lame-oz__title-banner" href="{{ base_url }}?discount=0-20" aria-label="Up to 20% OFF">
-            <span class="lame-oz__banner-badge">Up to 20% OFF</span>
-            {%- if section.settings.disc_1_banner != blank -%}
-              {{ section.settings.disc_1_banner | image_url: width: 1920 | image_tag: class: 'lame-oz__title-banner-img', loading: 'lazy', widths: '480,750,1100,1400,1920', sizes: '(min-width: 1320px) 1280px, 100vw', alt: 'Up to 20% OFF' }}
-            {%- else -%}
-              <img class="lame-oz__title-banner-img" src="{{ 'lame-oz-banner-disc-0-20.jpg' | asset_url }}" alt="Up to 20% OFF" loading="lazy" width="1920" height="238">
-            {%- endif -%}
-          </a>
-          <ul class="lame-oz__grid lame-oz__grid--6" role="list" data-oz-disc-grid="0-20" data-disc-min="1" data-disc-max="20" data-existing-ids="{{ seen_d1 | escape }}">{{ disc_0_20_html }}</ul>
-        </div>
-      </section>
-    {%- endif -%}
+    <section class="lame-oz__block" id="oz-disc-0-20" data-oz-disc-section="0-20" {% if d1_c == 0 %}hidden{% endif %}>
+      <div class="lame-oz__container">
+        <a class="lame-oz__title-banner" href="{{ base_url }}?discount=0-20" aria-label="Up to 20% OFF">
+          <span class="lame-oz__banner-badge">Up to 20% OFF</span>
+          {%- if section.settings.disc_1_banner != blank -%}
+            {{ section.settings.disc_1_banner | image_url: width: 1920 | image_tag: class: 'lame-oz__title-banner-img', loading: 'lazy', widths: '480,750,1100,1400,1920', sizes: '(min-width: 1320px) 1280px, 100vw', alt: 'Up to 20% OFF' }}
+          {%- else -%}
+            <img class="lame-oz__title-banner-img" src="{{ 'lame-oz-banner-disc-0-20.jpg' | asset_url }}" alt="Up to 20% OFF" loading="lazy" width="1920" height="238">
+          {%- endif -%}
+        </a>
+        <ul class="lame-oz__grid lame-oz__grid--6" role="list" data-oz-disc-grid="0-20" data-disc-min="1" data-disc-max="20" data-existing-ids="{{ seen_d1 | escape }}">{{ disc_0_20_html }}</ul>
+      </div>
+    </section>
 
-    {%- if d2_c > 0 -%}
-      <section class="lame-oz__block" id="oz-disc-20-30" data-oz-disc-section="20-30">
-        <div class="lame-oz__container">
-          <a class="lame-oz__title-banner" href="{{ base_url }}?discount=20-30" aria-label="20% to 30% OFF">
-            <span class="lame-oz__banner-badge">20% – 30% OFF</span>
-            {%- if section.settings.disc_2_banner != blank -%}
-              {{ section.settings.disc_2_banner | image_url: width: 1920 | image_tag: class: 'lame-oz__title-banner-img', loading: 'lazy', widths: '480,750,1100,1400,1920', sizes: '(min-width: 1320px) 1280px, 100vw', alt: '20% to 30% OFF' }}
-            {%- else -%}
-              <img class="lame-oz__title-banner-img" src="{{ 'lame-oz-banner-disc-20-30.jpg' | asset_url }}" alt="20% to 30% OFF" loading="lazy" width="1920" height="238">
-            {%- endif -%}
-          </a>
-          <ul class="lame-oz__grid lame-oz__grid--6" role="list" data-oz-disc-grid="20-30" data-disc-min="21" data-disc-max="29" data-existing-ids="{{ seen_d2 | escape }}">{{ disc_20_30_html }}</ul>
-        </div>
-      </section>
-    {%- endif -%}
+    <section class="lame-oz__block" id="oz-disc-20-30" data-oz-disc-section="20-30" {% if d2_c == 0 %}hidden{% endif %}>
+      <div class="lame-oz__container">
+        <a class="lame-oz__title-banner" href="{{ base_url }}?discount=20-30" aria-label="20% to 30% OFF">
+          <span class="lame-oz__banner-badge">20% – 30% OFF</span>
+          {%- if section.settings.disc_2_banner != blank -%}
+            {{ section.settings.disc_2_banner | image_url: width: 1920 | image_tag: class: 'lame-oz__title-banner-img', loading: 'lazy', widths: '480,750,1100,1400,1920', sizes: '(min-width: 1320px) 1280px, 100vw', alt: '20% to 30% OFF' }}
+          {%- else -%}
+            <img class="lame-oz__title-banner-img" src="{{ 'lame-oz-banner-disc-20-30.jpg' | asset_url }}" alt="20% to 30% OFF" loading="lazy" width="1920" height="238">
+          {%- endif -%}
+        </a>
+        <ul class="lame-oz__grid lame-oz__grid--6" role="list" data-oz-disc-grid="20-30" data-disc-min="21" data-disc-max="29" data-existing-ids="{{ seen_d2 | escape }}">{{ disc_20_30_html }}</ul>
+      </div>
+    </section>
 
     <section class="lame-oz__block" id="oz-disc-30-50" data-oz-disc-section="30-50" {% if d3_c == 0 %}hidden{% endif %}>
       <div class="lame-oz__container">
@@ -780,7 +776,7 @@
 </script>
 
 <script>
-  /* Sweep remaining catalog pages (>250 products) so ALL 30–50% & other discounted products appear */
+  /* Full A–Z catalog sweep (/products.json) so EVERY discounted product across all pages appears */
   (() => {
     const discGrids = Array.from(document.querySelectorAll('[data-oz-disc-grid]'));
     if (!discGrids.length) return;
@@ -794,23 +790,35 @@
       seenByGrid.set(g, new Set((g.dataset.existingIds || '').split('|').map((s) => s.trim()).filter(Boolean)));
     });
 
+    const pickDiscountedVariant = (variants) => {
+      if (!Array.isArray(variants) || !variants.length) return null;
+      let bestAvail = null;
+      let bestAny = null;
+      for (const v of variants) {
+        const pr = parseFloat(v.price);
+        const cmp = parseFloat(v.compare_at_price);
+        if (!(cmp > pr && cmp > 0)) continue;
+        const pct = Math.round(((cmp - pr) / cmp) * 100);
+        if (pct <= 0) continue;
+        if (v.available && (!bestAvail || pct > bestAvail.pct)) bestAvail = { v, pr, cmp, pct };
+        if (!bestAny || pct > bestAny.pct) bestAny = { v, pr, cmp, pct };
+      }
+      return bestAvail || bestAny;
+    };
+
     (async () => {
-      for (let page = 2; page <= 6; page++) {
+      for (let page = 1; page <= 25; page++) {
         try {
-          const res = await fetch(`/collections/all/products.json?limit=250&page=${page}`);
+          const res = await fetch(`/products.json?limit=250&page=${page}`);
           if (!res.ok) break;
           const data = await res.json();
           const prods = data && Array.isArray(data.products) ? data.products : [];
           if (!prods.length) break;
 
           for (const p of prods) {
-            const avail = (p.variants || []).find((v) => v.available) || (p.variants || [])[0];
-            if (!avail) continue;
-            const pr = parseFloat(avail.price);
-            const cmp = parseFloat(avail.compare_at_price);
-            if (!(cmp > pr && cmp > 0)) continue;
-            const disc = Math.round(((cmp - pr) / cmp) * 100);
-            if (disc <= 0) continue;
+            const pick = pickDiscountedVariant(p.variants);
+            if (!pick) continue;
+            const { v: avail, pr, cmp, pct: disc } = pick;
 
             for (const g of discGrids) {
               const mn = parseInt(g.dataset.discMin || '1', 10);
