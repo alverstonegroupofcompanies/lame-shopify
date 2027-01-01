@@ -58,6 +58,12 @@
     endif
   endif
 
+  assign lame_default_collection_grid = false
+  if template.name == 'collection' and collection != blank and lame_category_shop_page == false and lame_cosmetic_collection == false and lame_our_products_op_cards == false
+    assign lame_default_collection_grid = true
+    assign lame_product_grid_item_class = 'lame-category-shop__item'
+  endif
+
   assign lame_has_promo_images = false
   if lame_our_products_op_cards
     if section.settings.promo_image_1 != blank or section.settings.promo_image_2 != blank or section.settings.promo_image_3 != blank or section.settings.promo_image_4 != blank
@@ -66,7 +72,7 @@
   endif
 
   assign lame_use_cat_grid = false
-  if lame_category_shop_page or lame_our_products_op_cards
+  if lame_category_shop_page or lame_our_products_op_cards or lame_default_collection_grid
     assign lame_use_cat_grid = true
   endif
 %}
@@ -110,7 +116,7 @@
 
 <div class="section-background color-{{ section.settings.color_scheme }}"></div>
 <results-list
-  class="section section--full-width product-grid-container color-{{ section.settings.color_scheme }}{% if lame_category_shop_page %} lame-category-shop-page lame-category-shop-page--{{ lame_category_handle }}{% elsif lame_our_products_op_cards %} lame-our-products-page collection-template-our-products lame-our-products-grid lame-our-products-card-scope{% elsif lame_cosmetic_collection %} premium-products-shell uniform-products-page lame-collection-premium-active all-products-page collection-template-our-products lame-our-products--category-cards{% else %} premium-products-shell uniform-products-page lame-collection-premium-active{% endif %}"
+  class="section section--full-width product-grid-container color-{{ section.settings.color_scheme }}{% if lame_category_shop_page %} lame-category-shop-page lame-category-shop-page--{{ lame_category_handle }}{% elsif lame_our_products_op_cards %} lame-our-products-page collection-template-our-products lame-our-products-grid lame-our-products-card-scope{% elsif lame_cosmetic_collection %} premium-products-shell uniform-products-page lame-collection-premium-active all-products-page collection-template-our-products lame-our-products--category-cards{% else %} premium-products-shell uniform-products-page lame-collection-premium-active{% if lame_default_collection_grid %} lame-default-collection-grid{% endif %}{% endif %}"
   style="--padding-block-start: {{ section.settings.padding-block-start }}px; --padding-block-end: {{ section.settings.padding-block-end }}px;"
   section-id="{{ section.id }}"
   infinite-scroll="{% if lame_cosmetic_collection or lame_category_shop_page %}false{% else %}{{ section.settings.enable_infinite_scroll }}{% endif %}"
@@ -144,7 +150,7 @@
             >
       {% else %}
       <div
-        class="collection-wrapper grid gap-style lame-collection-layout{% if section.settings.product_grid_width == 'full-width' or lame_cosmetic_collection or lame_category_shop_page %} collection-wrapper--grid-full-width{% endif %}"
+        class="collection-wrapper grid gap-style lame-collection-layout{% if section.settings.product_grid_width == 'full-width' or lame_cosmetic_collection or lame_category_shop_page or lame_default_collection_grid %} collection-wrapper--grid-full-width{% endif %}"
       >
       {% endif %}
         {% comment %}
@@ -162,7 +168,7 @@
         {% endif %}
         {% liquid
           assign group_by_brand = section.settings.group_products_by_brand
-          if lame_category_shop_page or lame_our_products_op_cards or lame_cosmetic_collection
+          if lame_category_shop_page or lame_our_products_op_cards or lame_cosmetic_collection or lame_default_collection_grid
             assign group_by_brand = false
           endif
         %}
@@ -430,7 +436,7 @@
                   data-available="{{ product.available }}"
                   ref="cards[]"
                 >
-                  {% if lame_category_shop_page or lame_our_products_op_cards or lame_cosmetic_collection %}
+                  {% if lame_category_shop_page or lame_our_products_op_cards or lame_cosmetic_collection or lame_default_collection_grid %}
                     {% render 'lame-category-product-card', product: product, section: section, collection_handle: collection.handle, show_wishlist: section.settings.show_wishlist %}
                   {% else %}
                     {% # theme-check-disable %}
