@@ -18,23 +18,38 @@
         </span>
       </span>
     </summary>
-    <ul class="menu-drawer__menu lame-drawer-accordion__list list-unstyled" role="list">
-      {%- assign concern_items = 'Acne|/collections/acne,Wrinkles & Fine Lines|/collections/wrinkles-fine-lines,Face Tan|/collections/face-tan,Oil Control|/collections/oil-control' | split: ',' -%}
-      {%- for item in concern_items -%}
-        {%- assign item_parts = item | split: '|' -%}
-        {%- assign item_label = item_parts[0] -%}
-        {%- assign item_url = item_parts[1] -%}
-        <li class="lame-drawer-accordion__item">
-          <a
-            href="{{ item_url }}"
-            class="menu-drawer__menu-item lame-drawer-nav__row lame-drawer-nav__row--sub lame-drawer-accordion__link focus-inset{% if request.path == item_url %} menu-drawer__menu-item--active{% endif %}"
-            {% if request.path == item_url %}aria-current="page"{% endif %}
+    <div class="lame-drawer-accordion__groups">
+      {%- assign concern_groups = 'Skin::Acne|/collections/acne,Wrinkles & Fine Lines|/collections/wrinkles-fine-lines,Face Tan|/collections/face-tan,Oil Control|/collections/oil-control;;Hair::Hairfall & Thinning|/collections/hairfall-thinning,Dandruff|/collections/dandruff,Dry & Frizzy Hair|/collections/dry-frizzy-hair,Split Ends|/collections/split-ends,Damaged Hair|/collections/damaged-hair' | split: ';;' -%}
+      {%- for group in concern_groups -%}
+        {%- assign group_parts = group | split: '::' -%}
+        {%- assign group_heading = group_parts[0] -%}
+        {%- assign group_items = group_parts[1] | split: ',' -%}
+        {%- assign group_heading_id = 'HeaderDrawer-concern-' | append: group_heading | downcase -%}
+        <div class="lame-drawer-accordion__group">
+          <p id="{{ group_heading_id }}" class="lame-drawer-accordion__group-heading">{{ group_heading | escape }}</p>
+          <ul
+            class="menu-drawer__menu lame-drawer-accordion__list list-unstyled"
+            role="list"
+            aria-labelledby="{{ group_heading_id }}"
           >
-            <span class="menu-drawer__menu-item-text wrap-text">{{ item_label | escape }}</span>
-          </a>
-        </li>
+            {%- for item in group_items -%}
+              {%- assign item_parts = item | split: '|' -%}
+              {%- assign item_label = item_parts[0] -%}
+              {%- assign item_url = item_parts[1] -%}
+              <li class="lame-drawer-accordion__item">
+                <a
+                  href="{{ item_url }}"
+                  class="menu-drawer__menu-item lame-drawer-nav__row lame-drawer-nav__row--sub lame-drawer-accordion__link focus-inset{% if request.path == item_url %} menu-drawer__menu-item--active{% endif %}"
+                  {% if request.path == item_url %}aria-current="page"{% endif %}
+                >
+                  <span class="menu-drawer__menu-item-text wrap-text">{{ item_label | escape }}</span>
+                </a>
+              </li>
+            {%- endfor -%}
+          </ul>
+        </div>
       {%- endfor -%}
-    </ul>
+    </div>
   </details>
 {%- endcapture -%}
 

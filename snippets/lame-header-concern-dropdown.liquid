@@ -45,28 +45,35 @@
       hidden
       data-lame-category-panel
     >
-      <ul class="lame-header-shop-concern-panel__list list-unstyled" role="list">
-        <li class="lame-header-shop-concern-panel__item">
-          <a href="/collections/acne" class="lame-header-shop-category-panel__link lame-header-shop-concern-panel__link">
-            <span class="lame-header-shop-category-panel__label">Acne</span>
-          </a>
-        </li>
-        <li class="lame-header-shop-concern-panel__item">
-          <a href="/collections/wrinkles-fine-lines" class="lame-header-shop-category-panel__link lame-header-shop-concern-panel__link">
-            <span class="lame-header-shop-category-panel__label">Wrinkles &amp; Fine Lines</span>
-          </a>
-        </li>
-        <li class="lame-header-shop-concern-panel__item">
-          <a href="/collections/face-tan" class="lame-header-shop-category-panel__link lame-header-shop-concern-panel__link">
-            <span class="lame-header-shop-category-panel__label">Face Tan</span>
-          </a>
-        </li>
-        <li class="lame-header-shop-concern-panel__item">
-          <a href="/collections/oil-control" class="lame-header-shop-category-panel__link lame-header-shop-concern-panel__link">
-            <span class="lame-header-shop-category-panel__label">Oil Control</span>
-          </a>
-        </li>
-      </ul>
+      <div class="lame-header-shop-concern-panel__columns">
+        {%- assign concern_groups = 'Skin::Acne|/collections/acne,Wrinkles & Fine Lines|/collections/wrinkles-fine-lines,Face Tan|/collections/face-tan,Oil Control|/collections/oil-control;;Hair::Hairfall & Thinning|/collections/hairfall-thinning,Dandruff|/collections/dandruff,Dry & Frizzy Hair|/collections/dry-frizzy-hair,Split Ends|/collections/split-ends,Damaged Hair|/collections/damaged-hair' | split: ';;' -%}
+        {%- for group in concern_groups -%}
+          {%- assign group_parts = group | split: '::' -%}
+          {%- assign group_heading = group_parts[0] -%}
+          {%- assign group_items = group_parts[1] | split: ',' -%}
+          {%- assign heading_id = 'LameHeaderConcernHeading-' | append: group_heading | downcase -%}
+          <div class="lame-header-shop-concern-panel__col">
+            <p id="{{ heading_id }}" class="lame-header-shop-concern-panel__heading">{{ group_heading | escape }}</p>
+            <ul
+              class="lame-header-shop-concern-panel__list list-unstyled"
+              role="list"
+              aria-labelledby="{{ heading_id }}"
+            >
+              {%- for item in group_items -%}
+                {%- assign item_parts = item | split: '|' -%}
+                <li class="lame-header-shop-concern-panel__item">
+                  <a
+                    href="{{ item_parts[1] }}"
+                    class="lame-header-shop-category-panel__link lame-header-shop-concern-panel__link"
+                  >
+                    <span class="lame-header-shop-category-panel__label">{{ item_parts[0] | escape }}</span>
+                  </a>
+                </li>
+              {%- endfor -%}
+            </ul>
+          </div>
+        {%- endfor -%}
+      </div>
     </div>
   </div>
 </li>
