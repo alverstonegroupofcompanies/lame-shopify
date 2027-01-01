@@ -13,6 +13,22 @@
     return root.querySelector('[data-lame-category-panel]');
   };
 
+  const positionPopoverPanel = (root, panel) => {
+    if (!root || !panel || root.dataset.lameDropdownMode !== 'popover' || panel.hidden) return;
+    panel.style.setProperty('--lame-popover-x', '0px');
+    const rect = panel.getBoundingClientRect();
+    const viewportWidth = document.documentElement.clientWidth || window.innerWidth;
+    const edgePadding = 12;
+    let shiftX = 0;
+    if (rect.right > viewportWidth - edgePadding) {
+      shiftX = viewportWidth - edgePadding - rect.right;
+    }
+    if (rect.left + shiftX < edgePadding) {
+      shiftX = edgePadding - rect.left;
+    }
+    panel.style.setProperty('--lame-popover-x', `${Math.round(shiftX)}px`);
+  };
+
   const closeRoot = (root) => {
     if (!root) return;
     const trigger = root.querySelector('[data-lame-category-trigger]');
@@ -20,6 +36,7 @@
     if (!trigger || !panel) return;
     trigger.setAttribute('aria-expanded', 'false');
     panel.hidden = true;
+    panel.style.removeProperty('--lame-popover-x');
     root.classList.remove('is-open');
   };
 
@@ -50,6 +67,8 @@
         trigger.setAttribute('aria-expanded', 'true');
         panel.hidden = false;
         root.classList.add('is-open');
+        positionPopoverPanel(root, panel);
+        requestAnimationFrame(() => positionPopoverPanel(root, panel));
         if (focusFirst) {
           const firstLink = panel.querySelector('a');
           firstLink?.focus();
@@ -151,6 +170,27 @@
           links[links.length - 1].focus();
         }
       });
+
+      let resizeRafId = null;
+      const handleViewportResize = () => {
+        if (resizeRafId !== null) return;
+        resizeRafId = requestAnimationFrame(() => {
+          resizeRafId = null;
+          const isDrawerViewport = window.matchMedia('(max-width: 1023px)').matches;
+          const openDropdowns = document.querySelectorAll('[data-lame-category-dropdown].is-open');
+          openDropdowns.forEach((root) => {
+            const header = root.closest('#header-component');
+            if (isDrawerViewport || header?.dataset.menuStyle === 'drawer') {
+              closeRoot(root);
+              return;
+            }
+            positionPopoverPanel(root, getPanel(root));
+          });
+        });
+      };
+
+      window.addEventListener('resize', handleViewportResize, { passive: true });
+      window.visualViewport?.addEventListener('resize', handleViewportResize, { passive: true });
     }
   };
 

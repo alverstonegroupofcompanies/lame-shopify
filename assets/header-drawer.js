@@ -23,16 +23,43 @@ class HeaderDrawer extends Component {
   /** @type {HTMLElement | null} */
   #backdrop = null;
 
+  /** @type {MediaQueryList | null} */
+  #desktopBreakpointMql = null;
+
   connectedCallback() {
     super.connectedCallback();
 
     this.addEventListener('keyup', this.#onKeyUp);
     this.#setupAnimatedElementListeners();
+    this.#desktopBreakpointMql = window.matchMedia('(min-width: 1024px)');
+    this.#desktopBreakpointMql.addEventListener('change', this.#onDesktopBreakpointChange);
   }
 
   disconnectedCallback() {
     super.disconnectedCallback();
     this.removeEventListener('keyup', this.#onKeyUp);
+    this.#desktopBreakpointMql?.removeEventListener('change', this.#onDesktopBreakpointChange);
+  }
+
+  /**
+   * Close open mobile drawer immediately if the viewport expands to desktop without reload
+   * @param {MediaQueryListEvent} event
+   */
+  #onDesktopBreakpointChange = (event) => {
+    if (!event.matches || !this.isOpen) return;
+    const header = document.querySelector('#header-component');
+    if (header?.querySelector('overflow-list[minimum-reached]')) return;
+    this.#forceClose();
+  };
+
+  #forceClose() {
+    const details = this.refs.details;
+    this.refs.menuDrawer.classList.remove('menu-drawer--has-submenu-opened', 'menu-drawer--open');
+    this.#getBackdrop()?.classList.remove('menu-drawer__backdrop--open');
+    this.#unportalDrawer();
+    reset(details);
+    removeTrapFocus();
+    this.querySelectorAll('details[open]:not(accordion-custom > details)').forEach(reset);
   }
 
   /**

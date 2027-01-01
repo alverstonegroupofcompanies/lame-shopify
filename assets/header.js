@@ -187,10 +187,20 @@ class HeaderComponent extends Component {
     this.#lastScrollTop = scrollTop;
   };
 
+  /** @type {MediaQueryList | null} */
+  #menuBreakpointMql = null;
+
+  #handleMenuBreakpoint = () => {
+    setHeaderMenuStyle();
+  };
+
   connectedCallback() {
     super.connectedCallback();
     this.#resizeObserver.observe(this);
     this.addEventListener('overflowMinimum', this.#handleOverflowMinimum);
+    this.#menuBreakpointMql = window.matchMedia('(max-width: 1023px)');
+    this.#menuBreakpointMql.addEventListener('change', this.#handleMenuBreakpoint);
+    setHeaderMenuStyle();
 
     const stickyMode = this.getAttribute('sticky');
     if (stickyMode) {
@@ -207,6 +217,7 @@ class HeaderComponent extends Component {
     this.#resizeObserver.disconnect();
     this.#intersectionObserver?.disconnect();
     this.removeEventListener('overflowMinimum', this.#handleOverflowMinimum);
+    this.#menuBreakpointMql?.removeEventListener('change', this.#handleMenuBreakpoint);
     document.removeEventListener('scroll', this.#handleWindowScroll);
     if (this.#scrollRafId !== null) {
       cancelAnimationFrame(this.#scrollRafId);

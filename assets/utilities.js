@@ -708,9 +708,8 @@ export function setHeaderMenuStyle() {
     window.requestAnimationFrame(() => {
       const overflowList = headerComponent?.querySelector('overflow-list');
       const hasReachedMinimum = overflowList && overflowList.hasAttribute('minimum-reached');
-      const isMobileViewport = window.matchMedia('(max-width: 749px)').matches;
-      headerComponent.dataset.menuStyle =
-        isTouchDevice() || hasReachedMinimum || isMobileViewport ? 'drawer' : 'menu';
+      const isDrawerViewport = window.matchMedia('(max-width: 1023px)').matches;
+      headerComponent.dataset.menuStyle = hasReachedMinimum || isDrawerViewport ? 'drawer' : 'menu';
     });
   }
 }
