@@ -4,7 +4,42 @@
   @param {object} block_settings
 {%- enddoc -%}
 
+{%- capture concern_drawer_details -%}
+  <details class="lame-drawer-accordion" id="Details-menu-drawer-shop-by-concern">
+    <summary
+      id="HeaderDrawer-shop-by-concern"
+      class="menu-drawer__menu-item menu-drawer__menu-item--mainlist lame-drawer-nav__row lame-drawer-accordion__summary focus-inset"
+    >
+      {% render 'lame-drawer-nav-icon', handle: 'shop-by-concern' %}
+      <span class="menu-drawer__menu-item-text wrap-text">Shop by Concern</span>
+      <span class="lame-drawer-nav__trail">
+        <span class="svg-wrapper icon-caret lame-drawer-nav__chevron lame-drawer-accordion__chevron" aria-hidden="true">
+          {{- 'icon-caret.svg' | inline_asset_content -}}
+        </span>
+      </span>
+    </summary>
+    <ul class="menu-drawer__menu lame-drawer-accordion__list list-unstyled" role="list">
+      {%- assign concern_items = 'Acne|/collections/acne,Wrinkles & Fine Lines|/collections/wrinkles-fine-lines,Face Tan|/collections/face-tan,Oil Control|/collections/oil-control' | split: ',' -%}
+      {%- for item in concern_items -%}
+        {%- assign item_parts = item | split: '|' -%}
+        {%- assign item_label = item_parts[0] -%}
+        {%- assign item_url = item_parts[1] -%}
+        <li class="lame-drawer-accordion__item">
+          <a
+            href="{{ item_url }}"
+            class="menu-drawer__menu-item lame-drawer-nav__row lame-drawer-nav__row--sub lame-drawer-accordion__link focus-inset{% if request.path == item_url %} menu-drawer__menu-item--active{% endif %}"
+            {% if request.path == item_url %}aria-current="page"{% endif %}
+          >
+            <span class="menu-drawer__menu-item-text wrap-text">{{ item_label | escape }}</span>
+          </a>
+        </li>
+      {%- endfor -%}
+    </ul>
+  </details>
+{%- endcapture -%}
+
 {%- assign animation_index = 0 -%}
+{%- assign rendered_drawer_concern = false -%}
 {%- for link in linklist.links -%}
   {%- liquid
     assign menu_link_title = link.title
@@ -18,6 +53,10 @@
     if menu_link_title_down == 'our products' or menu_link_title_down == 'shop'
       assign menu_link_title = 'Beauty'
     endif
+
+    {%- if menu_link_title_down == 'wellness' or link.url contains '/pages/wellness' -%}
+      {%- assign menu_link_title = 'Healthcare' -%}
+    {%- endif -%}
 
     assign drawer_link_url = link.url
 
@@ -129,4 +168,23 @@
       </a>
     {%- endif -%}
   </li>
+  {%- if menu_link_title == 'Healthcare' -%}
+    {%- assign rendered_drawer_concern = true -%}
+    {%- assign animation_index = animation_index | plus: 1 -%}
+    <li
+      class="menu-drawer__list-item lame-drawer-nav__item lame-drawer-concern-item"
+      style="--menu-drawer-animation-index: {{ animation_index }};"
+    >
+      {{ concern_drawer_details }}
+    </li>
+  {%- endif -%}
 {%- endfor -%}
+{%- unless rendered_drawer_concern -%}
+  {%- assign animation_index = animation_index | plus: 1 -%}
+  <li
+    class="menu-drawer__list-item lame-drawer-nav__item lame-drawer-concern-item"
+    style="--menu-drawer-animation-index: {{ animation_index }};"
+  >
+    {{ concern_drawer_details }}
+  </li>
+{%- endunless -%}
