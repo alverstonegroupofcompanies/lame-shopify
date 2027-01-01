@@ -101,6 +101,7 @@
       endif
     %}
 
+    {% assign rendered_concern_dropdown = false %}
     {% capture children %}
       {% for link in block_settings.menu.links %}
         {% liquid
@@ -211,6 +212,10 @@
             </div>
           {%- endif -%}
         </li>
+        {% if menu_link_title == 'Healthcare' or menu_link_title_down == 'healthcare' %}
+          {% render 'lame-header-concern-dropdown', section: section %}
+          {% assign rendered_concern_dropdown = true %}
+        {% endif %}
       {% endfor %}
       {%- liquid
         assign has_wellness_in_menu = false
@@ -236,6 +241,10 @@
             <span class="menu-list__link-title">Healthcare</span>
           </a>
         </li>
+        {% unless rendered_concern_dropdown %}
+          {% render 'lame-header-concern-dropdown', section: section %}
+          {% assign rendered_concern_dropdown = true %}
+        {% endunless %}
       {%- endunless -%}
       <li
         class="menu-list__list-item"
