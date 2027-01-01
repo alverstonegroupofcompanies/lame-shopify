@@ -194,7 +194,7 @@ body:has(#header-component.header--cosmetic-luxury .lame-header-announce)
   display: none !important;
 }
 
-@media screen and (min-width: 750px) {
+@media screen and (min-width: 1024px) {
   #header-component.header--cosmetic-luxury .header__row--top {
     height: 68px !important;
     min-height: 68px !important;
@@ -620,7 +620,7 @@ body:has(#header-component.header--cosmetic-luxury .lame-header-announce)
   stroke: #1B8A4B !important;
 }
 
-@media screen and (min-width: 750px) {
+@media screen and (min-width: 1024px) {
   #header-component.header--cosmetic-luxury header-actions,
   #header-component.header--cosmetic-luxury .header__column--right header-actions {
     display: contents !important;
@@ -886,10 +886,11 @@ body:has(#header-component.header--cosmetic-luxury .lame-header-announce)
   right: auto !important;
   width: max-content !important;
   min-width: 390px !important;
-  max-width: min(480px, calc(100vw - 32px)) !important;
+  max-width: min(480px, calc(100vw - 24px)) !important;
   margin: 0 !important;
   padding: 14px 16px !important;
   z-index: 60 !important;
+  transform: translate3d(var(--lame-popover-x, 0px), 0, 0);
   animation: lameHeaderConcernFadeIn 180ms cubic-bezier(0.16, 1, 0.3, 1);
 }
 
@@ -925,11 +926,11 @@ body:has(#header-component.header--cosmetic-luxury .lame-header-announce)
 @keyframes lameHeaderConcernFadeIn {
   from {
     opacity: 0;
-    transform: translateY(-6px);
+    transform: translate3d(var(--lame-popover-x, 0px), -6px, 0);
   }
   to {
     opacity: 1;
-    transform: translateY(0);
+    transform: translate3d(var(--lame-popover-x, 0px), 0, 0);
   }
 }
 
@@ -968,7 +969,45 @@ body:has(#header-component.header--cosmetic-luxury .lame-header-announce)
   text-transform: none !important;
 }
 
-/* Mobile drawer tap-to-expand accordion for Shop by Concern */
+/* Mobile & Tablet drawer: reliable scrolling to last link & Skin/Hair groups */
+body > .menu-drawer.menu-drawer--luxury.menu-drawer--portaled,
+.menu-drawer.menu-drawer--luxury {
+  width: min(86vw, 22rem) !important;
+  max-width: min(92vw, 22rem) !important;
+  height: 100dvh !important;
+  max-height: 100dvh !important;
+  display: flex !important;
+  flex-direction: column !important;
+  overflow: hidden !important;
+}
+
+.menu-drawer.menu-drawer--luxury .menu-drawer__body {
+  flex: 1 1 0% !important;
+  min-height: 0 !important;
+  display: flex !important;
+  flex-direction: column !important;
+  overflow: hidden !important;
+}
+
+.menu-drawer.menu-drawer--luxury .menu-drawer__navigation {
+  margin-top: 0 !important;
+  flex: 1 1 0% !important;
+  min-height: 0 !important;
+  height: auto !important;
+  overflow-y: auto !important;
+  overflow-x: hidden !important;
+  overscroll-behavior: contain !important;
+  -webkit-overflow-scrolling: touch !important;
+  touch-action: pan-y !important;
+  padding-bottom: max(2rem, env(safe-area-inset-bottom, 1rem)) !important;
+}
+
+.menu-drawer.menu-drawer--luxury .menu-drawer__sections {
+  flex: 0 0 auto !important;
+  min-height: 100% !important;
+  height: auto !important;
+}
+
 .menu-drawer.menu-drawer--luxury .lame-drawer-accordion {
   width: 100%;
 }
@@ -991,10 +1030,31 @@ body:has(#header-component.header--cosmetic-luxury .lame-header-announce)
 }
 
 .menu-drawer.menu-drawer--luxury .lame-drawer-accordion__groups {
-  padding: 0.15rem 0 0.65rem calc(var(--drawer-padding) + 2.2rem);
+  padding: 0.15rem 0.75rem 0.65rem calc(var(--drawer-padding) + 2.2rem);
   display: flex;
   flex-direction: column;
   gap: 0.65rem;
+}
+
+@media screen and (max-width: 380px) {
+  body > .menu-drawer.menu-drawer--luxury.menu-drawer--portaled,
+  .menu-drawer.menu-drawer--luxury {
+    width: min(92vw, 21rem) !important;
+    max-width: 92vw !important;
+  }
+
+  .menu-drawer.menu-drawer--luxury .lame-drawer-accordion__groups {
+    padding-inline-start: calc(var(--drawer-padding) + 1.35rem);
+  }
+}
+
+@media screen and (max-width: 320px) {
+  body > .menu-drawer.menu-drawer--luxury.menu-drawer--portaled,
+  .menu-drawer.menu-drawer--luxury {
+    width: min(94vw, 264px) !important;
+    max-width: 94vw !important;
+    --drawer-padding: 0.9rem !important;
+  }
 }
 
 .menu-drawer.menu-drawer--luxury .lame-drawer-accordion__group {
@@ -1373,19 +1433,60 @@ body:has(#header-component.header--cosmetic-luxury .lame-header-announce)
   }
 }
 
-/* Desktop only (min-width: 750px): hide drawer hamburger — desktop uses split nav */
-@media screen and (min-width: 750px) {
-  #header-component.header--cosmetic-luxury .header__drawer,
-  #header-component.header--cosmetic-luxury .header__icon--menu {
+/* Desktop only (min-width: 1024px): hide drawer hamburger unless desktop nav overflows */
+@media screen and (min-width: 1024px) {
+  #header-component.header--cosmetic-luxury:not([data-menu-style='drawer']) .header__drawer,
+  #header-component.header--cosmetic-luxury:not([data-menu-style='drawer']) .header__icon--menu {
     display: none !important;
+  }
+
+  #header-component.header--cosmetic-luxury[data-menu-style='drawer'] .header__row--top .header__columns {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: flex-start !important;
+    gap: 12px !important;
+    padding-inline: 20px !important;
+  }
+
+  #header-component.header--cosmetic-luxury[data-menu-style='drawer'] .header__column--left,
+  #header-component.header--cosmetic-luxury[data-menu-style='drawer'] .header__column--right {
+    display: contents !important;
+  }
+
+  #header-component.header--cosmetic-luxury[data-menu-style='drawer'] .header__column--center {
+    display: none !important;
+  }
+
+  #header-component.header--cosmetic-luxury[data-menu-style='drawer'] .header__drawer {
+    order: 1 !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    flex-shrink: 0 !important;
+  }
+
+  #header-component.header--cosmetic-luxury[data-menu-style='drawer'] .header-logo {
+    order: 2 !important;
+    margin-right: auto !important;
+  }
+
+  #header-component.header--cosmetic-luxury[data-menu-style='drawer'] .search-action {
+    order: 3 !important;
+    margin-left: auto !important;
+  }
+
+  #header-component.header--cosmetic-luxury[data-menu-style='drawer'] header-actions {
+    order: 4 !important;
+    display: flex !important;
+    align-items: center !important;
+    gap: 8px !important;
+    flex-shrink: 0 !important;
   }
 }
 
-/* Mobile (max-width: 749px): Nykaa layout
-   Row 1: [☰ Hamburger] [Logo] [♡ Wishlist][🛍 Cart]
-   Row 2 & 3: Search bar + Swipable categories row (handled by lame-mobile-navbar)
+/* Mobile & Unfolded/Tablet (max-width: 1023px): header bar with hamburger drawer
+   Row 1: [☰ Hamburger] [Logo + Elite badge] ... [🔍 Search] [♡ Wishlist] [🛍 Cart]
 */
-@media screen and (max-width: 749px) {
+@media screen and (max-width: 1023px) {
   #header-component.header--cosmetic-luxury .header__row--bottom.lame-header-split-nav {
     display: none !important;
   }
@@ -1689,7 +1790,7 @@ body:has(#lame-wishlist-drawer:not([hidden])) .header__row--top {
    Desktop navbar: wider container + more breathing room
    Logo ⇄ Elite Pro badge ⇄ menu ⇄ icons
    ============================================================ */
-@media screen and (min-width: 750px) {
+@media screen and (min-width: 1024px) {
   #header-component.header--cosmetic-luxury .header__row--top .header__columns,
   #header-component.header--cosmetic-luxury[data-menu-row='top'] .header__row--top .header__columns,
   #header-component.header--cosmetic-luxury[data-logo-position='left'][data-menu-row='top'] .header__row--top .header__columns {
@@ -1847,8 +1948,9 @@ body:has(#lame-wishlist-drawer:not([hidden])) .header__row--top {
   #header-component.header--cosmetic-luxury .header__row--top .header__columns,
   #header-component.header--cosmetic-luxury[data-menu-row='top'] .header__row--top .header__columns,
   #header-component.header--cosmetic-luxury[data-logo-position='left'][data-menu-row='top'] .header__row--top .header__columns {
-    padding-inline-start: clamp(24px, 4vw, 64px) !important;
-    padding-inline-end: clamp(24px, 4vw, 64px) !important;
+    padding-inline-start: clamp(16px, 2vw, 36px) !important;
+    padding-inline-end: clamp(16px, 2vw, 36px) !important;
+    gap: clamp(0.45rem, 0.9vw, 1rem) !important;
   }
 
   #header-component.header--cosmetic-luxury .header-elite-badge {
@@ -1861,15 +1963,15 @@ body:has(#lame-wishlist-drawer:not([hidden])) .header__row--top {
   #header-component.header--cosmetic-luxury .header__column--center overflow-list::part(list),
   #header-component.header--cosmetic-luxury .header__column--center [part='list'],
   #header-component.header--cosmetic-luxury .header__column--center .header-menu__inner {
-    gap: 7px !important;
-    column-gap: 7px !important;
+    gap: clamp(8px, 1vw, 14px) !important;
+    column-gap: clamp(8px, 1vw, 14px) !important;
   }
 
   #header-component.header--cosmetic-luxury .header__column--center .menu-list__link,
   #header-component.header--cosmetic-luxury .header__column--center .menu-list__link-title,
   #header-component.header--cosmetic-luxury .header__column--center .lame-header-shop-category-btn,
   #header-component.header--cosmetic-luxury .header__column--center .lame-header-shop-category-btn__text {
-    font-size: 10px !important;
+    font-size: clamp(10px, 0.8vw, 11.5px) !important;
     letter-spacing: 0.02em !important;
   }
 }

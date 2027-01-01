@@ -295,6 +295,23 @@
   }
 }
 
+@media screen and (max-width: 429px) {
+  .lame-category-shop__filter-form {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 0.4rem !important;
+  }
+
+  .lame-category-shop__filter-group--sort {
+    grid-column: 1 / -1 !important;
+  }
+}
+
+@media screen and (max-width: 320px) {
+  .lame-category-shop__filter-form {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+}
+
 /* Grid — override theme product-grid */
 .lame-category-shop-page .main-collection-grid {
   width: 100%;
@@ -303,7 +320,7 @@
 
 .lame-category-shop-page .product-grid.lame-category-shop__grid {
   display: grid !important;
-  grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
   gap: var(--lame-cat-gap) !important;
   width: 100%;
   max-width: 100%;
@@ -315,8 +332,8 @@
   --product-grid-gap-desktop: unset;
 }
 
-/* Tablet — full-width filters in one row; balanced product columns */
-@media screen and (min-width: 750px) {
+/* Unfolded Z Fold & Tablet (660px–1023px) — 3 balanced product columns */
+@media screen and (min-width: 660px) {
   .lame-category-shop-page {
     --lame-cat-gap: clamp(1rem, 1.6vw, 1.35rem);
   }
@@ -380,24 +397,25 @@
   }
 }
 
-/* Desktop — 6 equal cards across for PC */
-@media screen and (min-width: 990px) {
+/* Desktop — 4 equal cards across */
+@media screen and (min-width: 1024px) {
   .lame-category-shop-page .product-grid.lame-category-shop__grid {
-    grid-template-columns: repeat(6, minmax(0, 1fr)) !important;
+    grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
     align-items: stretch;
-    gap: clamp(0.5rem, 0.85vw, 0.75rem) !important;
+    gap: clamp(14px, 1.5vw, 20px) !important;
   }
 }
 
 @media screen and (min-width: 1200px) {
   .lame-category-shop-page .product-grid.lame-category-shop__grid {
-    grid-template-columns: repeat(6, minmax(0, 1fr)) !important;
-    gap: clamp(0.5rem, 0.85vw, 0.75rem) !important;
+    grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+    gap: clamp(14px, 1.5vw, 20px) !important;
   }
 
   .lame-category-shop-page .lame-collection-shell {
-    max-width: 100% !important;
+    max-width: 1440px !important;
     width: 100% !important;
+    margin-inline: auto !important;
   }
 }
 
@@ -846,7 +864,7 @@
 }
 
 /* Mobile — tight toolbar-to-grid handoff + compact square cards */
-@media screen and (max-width: 749px) {
+@media screen and (max-width: 659px) {
   .lame-category-shop-page {
     --lame-cat-gap: 0.5rem;
   }
@@ -1221,20 +1239,22 @@
   color: #0b3d2e !important;
 }
 
-.lame-category-shop-page .lame-cat-card__price {
-  flex: 0 0 auto !important;
-  min-height: 1.5rem !important;
-  max-height: none !important;
-  height: auto !important;
-  margin: 0 0 0.5rem !important;
-  font-size: 0.95rem !important;
-  font-weight: 700 !important;
-  line-height: 1.2 !important;
-  color: #111 !important;
-  display: flex !important;
-  align-items: flex-start !important;
-  overflow: visible !important;
-}
+  .lame-category-shop-page .lame-cat-card__price {
+    flex: 0 0 auto !important;
+    min-height: 1.5rem !important;
+    max-height: none !important;
+    height: auto !important;
+    margin: 0 0 0.5rem !important;
+    font-size: 0.95rem !important;
+    font-weight: 700 !important;
+    line-height: 1.2 !important;
+    color: #111 !important;
+    display: flex !important;
+    flex-wrap: wrap !important;
+    align-items: baseline !important;
+    gap: 0.2rem 0.45rem !important;
+    overflow: visible !important;
+  }
 
 .lame-category-shop-page .lame-cat-card__price .price,
 .lame-category-shop-page .lame-cat-card__price .price-item,
@@ -1341,8 +1361,8 @@
   cursor: not-allowed !important;
 }
 
-/* Mobile view: 2 product cards in a row on collection pages */
-@media screen and (max-width: 749px) {
+/* Mobile view: 2 product cards in a row on phones (1 column at <= 300px) */
+@media screen and (max-width: 659px) {
   :is(
     body.template-collection,
     body.template-collection-our-products,
@@ -1404,6 +1424,27 @@
     min-height: 2.2rem !important;
     font-size: 0.6875rem !important;
     padding: 0.4rem 0.5rem !important;
+  }
+}
+
+@media screen and (max-width: 300px) {
+  :is(
+    body.template-collection,
+    body.template-collection-our-products,
+    .template-collection,
+    .lame-category-shop-page,
+    .lame-collection-premium-active,
+    .lame-our-products-page,
+    .lame-our-products-card-scope,
+    .collection-template-our-products
+  ) :is(
+    .product-grid,
+    .lame-category-shop__grid,
+    .lame-collection-brand-section__grid
+  ) {
+    grid-template-columns: repeat(1, minmax(0, 1fr)) !important;
+    gap: 10px !important;
+    padding-inline: 8px !important;
   }
 }
 
