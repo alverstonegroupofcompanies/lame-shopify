@@ -1,0 +1,148 @@
+{%- liquid
+  assign variant = product.selected_or_first_available_variant
+-%}
+{%- if product != blank and variant.available -%}
+  <section
+    class="lame-fbt"
+    data-fbt
+    data-product-id="{{ product.id }}"
+    data-recommendations-url="{{ routes.product_recommendations_url }}.json"
+    data-cart-add-url="{{ routes.cart_add_url }}.js"
+    data-cart-url="{{ routes.cart_url }}"
+    aria-labelledby="fbt-heading-{{ section.id }}"
+    hidden
+  >
+    <div class="lame-fbt__wrap">
+      <h2 class="lame-fbt__heading" id="fbt-heading-{{ section.id }}">{{ section.settings.heading | escape }}</h2>
+      <ul class="lame-fbt__list" role="list" data-fbt-list>
+        <li class="lame-fbt__item">
+          <label class="lame-fbt__card">
+            <input type="checkbox" checked data-variant="{{ variant.id }}" data-price="{{ variant.price }}">
+            {%- if product.featured_image -%}
+              <img src="{{ product.featured_image | image_url: width: 300 }}" alt="" width="150" height="150" loading="lazy">
+            {%- endif -%}
+            <span class="lame-fbt__title">This item: {{ product.title | escape }}</span>
+            <span class="lame-fbt__price">{{ variant.price | money }}</span>
+          </label>
+        </li>
+      </ul>
+      <div class="lame-fbt__summary">
+        <p class="lame-fbt__total" aria-live="polite">Total: <strong data-fbt-total></strong></p>
+        <button type="button" class="lame-fbt__button" data-fbt-add>{{ section.settings.button_label | escape }}</button>
+        <p class="lame-fbt__error" role="alert" data-fbt-error></p>
+      </div>
+    </div>
+  </section>
+  <script>
+    (async () => {
+      const root = document.querySelector('#shopify-section-{{ section.id }} [data-fbt]');
+      if (!root) return;
+      const list = root.querySelector('[data-fbt-list]');
+      const total = root.querySelector('[data-fbt-total]');
+      const button = root.querySelector('[data-fbt-add]');
+      const error = root.querySelector('[data-fbt-error]');
+      const money = (cents) =>
+        'Rs. ' + (cents / 100).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      const picked = () => [...list.querySelectorAll('input:checked')];
+      const update = () => {
+        total.textContent = money(picked().reduce((sum, box) => sum + Number(box.dataset.price), 0));
+        button.disabled = picked().length === 0;
+      };
+      const fetchProducts = async (intent) => {
+        const url = new URL(root.dataset.recommendationsUrl, window.location.origin);
+        url.searchParams.set('product_id', root.dataset.productId);
+        url.searchParams.set('intent', intent);
+        url.searchParams.set('limit', '6');
+        const response = await fetch(url);
+        return response.ok ? (await response.json()).products : [];
+      };
+
+      const found = [...(await fetchProducts('complementary')), ...(await fetchProducts('related'))];
+      const seen = new Set([root.dataset.productId]);
+      const extras = found.filter((item) => {
+        const id = String(item.id);
+        if (seen.has(id) || !item.available || item.handle.startsWith('elite-pro')) return false;
+        seen.add(id);
+        return true;
+      }).slice(0, 2);
+      if (!extras.length) return;
+
+      extras.forEach((item) => {
+        const variant = item.variants.find((v) => v.available);
+        const li = document.createElement('li');
+        li.className = 'lame-fbt__item';
+        const card = document.createElement('label');
+        card.className = 'lame-fbt__card';
+        const box = document.createElement('input');
+        box.type = 'checkbox';
+        box.checked = true;
+        box.dataset.variant = variant.id;
+        box.dataset.price = variant.price;
+        const image = document.createElement('img');
+        image.src = item.featured_image || '';
+        image.alt = '';
+        image.width = image.height = 150;
+        const link = document.createElement('a');
+        link.className = 'lame-fbt__title';
+        link.href = item.url;
+        link.textContent = item.title;
+        const price = document.createElement('span');
+        price.className = 'lame-fbt__price';
+        price.textContent = money(variant.price);
+        card.append(box, image, link, price);
+        li.append(card);
+        list.append(li);
+      });
+
+      list.addEventListener('change', update);
+      button.addEventListener('click', async () => {
+        button.disabled = true;
+        error.textContent = '';
+        try {
+          const response = await fetch(root.dataset.cartAddUrl, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+            body: JSON.stringify({ items: picked().map((box) => ({ id: Number(box.dataset.variant), quantity: 1 })) })
+          });
+          if (!response.ok) throw new Error((await response.json()).description);
+          window.location.href = root.dataset.cartUrl;
+        } catch (e) {
+          error.textContent = e.message || 'Could not add to cart. Please try again.';
+          button.disabled = false;
+        }
+      });
+      update();
+      root.hidden = false;
+    })();
+  </script>
+{%- endif -%}
+
+<style>
+  .lame-fbt { padding: 2rem 1rem; }
+  .lame-fbt[hidden] { display: none; }
+  .lame-fbt__wrap { max-width: 1120px; margin-inline: auto; }
+  .lame-fbt__heading { margin: 0 0 1rem; font-family: 'Cormorant Garamond', Georgia, serif; font-size: clamp(1.45rem, 2.4vw, 1.85rem); color: #143f2e; }
+  .lame-fbt ul.lame-fbt__list { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 220px)); gap: 1rem; margin: 0; padding: 0; list-style: none; }
+  .lame-fbt__item { display: flex; }
+  .lame-fbt__card { display: flex; flex-direction: column; align-items: center; gap: 0.5rem; width: 100%; padding: 0.75rem; border: 1px solid #e8ebe9; border-radius: 14px; background: #fff; text-align: center; cursor: pointer; }
+  .lame-fbt__card input { align-self: flex-start; width: 1.1rem; height: 1.1rem; accent-color: #143f2e; }
+  .lame-fbt__card img { width: 100%; height: 150px; object-fit: contain; }
+  .lame-fbt__title { font-size: 0.875rem; color: #222; text-decoration: none; }
+  .lame-fbt__price { margin-top: auto; font-weight: 700; }
+  .lame-fbt__summary { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem; margin-top: 1rem; }
+  .lame-fbt__total { margin: 0; font-size: 1.1rem; }
+  .lame-fbt__button { padding: 0.85rem 1.75rem; border: 0; border-radius: 10px; background: #143f2e; color: #fff; font-weight: 700; cursor: pointer; }
+  .lame-fbt__button:disabled { opacity: 0.5; cursor: default; }
+  .lame-fbt__error { margin: 0; color: #b42318; }
+</style>
+
+{% schema %}
+{
+  "name": "Bought together",
+  "settings": [
+    { "type": "text", "id": "heading", "label": "Heading", "default": "Frequently bought together" },
+    { "type": "text", "id": "button_label", "label": "Button label", "default": "Add selected to cart" }
+  ],
+  "presets": [{ "name": "Bought together" }]
+}
+{% endschema %}
