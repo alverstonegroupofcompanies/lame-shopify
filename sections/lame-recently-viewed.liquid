@@ -1,0 +1,79 @@
+{%- if search.performed -%}
+  <ul data-rv-results>
+    {%- for item in search.results -%}
+      {%- if item.object_type == 'product' -%}
+        <li class="lame-pdp-similar__slide" data-rv-id="{{ item.id }}">
+          {% render 'lame-shop-product-card', product: item, section: section %}
+        </li>
+      {%- endif -%}
+    {%- endfor -%}
+  </ul>
+{%- elsif product != blank -%}
+  {{ 'lame-shop-product-card.css' | asset_url | stylesheet_tag }}
+  <section
+    class="lame-pdp-similar lame-our-products-card-scope lame-rv"
+    data-rv
+    data-product-id="{{ product.id }}"
+    data-search-url="{{ routes.search_url }}"
+    aria-labelledby="rv-heading-{{ section.id }}"
+    hidden
+  >
+    <div class="lame-pdp-similar__wrap">
+      <header class="lame-pdp-similar__header">
+        <h2 class="lame-pdp-similar__heading" id="rv-heading-{{ section.id }}">{{ section.settings.heading | escape }}</h2>
+      </header>
+      <div class="lame-pdp-similar__viewport">
+        <ul class="lame-pdp-similar__track" role="list" data-rv-track></ul>
+      </div>
+    </div>
+  </section>
+  <script>
+    (async () => {
+      const root = document.querySelector('#shopify-section-{{ section.id }} [data-rv]');
+      if (!root) return;
+      const key = 'lameRecentlyViewed';
+      const current = root.dataset.productId;
+      let history = [];
+      try {
+        history = JSON.parse(localStorage.getItem(key) || localStorage.getItem('viewedProducts') || '[]').map(String);
+      } catch (e) {}
+      const ids = history.filter((id) => /^\d+$/.test(id) && id !== current).slice(0, 10);
+      try {
+        localStorage.setItem(key, JSON.stringify([current, ...ids]));
+      } catch (e) {}
+      if (!ids.length) return;
+
+      const url = new URL(root.dataset.searchUrl, window.location.origin);
+      url.searchParams.set('section_id', 'lame-recently-viewed');
+      url.searchParams.set('type', 'product');
+      url.searchParams.set('q', ids.map((id) => 'id:' + id).join(' OR '));
+      const response = await fetch(url);
+      if (!response.ok) return;
+      const html = new DOMParser().parseFromString(await response.text(), 'text/html');
+      const track = root.querySelector('[data-rv-track]');
+      ids.forEach((id) => {
+        const slide = html.querySelector('[data-rv-results] [data-rv-id="' + id + '"]');
+        if (slide) track.appendChild(slide);
+      });
+      if (track.children.length) root.hidden = false;
+    })();
+  </script>
+{%- endif -%}
+
+{% stylesheet %}
+  .lame-rv {
+    padding-block: 2.5rem;
+  }
+
+  .lame-rv[hidden] {
+    display: none;
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "Recently viewed",
+  "settings": [{ "type": "text", "id": "heading", "label": "Heading", "default": "Recently viewed" }],
+  "presets": [{ "name": "Recently viewed" }]
+}
+{% endschema %}
