@@ -213,9 +213,15 @@
       <div class="footer-premium__col">
         <h3 class="footer-premium__heading">{{ section.settings.contact_heading | escape }}</h3>
         <ul class="footer-premium__contact" role="list">
+          {% if section.settings.office_phone != blank %}
+            <li>
+              <span class="footer-premium__label">Office</span>
+              <a href="tel:{{ section.settings.office_phone | remove: ' ' | remove: '-' }}">{{ section.settings.office_phone | escape }}</a>
+            </li>
+          {% endif %}
           {% if section.settings.phone != blank %}
             <li>
-              <span class="footer-premium__label">Phone</span>
+              <span class="footer-premium__label">{{ section.settings.phone_label | default: 'Phone' | escape }}</span>
               <a href="tel:{{ phone_href }}">{{ section.settings.phone | escape }}</a>
             </li>
           {% endif %}
@@ -1150,6 +1156,17 @@
       "id": "contact_heading",
       "label": "Contact heading",
       "default": "Get in touch"
+    },
+    {
+      "type": "text",
+      "id": "office_phone",
+      "label": "Office phone"
+    },
+    {
+      "type": "text",
+      "id": "phone_label",
+      "label": "Phone label",
+      "default": "Phone"
     },
     {
       "type": "text",
